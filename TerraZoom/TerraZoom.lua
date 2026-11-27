@@ -365,7 +365,7 @@ local function update()
     end
 end
 
-local function onUpdate(self, dt)
+local function onUpdate(_, dt)
     elapsed = elapsed + dt
     if elapsed < 0.1 then return end
     elapsed = 0
@@ -459,7 +459,7 @@ end
 
 local loader = CreateFrame("Frame")
 loader:RegisterEvent("ADDON_LOADED")
-loader:SetScript("OnEvent", function(self, event, name)
+loader:SetScript("OnEvent", function(self, _, name)
     if name == "TerraZoom" then
         self:UnregisterEvent("ADDON_LOADED")
         init()
