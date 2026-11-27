@@ -11,10 +11,12 @@ src, dst = sys.argv[1], sys.argv[2]
 data = open(src, 'rb').read().decode('latin-1')
 
 DXO, DYO = -3500.0, -2010.0
+BXO, BYO = -503.0, 516.0   # Map.BXO/Map.BYO in Carbonite (Quel'Thalas-Zonen)
 
 
 def num(expr):
-    expr = expr.strip().replace('Map.DXO', '(%r)' % DXO).replace('Map.DYO', '(%r)' % DYO)
+    expr = expr.strip().replace('Map.DXO', '(%r)' % DXO).replace('Map.DYO', '(%r)' % DYO)\
+        .replace('Map.BXO', '(%r)' % BXO).replace('Map.BYO', '(%r)' % BYO)
     # nur Zahlen und Rechenzeichen erlauben
     if not re.fullmatch(r'[0-9eE+\-*/(). ]+', expr):
         raise ValueError(expr)
