@@ -1,0 +1,5 @@
+{
+  "permissions": {
+    "allow": ["Bash(make check)", "Bash(python3 -I tools/*)", "Bash(git status)", "Bash(git diff*)"]
+  }
+}

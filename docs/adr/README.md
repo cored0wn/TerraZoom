@@ -1,0 +1,12 @@
+# Architekturentscheidungen (ADRs)
+
+Format: [Vorlage](0000-vorlage.md). Bestehende ADRs werden nicht umgeschrieben, sondern durch neue ersetzt.
+
+| Nr. | Titel | Status |
+|-----|-------|--------|
+| [0001](0001-eigenstaendiges-addon.md) | Eigenständiges Addon statt Carbonite-Patch | angenommen |
+| [0002](0002-daten-aus-carbonite.md) | Kartendaten aus Carbonite extrahieren | angenommen |
+| [0003](0003-frame-alpha-und-schichten.md) | Frame-Alpha und getrennte Schichten | angenommen |
+| [0004](0004-abdunkeln-mit-overlay-formen.md) | Abdunkeln über echte Overlay-Formen mit Halos | angenommen |
+| [0005](0005-zoom-durch-magnify.md) | Zoom und Verschieben durch Magnify-WotLK | angenommen |
+| [0006](0006-release-per-github-actions.md) | Release-Automatisierung mit GitHub Actions | angenommen |

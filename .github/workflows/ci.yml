@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lua 5.1 installieren
+        run: sudo apt-get update && sudo apt-get install -y lua5.1 luarocks
+      - name: Luacheck installieren
+        run: sudo luarocks install luacheck
+      - name: Prüfungen (TOC, Syntax)
+        run: python3 -I tools/check.py
+      - name: Luacheck (nur Warnung, bis der Altbestand bereinigt ist)
+        continue-on-error: true
+        run: luacheck TerraZoom --exclude-files TerraZoom/TerraZoom_Data.lua
+      - name: ZIP-Bau testen
+        run: python3 -I tools/make_zip.py ci dist

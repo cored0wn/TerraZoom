@@ -1,0 +1,19 @@
+TerraZoom 0.3 - Abdunklung nicht erkundeter Bereiche + Minimap-Gelaende (WoW 3.3.5a)
+
+Normale Zonenkarte: bleibt unveraendert, nicht erkundete Bereiche werden abgedunkelt,
+mit weichem Uebergang zu den erkundeten. Funktioniert auch mit Mapsters FogClear.
+Hineingezoomt (Zoom macht Magnify-WotLK): das Minimap-Gelaende blendet ein, in nicht
+erkundeten Bereichen abgedunkelt. Gatherer-/QuestHelper-Marker liegen immer darueber.
+
+Befehle (/tz):
+  /tz shade <0-1>    Abdunklung nicht erkundeter Bereiche auf der normalen Karte (Standard 0.6)
+  /tz soft <0-2>     Weichheit des Uebergangs, 0 = harte Kante (Standard 1)
+  /tz dim <0-1>      Helligkeit des Gelaendes in nicht erkundeten Bereichen beim Zoomen (Standard 0.4)
+  /tz start <zoom>   ab diesem Zoom beginnt das Einblenden des Gelaendes (Standard 1.15)
+  /tz full <zoom>    ab diesem Zoom voll sichtbar (Standard 1.8)
+  /tz reveal         nichts abdunkeln (an/aus)
+  /tz always         Gelaende immer zeigen, unabhaengig vom Zoom (an/aus)
+  /tz dots           QuestHelper-Wegpunkt-Punkte auf dem Gelaende aufhellen (an/aus)
+  /tz debug          Statuszeile im Chat
+
+Die Datei TerraZoom_Data.lua enthaelt Kachel- und Zonendaten aus Carbonite 3.34 (GPL).

@@ -1,0 +1,43 @@
+name: Release
+
+# Läuft, sobald in GitHub ein Release veröffentlicht wird (Releases -> Draft a new release -> Tag vX.Y.Z -> Publish).
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # volle Historie und Tags für den Changelog
+
+      - name: Tag prüfen
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "Tag '$TAG' passt nicht zu vX.Y.Z"; exit 1; }
+
+      - name: Prüfungen
+        run: python3 -I tools/check.py
+
+      - name: Changelog erzeugen
+        run: python3 -I tools/changelog.py "$TAG" "CHANGELOG-$TAG.md"
+
+      - name: Installations-ZIP bauen
+        run: python3 -I tools/make_zip.py "$TAG" dist
+
+      - name: ZIP prüfen
+        run: |
+          unzip -l "dist/TerraZoom-$TAG.zip"
+          unzip -Z1 "dist/TerraZoom-$TAG.zip" | grep -qx 'TerraZoom/TerraZoom.toc'
+
+      - name: Release-Notizen setzen und Dateien anhängen
+        run: |
+          gh release edit "$TAG" --notes-file "CHANGELOG-$TAG.md"
+          gh release upload "$TAG" "dist/TerraZoom-$TAG.zip" "CHANGELOG-$TAG.md" --clobber

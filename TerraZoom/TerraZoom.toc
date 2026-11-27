@@ -1,0 +1,11 @@
+## Interface: 30300
+## Title: TerraZoom
+## Notes: Blendet beim Hineinzoomen in die Weltkarte das Minimap-Gelaende ein (wie Carbonite), ohne die Marker anderer Addons anzufassen.
+## Notes-deDE: Blendet beim Hineinzoomen in die Weltkarte das Minimap-Gelaende ein (wie Carbonite), ohne die Marker anderer Addons anzufassen.
+## Author: Chris
+## Version: 0.3.0
+## OptionalDeps: Magnify-WotLK, Gatherer, QuestHelper, Mapster
+## SavedVariables: TerraZoomDB
+
+TerraZoom_Data.lua
+TerraZoom.lua

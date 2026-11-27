@@ -1,0 +1,5 @@
+# Offene Fragen
+
+- **Grenze hineingezoomt (R-11):** Erkundet/unerkundet ist im Geländemodus rechteckbasiert und wirkt blockig. Idee: Overlay-Texturen als Maske nutzen (3.3.5a hat keine Masken; Alternativen prüfen).
+- **Weitere Clients:** Verhalten auf anderen 3.3.5a-Servern/Clients ungeprüft.
+- **Instanz-/Unterkarten (z. B. Dalaran-Untergrund):** In den Daten wird ein doppelter Kartenname übersprungen.
