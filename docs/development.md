@@ -36,6 +36,8 @@ Nur nötig, wenn Zonen/Kacheln fehlen. Siehe [ADR-0002](adr/0002-daten-aus-carbo
 3. Bei Architekturfragen ADR schreiben.
 4. Commit im Conventional-Commits-Stil, PR gegen `main`. CI läuft automatisch (`.github/workflows/ci.yml`).
 
+**Änderungen laufen immer per Pull Request gegen `main`.** `main` ist geschützt: Merge nur mit grünem CI-Check `check`; direkte Pushes sind für Admins nur im Ausnahmefall vorgesehen.
+
 ## Release erstellen
 1. Alle Änderungen sind in `main`, CI ist grün.
 2. GitHub: **Releases -> Draft a new release**, neuen Tag `vX.Y.Z` anlegen (Ziel `main`), **Publish release**.
