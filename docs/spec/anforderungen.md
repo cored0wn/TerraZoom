@@ -15,10 +15,10 @@ Kontext: Ersatz für die Kartenansicht von Carbonite, ohne dessen restliche Funk
 | R-09 | Einstellungen per `/tz`-Befehle, gespeichert in `TerraZoomDB`. | umgesetzt |
 | R-10 | Städte gelten als vollständig erkundet (kein Abdunkeln). | umgesetzt |
 | R-11 | Hineingezoomt folgt die Grenze erkundet/unerkundet der echten Overlay-Form statt Rechtecken. | offen |
-| R-13 | Zonenübergänge/Eingänge (POI) werden als kleine grüne Pfeile am Zonenrand angezeigt, mit Name der Zielzone (Vorbild: Leatrix Maps), abschaltbar. | geplant (0.4) |
-| R-14 | Pro Gebiet wird der Level-/Quest-Bereich angezeigt, abschaltbar. | geplant (0.4) |
+| R-13 | Zonenübergänge/Eingänge (POI) werden als kleine grüne Pfeile am Zonenrand angezeigt, mit Name der Zielzone (Vorbild: Leatrix Maps); ein Klick öffnet die Zielzone; abschaltbar. | geplant (0.4) |
+| R-14 | Pro Gebiet wird der Level-/Quest-Bereich angezeigt, abschaltbar. Städte und Gebiete ohne Level-Angabe zeigen nichts an; fehlende Angaben werden im Rahmen eines Patches nachgetragen. | geplant (0.4) |
 | R-15 | Pro Gebiet wird der Skill-Level für Sammelberufe angezeigt (z. B. „Angeln 255“, „Kräuterkunde 40+“), pro Beruf abschaltbar. | geplant (0.4) |
-| R-16 | Die Karte lässt sich hineingezoomt frei über den Zonenrand hinaus verschieben; dahinter erscheinen die Nachbarzonen (Gelände aus den Minimap-Kacheln). | geplant (0.4) |
+| R-16 | Die Karte lässt sich hineingezoomt frei über den Zonenrand hinaus verschieben; dahinter erscheinen die Nachbarzonen (Gelände aus den Minimap-Kacheln). Nachbarzonen werden wie die eigentliche Zone behandelt: erkundete Bereiche hell, unerkundete abgedunkelt, Städte hell (R-03, R-10). | geplant (0.4) |
 | R-17 | Zoom (Mausrad) und Verschieben (Ziehen) sind in TerraZoom eingebaut; Magnify-WotLK wird nicht mehr benötigt. Ist Magnify geladen, schaltet TerraZoom die eigene Zoom-/Verschiebe-Mechanik ab. | geplant (0.4) |
 
 ## Planung 0.4
