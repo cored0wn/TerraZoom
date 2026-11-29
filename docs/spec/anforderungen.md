@@ -31,5 +31,5 @@ Reihenfolge nach Abhängigkeit:
 3. **R-14, R-15 Level- und Skill-Anzeige**: gemeinsame Beschriftungsschicht, Datenquellen siehe [ADR-0008](../adr/0008-datenquellen-level-skill-poi.md).
 4. **R-13 POI-Pfeile**: Datenmodell nach Leatrix Maps (ADR-0008), Daten eigenständig erzeugt.
 
-Jede Anforderung bekommt vor der Umsetzung ihr Verhalten in `verhalten.md`. Status wird erst bei Umsetzung auf `umgesetzt` gesetzt. Vorbild für Umfang und Bedienung ist Leatrix Maps 3.3.5 (nur Funktionsvergleich, kein Code übernommen: das Repo hat keine Lizenz).
+Jede Anforderung bekommt vor der Umsetzung ihr Verhalten in `verhalten.md`. Status wird erst bei Umsetzung auf `umgesetzt` gesetzt. Die Umsetzung ist in [umsetzung-0.4.md](umsetzung-0.4.md) in Pakete aufgeteilt. Vorbild für Umfang und Bedienung ist Leatrix Maps 3.3.5 (nur Funktionsvergleich, kein Code übernommen: das Repo hat keine Lizenz).
 

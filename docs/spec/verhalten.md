@@ -28,3 +28,46 @@ Die Texturen werden neu aufgebaut, wenn sich die Signatur ändert (Karte, Overla
 | `always` | false | Gelände immer zeigen |
 | `dots` | true | QH-Punkte aufhellen |
 | `version` | 5 | Migrationsstand der Standardwerte |
+
+# Geplant für 0.4
+
+Die folgenden Abschnitte beschreiben das Zielverhalten der Anforderungen R-13 bis R-17. Werte mit „Vorschlag“ sind Startwerte, die bei der Umsetzung ingame abgestimmt werden. Die Aufteilung in Umsetzungspakete steht in [umsetzung-0.4.md](umsetzung-0.4.md).
+
+## Zoom und Verschieben (R-17)
+- **Zoomen:** Mausrad über der Karte. Neue Skalierung = alte × `(1 + Rad × zoomstep)`, begrenzt auf `1.0 .. maxzoom`. Der Punkt unter dem Mauszeiger bleibt dabei an derselben Bildschirmstelle. Standard `zoomstep` 0.1, `maxzoom` 4 (Vorschlag, orientiert an Magnify-WotLK).
+- **Verschieben:** Linke Maustaste gedrückt halten und ziehen, nur wenn die Skalierung größer als 1.0 ist. Ohne Zoom (Skalierung 1.0) keine Verschiebung.
+- **Zurücksetzen:** Zonenwechsel und Schließen der Karte setzen Skalierung 1.0 und Position (0, 0) zurück. Der Button „Herauszoomen“ der Blizzard-Karte bleibt unverändert.
+- **Marker:** Spieler-, Gruppen-, Leichen- und Fahrzeugmarker sowie Blizzard-POI-Frames behalten ihre Bildschirmgröße (Gegenskalierung `1 / Skalierung`), Marker von Gatherer und QuestHelper werden nicht angefasst (R-07).
+- **Magnify-WotLK erkannt** (`IsAddOnLoaded("Magnify-WotLK")`): TerraZoom registriert keine Mausrad-/Zieh-Handler und skaliert nicht selbst; es liest nur die Skalierung wie bisher. Einmal je Sitzung erscheint ein Chat-Hinweis. R-16 ist dann deaktiviert.
+- **Einstellungen:** `/tz zoomstep <0.05-0.5>`, `/tz maxzoom <2-8>`. `db.version` wird erhöht; Schwellen `start`/`full` bleiben.
+
+## Freies Verschieben über den Zonenrand (R-16)
+- Mit eigener Mechanik (kein Magnify) ist die Position nicht mehr auf die Zonenkarte begrenzt: Die Karte lässt sich so weit verschieben, dass der Zonenrand sichtbar wird, höchstens um eine halbe Kartenbreite beziehungsweise -höhe über den Rand hinaus (Vorschlag).
+- **Hinter dem Rand** werden Nachbarzonen aus den Minimap-Kacheln (`tilesets`, Weltkoordinaten der Zonenrechtecke) gezeichnet. Wo keine Kacheln existieren (Ozean, unbekannt), bleibt der Hintergrund leer/dunkel.
+- **Abdunkeln der Nachbarzonen wie die eigene Zone:** erkundete Bereiche hell, unerkundete mit Helligkeit `dim`, Städte hell. Der Erkundungsstand kommt aus dem Zwischenspeicher ([ADR-0009](../adr/0009-erkundungsdaten-nachbarzonen.md)); Zonen ohne gespeicherte Daten gelten als unerkundet.
+- **Nachbarzonen sind nur Gelände.** Das Blizzard-Kartenbild, Marker von Gatherer/QuestHelper und TerraZoom-Beschriftungen für Nachbarzonen gibt es nicht. Die Zone, die gerade die Kartenmitte enthält, bleibt die „aktuelle Zone“ der Blizzard-Karte; es gibt keinen automatischen Zonenwechsel beim Verschieben (Vorschlag, wird ingame geprüft).
+- **Zonenübergänge (R-13)** bleiben am Rand der aktuellen Zone sichtbar und sind der Weg, die Nachbarzone tatsächlich zu öffnen.
+
+## Erkundungs-Zwischenspeicher (ADR-0009)
+- Beim Anzeigen einer Zone (nach dem Neuaufbau) werden deren erkundete Overlays (`name, w, h, x, y`) in `TerraZoomDB.explored[<mapFile>]` gespeichert, pro Charakter (Schlüssel `Realm-Name`). Städte werden nicht gespeichert (immer erkundet).
+- Der Eintrag wird bei jedem Anzeigen überschrieben (neu erkundete Bereiche kommen dazu).
+- `/tz reveal` wirkt auch auf Nachbarzonen (alles hell).
+
+## Gebietsinformation (R-14, R-15)
+- **Wo:** Auf der Kontinentkarte beim Überfahren eines Gebiets steht unter dem Gebietsnamen im vorhandenen Blizzard-Beschriftungsfeld (oder, falls dort kein Platz ist, in einem eigenen kleinen Tooltip-Frame an der Maus) eine Zeile mit den Angaben. Auf der Zonenkarte steht dieselbe Zeile unter dem Zonennamen. (Vorschlag; genaue Platzierung ingame festlegen.)
+- **Level (R-14):** Format `Stufe 10–20`, Farbe nach Abstand zur Charakterstufe wie der Blizzard-Konturfarbe (grau/grün/gelb/orange/rot). Städte und Gebiete ohne Eintrag in den Daten zeigen nichts an.
+- **Berufe (R-15):** Zeilen in der Form `Angeln 255`, `Kräuterkunde 1+`, `Bergbau 350–450`. Standard: nur Berufe, die der Charakter gelernt hat (`GetSkillLineInfo`); `/tz skills all` zeigt alle. Farbe grün, wenn der Charakter-Skill den unteren Wert erreicht, sonst rot. Gebiete ohne Wert zeigen die Zeile nicht.
+- **Daten:** `TerraZoom_Info.lua` (generiert, ADR-0008). Pro Zone `lvl={min,max}`, `fish=<n>`, `herb={min,max}`, `mine={min,max}`; fehlende Felder bedeuten „keine Angabe“.
+- **Einstellungen:** `/tz info on|off` (Level), `/tz skills on|off|all`.
+
+## Zonenübergänge (R-13)
+- **Darstellung:** Kleiner grüner Pfeil am Zonenrand, gedreht in Richtung der Nachbarzone; bei Mauskontakt ein Tooltip mit dem Namen der Zielzone (bei Ausnahmefällen mit Zusatz, z. B. „Thandol-Überführung“) und Level-Bereich der Zielzone, falls bekannt.
+- **Klick:** Öffnet die Karte der Zielzone (`SetMapZoom`/`SetMapByID`-Entsprechung der 3.3.5-API).
+- **Skalierung:** Der Pfeil behält seine Bildschirmgröße (Gegenskalierung).
+- **Schicht:** Über dem Gelände, unter den Markern von Gatherer/QuestHelper; die Pfeile fangen Mausereignisse nur auf ihrer eigenen Fläche ab (R-07).
+- **Daten:** `TerraZoom_Info.lua`, je Zone eine Liste `exits = { {x, y, "<Zielkarte>", rot} }` in Prozentkoordinaten der Zonenkarte (ADR-0008).
+- **Einstellung:** `/tz arrows on|off`.
+
+## Datei und Einstellungen 0.4
+Neue Schlüssel in `TerraZoomDB`: `zoomstep` (0.1), `maxzoom` (4), `info` (true), `skills` ("own"), `arrows` (true), `explored` (Tabelle). `version` 6.
+
