@@ -10,3 +10,4 @@ Format: [Vorlage](0000-vorlage.md). Bestehende ADRs werden nicht umgeschrieben, 
 | [0004](0004-abdunkeln-mit-overlay-formen.md) | Abdunkeln über echte Overlay-Formen mit Halos | angenommen |
 | [0005](0005-zoom-durch-magnify.md) | Zoom und Verschieben durch Magnify-WotLK | angenommen |
 | [0006](0006-release-per-github-actions.md) | Release-Automatisierung mit GitHub Actions | angenommen |
+| [0007](0007-zoom-und-verschieben-eingebaut.md) | Zoom und Verschieben in TerraZoom einbauen | vorgeschlagen |
