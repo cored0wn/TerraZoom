@@ -15,11 +15,11 @@ Kontext: Ersatz für die Kartenansicht von Carbonite, ohne dessen restliche Funk
 | R-09 | Einstellungen per `/tz`-Befehle, gespeichert in `TerraZoomDB`. | umgesetzt |
 | R-10 | Städte gelten als vollständig erkundet (kein Abdunkeln). | umgesetzt |
 | R-11 | Hineingezoomt folgt die Grenze erkundet/unerkundet der echten Overlay-Form statt Rechtecken. | offen |
-| R-13 | Zonenübergänge/Eingänge (POI) werden als kleine grüne Pfeile auf der Karte angezeigt, abschaltbar. | geplant (0.4) |
+| R-13 | Zonenübergänge/Eingänge (POI) werden als kleine grüne Pfeile am Zonenrand angezeigt, mit Name der Zielzone (Vorbild: Leatrix Maps), abschaltbar. | geplant (0.4) |
 | R-14 | Pro Gebiet wird der Level-/Quest-Bereich angezeigt, abschaltbar. | geplant (0.4) |
 | R-15 | Pro Gebiet wird der Skill-Level für Sammelberufe angezeigt (z. B. „Angeln 255“, „Kräuterkunde 40+“), pro Beruf abschaltbar. | geplant (0.4) |
-| R-16 | Die Karte lässt sich hineingezoomt über Zonengrenzen hinweg verschieben (kein Einrasten an der Zone). | geplant (0.4) |
-| R-17 | Zoom (Mausrad) und Verschieben (Ziehen) sind in TerraZoom eingebaut; Magnify-WotLK wird nicht mehr benötigt. Mit Magnify zusammen darf nichts kaputtgehen (siehe offene Fragen). | geplant (0.4) |
+| R-16 | Die Karte lässt sich hineingezoomt frei über den Zonenrand hinaus verschieben; dahinter erscheinen die Nachbarzonen (Gelände aus den Minimap-Kacheln). | geplant (0.4) |
+| R-17 | Zoom (Mausrad) und Verschieben (Ziehen) sind in TerraZoom eingebaut; Magnify-WotLK wird nicht mehr benötigt. Ist Magnify geladen, schaltet TerraZoom die eigene Zoom-/Verschiebe-Mechanik ab. | geplant (0.4) |
 
 ## Planung 0.4
 
@@ -27,8 +27,8 @@ Reihenfolge nach Abhängigkeit:
 
 1. **R-17 Zoom/Verschieben eingebaut** (Grundlage für R-16 und die Schwellen `start`/`full`). ADR-0007.
 2. **R-16 Verschieben über Zonen hinweg**, baut auf R-17 auf.
-3. **R-14, R-15 Level- und Skill-Anzeige**: gemeinsame Datenquelle und Beschriftungsschicht, ADR-0008 (Datenquelle).
-4. **R-13 POI-Pfeile**: eigene Datenquelle nötig (Zonenübergänge), siehe offene Fragen.
+3. **R-14, R-15 Level- und Skill-Anzeige**: gemeinsame Beschriftungsschicht, Datenquellen siehe [ADR-0008](../adr/0008-datenquellen-level-skill-poi.md).
+4. **R-13 POI-Pfeile**: Datenmodell nach Leatrix Maps (ADR-0008), Daten eigenständig erzeugt.
 
 Jede Anforderung bekommt vor der Umsetzung ihr Verhalten in `verhalten.md`. Status wird erst bei Umsetzung auf `umgesetzt` gesetzt. Vorbild für Umfang und Bedienung ist Leatrix Maps 3.3.5 (nur Funktionsvergleich, kein Code übernommen: das Repo hat keine Lizenz).
 

@@ -3,9 +3,6 @@
 - **Grenze hineingezoomt (R-11):** Erkundet/unerkundet ist im Geländemodus rechteckbasiert und wirkt blockig. Idee: Overlay-Texturen als Maske nutzen (3.3.5a hat keine Masken; Alternativen prüfen).
 - **Weitere Clients:** Verhalten auf anderen 3.3.5a-Servern/Clients ungeprüft.
 - **Instanz-/Unterkarten (z. B. Dalaran-Untergrund):** In den Daten wird ein doppelter Kartenname übersprungen.
-- **Datenquelle Level-Bereiche (R-14):** Carbonite 3.34 liefert pro Zone `Fis=` (Angeln), aber keine gefundene Level-Tabelle. Quelle klären (Carbonite-Daten an anderer Stelle, Blizzard-API `GetMapZones`, eigene Tabelle) und per ADR festhalten.
-- **Datenquelle Berufs-Skill (R-15):** Nur Angeln (`Fis=`) ist in den Zonendaten gefunden. Für Kräuterkunde, Bergbau usw. fehlt eine Quelle (Gatherer-Daten? eigene Tabelle?). Welche Berufe sollen es sein?
-- **Datenquelle POI/Übergänge (R-13):** Woher kommen Position und Zielzone der Übergänge (Carbonite, eigene Daten, manuell)? Wie wird die Zielzone beim Klick geöffnet?
-- **Zusammenspiel mit Magnify-WotLK (R-17):** Wenn beide Addons geladen sind, würden beide `SetScale`/Mausrad auf `WorldMapDetailFrame` bedienen. Optionen: TerraZoom erkennt Magnify und schaltet die eigene Mechanik ab, oder beide sind inkompatibel (im README vermerken). Entscheidung in ADR-0007.
-- **Verschieben über Zonen (R-16):** Was heißt das genau? Karte frei über den Rand der Zone hinaus ziehen und Nachbarzonen anzeigen (benötigt Nachbar-Kacheln aus den Gelände-Daten, nur Gelände), oder nur die Zonenwahl beim Scrollen am Rand wechseln? Bitte klären.
-
+- **Nachbarzonen beim Verschieben (R-16):** Die Nachbarzonen kommen aus den Minimap-Kacheln (Carbonite-Weltkoordinaten), nicht aus der Blizzard-Kartengrafik. Wie wird der Übergang zur Blizzard-Karte der aktuellen Zone gestaltet, und wie werden Nachbarzonen abgedunkelt (unerkundet ist dort nicht ermittelbar)?
+- **POI-Daten (R-13):** Leatrix pflegt die Pfeile von Hand pro Zone, in Prozentkoordinaten, mit Zielzone, Drehwinkel und Ziel-Level; das Repo hat keine Lizenz. Eigene Daten erzeugen (ADR-0008). Fehlt noch: Quelle für Positionen (Carbonite-Zonenrechtecke vs. Handpflege) und ob ein Klick die Zielzone öffnet.
+- **Level-Daten Lücken (R-14):** Quelle gewählt (ADR-0008), aber Dalaran, Hrothgars Landung und Quel'Thalas-Inseln sind uneinheitlich geführt; Randfälle manuell festlegen.
