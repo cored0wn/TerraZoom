@@ -4,7 +4,7 @@ Addon für **WoW 3.3.5a** (getestet auf Rising Gods): Die normale Weltkarte blei
 
 - Marker von **Gatherer** und **QuestHelper** (inkl. Wegpunkt-Punkten) bleiben erhalten, QH-Punkte werden auf dem Gelände aufgehellt.
 - Funktioniert mit **Mapster FogClear**.
-- Zoom und Verschieben liefert **Magnify-WotLK** (wird weiterhin benötigt).
+- Zoom (Mausrad) und Verschieben (Ziehen) sind eingebaut, **Magnify-WotLK** wird nicht mehr benötigt. Ist es geladen, übernimmt weiterhin Magnify und TerraZoom schaltet die eigene Mechanik ab. Die Kartenlogik ist aus Magnify-WotLK (MIT-Lizenz) angepasst, siehe [Magnify-WotLK-LICENSE.txt](TerraZoom/Magnify-WotLK-LICENSE.txt).
 - Kachel- und Zonendaten stammen aus Carbonite 3.34 (GPL), siehe [ADR-0002](docs/adr/0002-daten-aus-carbonite.md).
 
 ## Installation
@@ -15,7 +15,7 @@ Addon für **WoW 3.3.5a** (getestet auf Rising Gods): Die normale Weltkarte blei
 
 ## Befehle
 
-Siehe [docs/BEFEHLE.txt](docs/BEFEHLE.txt). Kurz: `/tz` zeigt die Einstellungen, `/tz shade`, `/tz soft`, `/tz dim`, `/tz start`, `/tz full`, `/tz reveal`, `/tz always`, `/tz dots`, `/tz debug`.
+Siehe [docs/BEFEHLE.txt](docs/BEFEHLE.txt). Kurz: `/tz` zeigt die Einstellungen, `/tz shade`, `/tz soft`, `/tz dim`, `/tz start`, `/tz full`, `/tz reveal`, `/tz always`, `/tz dots`, `/tz zoomstep`, `/tz maxzoom`, `/tz debug`.
 
 ## Entwicklung
 
