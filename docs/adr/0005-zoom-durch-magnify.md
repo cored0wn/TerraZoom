@@ -1,6 +1,6 @@
 # ADR-0005: Zoom und Verschieben durch Magnify-WotLK
 
-- Status: angenommen
+- Status: ersetzt durch ADR-0007
 - Datum: 2026-11-27
 
 ## Kontext

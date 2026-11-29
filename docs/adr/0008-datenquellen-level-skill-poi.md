@@ -1,6 +1,6 @@
 # ADR-0008: Datenquellen für Level, Berufs-Skill und Zonenübergänge
 
-- Status: vorgeschlagen
+- Status: angenommen
 - Datum: 2026-11-29
 
 ## Kontext

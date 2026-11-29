@@ -1,6 +1,6 @@
 # ADR-0007: Zoom und Verschieben in TerraZoom einbauen
 
-- Status: vorgeschlagen
+- Status: angenommen
 - Datum: 2026-11-29
 
 ## Kontext
@@ -19,4 +19,4 @@ TerraZoom implementiert Zoom (Mausrad, Skalierung von `WorldMapDetailFrame`) und
 ## Folgen
 - Mehr eigener Code und mehr Ingame-Tests (Mausrad, Ziehen, Klicks auf Marker von Gatherer/QuestHelper dürfen nicht verloren gehen, R-07).
 - `OptionalDeps` und README ändern sich, Migration der Einstellungen (`db.version`).
-- Löst ADR-0005 ab; dessen Status wird bei Annahme auf `ersetzt durch ADR-0007` gesetzt.
+- Löst ADR-0005 ab; dessen Status ist auf `ersetzt durch ADR-0007` gesetzt.
