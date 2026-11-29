@@ -15,6 +15,7 @@ Kontext: Ersatz für die Kartenansicht von Carbonite, ohne dessen restliche Funk
 | R-09 | Einstellungen per `/tz`-Befehle, gespeichert in `TerraZoomDB`. | umgesetzt |
 | R-10 | Städte gelten als vollständig erkundet (kein Abdunkeln). | umgesetzt |
 | R-11 | Hineingezoomt folgt die Grenze erkundet/unerkundet der echten Overlay-Form statt Rechtecken. | offen |
+| R-12 | Alle Zonen mit Kartendaten in Carbonite sind abgedeckt, auch Quel'Thalas (Immersangwald, Geisterlande, Silbermond, Insel von Quel'Danas). | umgesetzt |
 | R-13 | Zonenübergänge/Eingänge (POI) werden als kleine grüne Pfeile am Zonenrand angezeigt, mit Name der Zielzone (Vorbild: Leatrix Maps); ein Klick öffnet die Zielzone; abschaltbar. | geplant (0.4) |
 | R-14 | Pro Gebiet wird der Level-/Quest-Bereich angezeigt, abschaltbar. Städte und Gebiete ohne Level-Angabe zeigen nichts an; fehlende Angaben werden im Rahmen eines Patches nachgetragen. | geplant (0.4) |
 | R-15 | Pro Gebiet wird der Skill-Level für Sammelberufe angezeigt (z. B. „Angeln 255“, „Kräuterkunde 40+“), pro Beruf abschaltbar. | geplant (0.4) |
