@@ -18,7 +18,7 @@ TerraZoomInfo = {
 ["darnassis"]={fish=75},
 ["deadwindpass"]={lvl={55,60},fish=425},
 ["desolace"]={lvl={30,40},fish=225,herb={85,250},mine={1,205}},
-["dragonblight"]={lvl={71,75},fish=475,herb={350,415},mine={350,360}},
+["dragonblight"]={lvl={71,75},fish=475,herb={350,415},mine={350,450}},
 ["dunmorogh"]={lvl={1,10},fish=25,herb={1,15},mine={1,11}},
 ["durotar"]={lvl={1,10},fish=25,herb={1,50},mine={1,11}},
 ["duskwood"]={lvl={18,30},fish=150,herb={50,125},mine={1,155}},

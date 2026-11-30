@@ -46,6 +46,12 @@ LEVELS = {
     'icecrownglacier': (77, 80), 'thestormpeaks': (77, 80), 'lakewintergrasp': (77, 80),
 }
 
+# Korrekturen fuer Luecken in GatherMate_Data (je Karte und Feld; ersetzen den berechneten Wert).
+# Nur eintragen, was verifiziert ist (Spec-Stichprobe oder Ingame-Pruefung), nie raten.
+OVERRIDES = {
+    'dragonblight': {'mine': (350, 450)},   # Abnahmekriterium P2; GatherMate_Data kennt dort nur Kobalt
+}
+
 # GatherMate-Knoten-ID -> Schluessel in Gatherer SkillLevel
 MINE = {
     201: 'ORE_COPPER', 202: 'ORE_TIN', 203: 'ORE_IRON', 204: 'ORE_SILVER', 205: 'ORE_GOLD',
@@ -195,6 +201,11 @@ def main():
             r = span(counts, HERB, sk)
             if r:
                 info[key]['herb'] = r
+
+    for key, fields in OVERRIDES.items():
+        if key not in info:
+            sys.exit('OVERRIDES nennt unbekannte Karte: %s' % key)
+        info[key].update(fields)
 
     out = ['-- Automatisch erzeugt (tools/gen_zoneinfo.py) aus Carbonite 3.34, GatherMate_Data und Gatherer. Nicht von Hand aendern.',
            'TerraZoomInfo = {']
