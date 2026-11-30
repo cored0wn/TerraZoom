@@ -36,7 +36,7 @@ Die folgenden Abschnitte beschreiben das Zielverhalten der Anforderungen R-13 bi
 ## Zoom und Verschieben (R-17)
 - **Zoomen:** Mausrad über der Karte. Neue Skalierung = alte × `(1 + Rad × zoomstep)`, begrenzt auf `1.0 .. maxzoom`. Der Punkt unter dem Mauszeiger bleibt dabei an derselben Bildschirmstelle. Standard `zoomstep` 0.1, `maxzoom` 4 (Vorschlag, orientiert an Magnify-WotLK).
 - **Verschieben:** Linke Maustaste gedrückt halten und ziehen, nur wenn die Skalierung größer als 1.0 ist. Ohne Zoom (Skalierung 1.0) keine Verschiebung.
-- **Zurücksetzen:** Zonenwechsel und Schließen der Karte setzen Skalierung 1.0 und Position (0, 0) zurück. Der Button „Herauszoomen“ der Blizzard-Karte bleibt unverändert.
+- **Zurücksetzen:** Zonenwechsel und (ohne `keepzoom`) Schließen der Karte setzen Skalierung 1.0 und Position (0, 0) zurück. Mit `keepzoom` (R-19) bleiben Skalierung und Position beim Schließen und erneuten Öffnen der Karte erhalten; ein Zonenwechsel setzt trotzdem zurück. Der Button „Herauszoomen“ der Blizzard-Karte bleibt unverändert.
 - **Marker:** Spieler-, Gruppen-, Leichen- und Fahrzeugmarker sowie Blizzard-POI-Frames behalten ihre Bildschirmgröße (Gegenskalierung `1 / Skalierung`), Marker von Gatherer und QuestHelper werden nicht angefasst (R-07).
 - **Magnify-WotLK erkannt** (`IsAddOnLoaded("Magnify-WotLK")`): TerraZoom registriert keine Mausrad-/Zieh-Handler und skaliert nicht selbst; es liest nur die Skalierung wie bisher. Einmal je Sitzung erscheint ein Chat-Hinweis. R-16 ist dann deaktiviert.
 - **Einstellungen:** `/tz zoomstep <0.05-0.5>`, `/tz maxzoom <2-8>`. `db.version` wird erhöht; Schwellen `start`/`full` bleiben.
@@ -68,6 +68,17 @@ Die folgenden Abschnitte beschreiben das Zielverhalten der Anforderungen R-13 bi
 - **Daten:** `TerraZoom_Info.lua`, je Zone eine Liste `exits = { {x, y, "<Zielkarte>", rot} }` in Prozentkoordinaten der Zonenkarte (ADR-0008).
 - **Einstellung:** `/tz arrows on|off`.
 
+## Optionsfenster (R-18)
+- Eigene Kategorie „TerraZoom“ unter Interface → AddOns (`InterfaceOptions_AddCategory`), per `/tz options` auch direkt zu öffnen.
+- Enthält jede Einstellung, die es auch als Chatbefehl gibt, als Schalter oder Regler: Abdunklung (`shade`), Weichheit (`soft`), Geländehelligkeit (`dim`), Zoomschwellen (`start`, `full`), Zoomschritt (`zoomstep`), Maximalzoom (`maxzoom`), nichts abdunkeln (`reveal`), Gelände immer (`always`), QH-Punkte (`dots`), Level-Anzeige (`info`), Berufs-Skills (`skills`: aus / eigene / alle), Zonenpfeile (`arrows`) und **Zoom beibehalten** (`keepzoom`).
+- Änderungen wirken sofort und werden in `TerraZoomDB` gespeichert; Chatbefehl und Fenster zeigen immer denselben Stand. „Standard“-Schaltfläche setzt alle Werte auf die Vorgaben zurück.
+- Einstellungen für noch nicht vorhandene Funktionen erscheinen erst, wenn die Funktion im Release steckt.
+- Bei geladenem Magnify-WotLK sind die Zoom-Einstellungen (`zoomstep`, `maxzoom`, `keepzoom`) ausgegraut.
+
+## Zoom beibehalten (R-19)
+- Einstellung `keepzoom` (Standard `false`). Ist sie an, merkt sich TerraZoom beim Schließen der Karte Skalierung und Verschiebung und stellt sie beim nächsten Öffnen derselben Zone wieder her. Betrifft nur die Sitzung, nicht den Neustart des Spiels.
+- Zonenwechsel (auch über Zonenpfeile) setzt auf 1.0 zurück.
+
 ## Datei und Einstellungen 0.4
-Neue Schlüssel in `TerraZoomDB`: `zoomstep` (0.1), `maxzoom` (4), `info` (true), `skills` ("own"), `arrows` (true), `explored` (Tabelle). `version` 6.
+Neue Schlüssel in `TerraZoomDB`: `zoomstep` (0.1), `maxzoom` (4), `info` (true), `skills` ("own"), `arrows` (true), `keepzoom` (false), `explored` (Tabelle). `version` 6.
 
