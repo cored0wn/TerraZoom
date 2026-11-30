@@ -4,3 +4,4 @@
 - **Weitere Clients:** Verhalten auf anderen 3.3.5a-Servern/Clients ungeprüft.
 - **Instanz-/Unterkarten (z. B. Dalaran-Untergrund):** In den Daten wird ein doppelter Kartenname übersprungen.
 - **POI-Positionen (R-13):** Übergänge aus den Carbonite-Zonenrechtecken ableiten und von Hand nacharbeiten (ADR-0008); Umfang der Nacharbeit erst nach dem ersten Datenlauf bekannt.
+- **Gebietsinfo auf der Kontinentkarte (R-14/R-15):** Der Gebietsname wird erst nach dem ersten Öffnen der Zone erkannt (gelernt). Eine sichere Vorab-Zuordnung ohne `SetMapZoom` ist offen.

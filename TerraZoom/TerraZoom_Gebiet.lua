@@ -1,0 +1,151 @@
+-- TerraZoom: Gebietsinformation (R-14, R-15)
+-- Zeigt oben auf der Weltkarte den Level-Bereich und die Sammelberuf-Skills des Gebiets.
+--   Zonenkarte: das Gebiet der Karte. Kontinentkarte: das Gebiet unter dem Mauszeiger
+--   (der Kartenname wird gelernt, sobald die Zone einmal geoeffnet wurde).
+-- Daten: TerraZoomInfo (TerraZoom_Info.lua, generiert). Einstellungen: db.info, db.skills.
+
+local G = {}
+TerraZoomGebiet = G
+
+local I = TerraZoomInfo or {}
+local db
+local text
+local names           -- db.names: lokalisierter Gebietsname -> Kartendatei (gelernt)
+local elapsed = 0
+
+local SKILLNAMES = {
+    deDE = { fish = "Angeln", herb = "Kräuterkunde", mine = "Bergbau" },
+    enUS = { fish = "Fishing", herb = "Herbalism", mine = "Mining" },
+}
+local skillNames = SKILLNAMES[GetLocale and GetLocale() or "enUS"] or SKILLNAMES.enUS
+local ORDER = { "fish", "herb", "mine" }
+
+local function msg(s)
+    DEFAULT_CHAT_FRAME:AddMessage("|cff66ccffTerraZoom:|r " .. s)
+end
+
+local function hex(r, g, b)
+    return format("|cff%02x%02x%02x", floor(r * 255 + 0.5), floor(g * 255 + 0.5), floor(b * 255 + 0.5))
+end
+
+local GREY, GREEN, YELLOW, ORANGE, RED = hex(0.5, 0.5, 0.5), hex(0.25, 0.75, 0.25),
+    hex(1, 0.82, 0), hex(1, 0.5, 0.25), hex(1, 0.1, 0.1)
+
+-- Farbe nach Abstand zur Charakterstufe (wie die Blizzard-Konturfarben)
+local function levelColor(lo, hi)
+    local pl = UnitLevel("player") or 1
+    if pl < lo then
+        local d = lo - pl
+        if d >= 5 then return RED elseif d >= 3 then return ORANGE end
+        return YELLOW
+    elseif pl > hi then
+        local range = GetQuestGreenRange and GetQuestGreenRange() or 5
+        if pl - hi > range then return GREY end
+        return GREEN
+    end
+    return YELLOW
+end
+
+-- Skill-Raenge des Charakters je Beruf: { rank } oder nil, wenn nicht gelernt
+local function ownSkills()
+    local own = {}
+    for i = 1, GetNumSkillLines() do
+        local name, header, _, rank = GetSkillLineInfo(i)
+        if name and not header then
+            for _, k in ipairs(ORDER) do
+                if name == skillNames[k] then own[k] = rank end
+            end
+        end
+    end
+    return own
+end
+
+local function range(r)
+    if r[1] == r[2] then return tostring(r[1]) end
+    return r[1] .. "–" .. r[2]
+end
+
+-- Textzeilen fuer ein Gebiet (leer, wenn nichts anzuzeigen ist)
+local function lines(key)
+    local e = I[key]
+    if not e then return nil end
+    local out = {}
+    if db.info and e.lvl then
+        out[#out + 1] = format("%sStufe %s|r", levelColor(e.lvl[1], e.lvl[2]), range(e.lvl))
+    end
+    if db.skills ~= "off" then
+        local own = ownSkills()
+        for _, k in ipairs(ORDER) do
+            local v = e[k]
+            if v and (db.skills == "all" or own[k]) then
+                local lo, label = type(v) == "table" and v[1] or v, skillNames[k]
+                local val = type(v) == "table" and range(v) or tostring(v)
+                local color = own[k] and (own[k] >= lo and GREEN or RED) or GREY
+                out[#out + 1] = format("%s%s %s|r", color, label, val)
+            end
+        end
+    end
+    if #out == 0 then return nil end
+    return table.concat(out, "\n")
+end
+
+-- Kartendatei des angezeigten Gebiets
+local function currentKey()
+    local cont, zone = GetCurrentMapContinent(), GetCurrentMapZone()
+    if zone and zone > 0 then
+        local mapFile = GetMapInfo()
+        if not mapFile then return nil end
+        local key = strlower(mapFile)
+        local list = { GetMapZones(cont) }
+        if list[zone] then names[list[zone]] = key end
+        return key
+    end
+    if cont and cont > 0 and WorldMapFrameAreaLabel and WorldMapFrameAreaLabel:IsShown() then
+        local label = WorldMapFrameAreaLabel:GetText()
+        if label then return names[label] end
+    end
+    return nil
+end
+
+G.Lines = lines   -- fuer Tests
+
+local function refresh()
+    local key = currentKey()
+    text:SetText(key and lines(key) or "")
+end
+
+function G.Init(savedVars)
+    db = savedVars
+    if db.info == nil then db.info = true end
+    if db.skills == nil then db.skills = "own" end
+    db.names = db.names or {}
+    names = db.names
+
+    local f = CreateFrame("Frame", "TerraZoomInfoFrame", WorldMapDetailFrame)
+    f:SetAllPoints(WorldMapDetailFrame)
+    f:SetFrameLevel(WorldMapDetailFrame:GetFrameLevel() + 3)
+    f:EnableMouse(false)
+    text = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    text:SetPoint("TOP", f, "TOP", 0, -6)
+    text:SetJustifyH("CENTER")
+    f:SetScript("OnUpdate", function(_, dt)
+        elapsed = elapsed + dt
+        if elapsed < 0.1 then return end
+        elapsed = 0
+        refresh()
+    end)
+end
+
+-- /tz info on|off, /tz skills on|off|all
+function G.Command(cmd, arg)
+    arg = strlower(arg or "")
+    if cmd == "info" then
+        if arg == "on" then db.info = true elseif arg == "off" then db.info = false else db.info = not db.info end
+    else
+        if arg == "on" or arg == "own" then db.skills = "own"
+        elseif arg == "off" or arg == "all" then db.skills = arg
+        else db.skills = (db.skills == "off") and "own" or "off" end
+    end
+    msg(format("Level-Anzeige: %s, Berufs-Skills: %s", db.info and "an" or "aus",
+        db.skills == "own" and "eigene Berufe" or (db.skills == "all" and "alle" or "aus")))
+end

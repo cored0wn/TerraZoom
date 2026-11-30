@@ -409,6 +409,7 @@ local function init()
     darkTex:SetAlpha(0)
 
     hookQuestHelper()
+    TerraZoomGebiet.Init(db)
 
     -- Der Update-Takt laeuft auf einem eigenen, immer sichtbaren Frame
     local driver = CreateFrame("Frame", nil, UIParent)
@@ -442,6 +443,9 @@ SlashCmdList["TERRAZOOM"] = function(input)
     elseif cmd == "dots" then
         db.dots = not db.dots
         refreshDots()
+    elseif cmd == "info" or cmd == "skills" then
+        TerraZoomGebiet.Command(cmd, arg)
+        return
     elseif cmd == "debug" then
         local z, mapFile = currentZone()
         msg(format("Karte=%s, Zone gefunden=%s, Zoom=%.2f, Alpha=%.2f, erkundete Overlays=%d, Abdunklung an=%s, Overlay-Texturen=%d/%d, Gelaende-Kacheln=%d/%d, Frame sichtbar=%s",
@@ -449,7 +453,7 @@ SlashCmdList["TERRAZOOM"] = function(input)
             stats.overlays, tostring(darkOn), #olTex, #haloTex, #baseTex, #expTex, tostring(frameShown)))
         return
     else
-        msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz debug")
+        msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz info on|off, /tz skills on|off|all, /tz debug")
     end
     lastSig, currentAlpha = nil, -1
     msg(format("Abdunklung %.2f, Weichheit %.2f, Gelaende-Helligkeit Unerkundetes %.2f, Zoom ab %.2f / voll %.2f, nichts abdunkeln: %s, Gelaende immer: %s, QH-Punkte aufhellen: %s",
