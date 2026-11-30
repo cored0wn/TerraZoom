@@ -30,13 +30,24 @@ for f in files:
             r = subprocess.run(args, capture_output=True, text=True)
             if r.returncode != 0:
                 errors.append(f"Syntaxfehler in {f}: {r.stderr.strip()}")
-        if f != "TerraZoom_Data.lua":
+        if f not in ("TerraZoom_Data.lua", "TerraZoom_Info.lua"):
             src = path.read_text(encoding="utf-8")
             for pat, msg in ((r"\bgoto\b", "goto gibt es in Lua 5.1 nicht"),
                              (r"table\.unpack", "table.unpack gibt es in Lua 5.1 nicht (unpack nutzen)"),
                              (r"\bcontinue\b\s*$", "continue gibt es in Lua nicht")):
                 if re.search(pat, src, re.M):
                     errors.append(f"{f}: {msg}")
+info = (addon / "TerraZoom_Info.lua").read_text(encoding="utf-8")
+if not info.startswith("-- Automatisch erzeugt"):
+    errors.append("TerraZoom_Info.lua: Kopfzeile 'Automatisch erzeugt' fehlt (Datei ist generiert, nicht von Hand ändern)")
+for key, body in re.findall(r'^\["(\w+)"\]=\{(.*)\},$', info, re.M):
+    lvl = re.search(r"lvl=\{(\d+),(\d+)\}", body)
+    if lvl and not 1 <= int(lvl.group(1)) <= int(lvl.group(2)) <= 80:
+        errors.append(f"TerraZoom_Info.lua: ungültiger Level-Bereich bei {key}")
+    for field in ("herb", "mine"):
+        r = re.search(field + r"=\{(\d+),(\d+)\}", body)
+        if r and not 1 <= int(r.group(1)) <= int(r.group(2)) <= 450:
+            errors.append(f"TerraZoom_Info.lua: ungültiger Skill-Bereich ({field}) bei {key}")
 if not checker:
     print("Hinweis: kein luac/luajit gefunden, Syntaxprüfung übersprungen")
 

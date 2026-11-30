@@ -1,7 +1,7 @@
 std = "lua51"
 max_line_length = false
 globals = {
-  "TerraZoomDB", "TerraZoomData", "QuestHelper", "SLASH_TERRAZOOM1", "SLASH_TERRAZOOM2", "SlashCmdList",
+  "TerraZoomDB", "TerraZoomData", "TerraZoomInfo", "QuestHelper", "SLASH_TERRAZOOM1", "SLASH_TERRAZOOM2", "SlashCmdList",
 }
 read_globals = {
   "CreateFrame", "UIParent", "WorldMapFrame", "WorldMapDetailFrame", "WorldMapButton",
