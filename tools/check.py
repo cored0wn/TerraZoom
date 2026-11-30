@@ -46,8 +46,8 @@ for key, body in re.findall(r'^\["(\w+)"\]=\{(.*)\},$', info, re.M):
         errors.append(f"TerraZoom_Info.lua: ungültiger Level-Bereich bei {key}")
     for field in ("herb", "mine"):
         r = re.search(field + r"=\{(\d+),(\d+)\}", body)
-        if r and not 1 <= int(r.group(1)) <= int(r.group(2)) <= 450:
-            errors.append(f"TerraZoom_Info.lua: ungültiger Skill-Bereich ({field}) bei {key}")
+        if r and not (1 <= int(r.group(1)) and int(r.group(1)) + 10 <= int(r.group(2)) <= 450):
+            errors.append(f"TerraZoom_Info.lua: ungültiger Skill-Bereich ({field}, mindestens 10 Punkte breit) bei {key}")
 if not checker:
     print("Hinweis: kein luac/luajit gefunden, Syntaxprüfung übersprungen")
 

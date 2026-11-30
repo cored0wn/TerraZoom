@@ -18,6 +18,9 @@ from pathlib import Path
 
 # Knotenarten mit weniger Fundstellen je Zone gelten als Datenrauschen (Fehlzuordnungen).
 MIN_NODES = 3
+# Mindestbreite eines Skill-Bereichs (Kraeuter/Bergbau) und Obergrenze des Skills in 3.3.5a.
+MIN_SPAN = 10
+MAX_SKILL = 450
 
 # Level-Bereiche je Karten-Datei (Ove1, kleingeschrieben). Staedte und Gebiete ohne Eintrag fehlen absichtlich.
 LEVELS = {
@@ -141,7 +144,14 @@ def span(counts, mapping, sk):
     for nid, n in counts.items():
         if n >= MIN_NODES:
             vals.append(sk[mapping[nid]])
-    return (min(vals), max(vals)) if vals else None
+    if not vals:
+        return None
+    lo, hi = min(vals), max(vals)
+    if hi - lo < MIN_SPAN:          # Bereiche sind mindestens MIN_SPAN Punkte breit
+        hi = lo + MIN_SPAN
+        if hi > MAX_SKILL:
+            hi, lo = MAX_SKILL, MAX_SKILL - MIN_SPAN
+    return (lo, hi)
 
 
 def lua_range(r):

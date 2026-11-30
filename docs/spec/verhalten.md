@@ -57,7 +57,7 @@ Die folgenden Abschnitte beschreiben das Zielverhalten der Anforderungen R-13 bi
 - **Wo:** Auf der Kontinentkarte beim Überfahren eines Gebiets steht unter dem Gebietsnamen im vorhandenen Blizzard-Beschriftungsfeld (oder, falls dort kein Platz ist, in einem eigenen kleinen Tooltip-Frame an der Maus) eine Zeile mit den Angaben. Auf der Zonenkarte steht dieselbe Zeile unter dem Zonennamen. (Vorschlag; genaue Platzierung ingame festlegen.)
 - **Level (R-14):** Format `Stufe 10–20`, Farbe nach Abstand zur Charakterstufe wie der Blizzard-Konturfarbe (grau/grün/gelb/orange/rot). Städte und Gebiete ohne Eintrag in den Daten zeigen nichts an.
 - **Berufe (R-15):** Zeilen in der Form `Angeln 255`, `Kräuterkunde 1+`, `Bergbau 350–450`. Standard: nur Berufe, die der Charakter gelernt hat (`GetSkillLineInfo`); `/tz skills all` zeigt alle. Farbe grün, wenn der Charakter-Skill den unteren Wert erreicht, sonst rot. Gebiete ohne Wert zeigen die Zeile nicht.
-- **Daten:** `TerraZoom_Info.lua` (generiert, ADR-0008). Pro Zone `lvl={min,max}`, `fish=<n>`, `herb={min,max}`, `mine={min,max}`; fehlende Felder bedeuten „keine Angabe“.
+- **Daten:** `TerraZoom_Info.lua` (generiert, ADR-0008). Pro Zone `lvl={min,max}`, `fish=<n>`, `herb={min,max}`, `mine={min,max}`; fehlende Felder bedeuten „keine Angabe“. Skill-Bereiche (`herb`, `mine`) sind mindestens 10 Punkte breit: ergibt sich ein schmalerer Bereich (z. B. nur eine Knotenart), wird die Obergrenze auf Untergrenze + 10 gesetzt (höchstens 450).
 - **Einstellungen:** `/tz info on|off` (Level), `/tz skills on|off|all`.
 
 ## Zonenübergänge (R-13)
