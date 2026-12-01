@@ -91,6 +91,14 @@ Die folgenden Abschnitte beschreiben das Zielverhalten der Anforderungen R-13 bi
 - Einstellung `keepzoom` (Standard `false`). Ist sie an, merkt sich TerraZoom beim Schließen der Karte Skalierung und Verschiebung und stellt sie beim nächsten Öffnen derselben Zone wieder her. Betrifft nur die Sitzung, nicht den Neustart des Spiels.
 - Zonenwechsel (auch über Zonenpfeile) setzt auf 1.0 zurück.
 
+## Reisepunkte (R-20)
+- **Gruppen:** `fly` (Flugpunkte/Flugmeister), `inn` (Gasthäuser), `boat` (Zeppeline und Schiffe, jeweils Anlegestelle). Jede Gruppe ist einzeln abschaltbar; Standard: alle an.
+- **Darstellung:** Kleines Icon je Gruppe auf der Zonenkarte an der Position aus den Daten; Tooltip mit Name und, wo bekannt, Ziel (Zeppeline/Schiffe: „nach <Zielort>“). Die Icons behalten ihre Bildschirmgröße (Gegenskalierung wie R-17), liegen über dem Gelände und unter den Markern von Gatherer/QuestHelper und fangen Mausereignisse nur auf der eigenen Fläche ab (R-07).
+- **Fraktion:** Es werden nur Punkte der eigenen Fraktion und neutrale Punkte gezeigt (`UnitFactionGroup`).
+- **Bekannt/unbekannt (nur Flugpunkte):** Ein **grünes Ausrufezeichen** neben dem Icon kennzeichnet einen **noch nicht entdeckten** Flugpunkt; bekannte tragen kein Zeichen. (Annahme: so ist das Zeichen gemeint; falls umgekehrt gewünscht, nur die Anzeige tauschen.) In 3.3.5a gibt es keine Abfrage des Entdeckungsstands außerhalb der Flugkarte. Deshalb liest TerraZoom bei `TAXIMAP_OPENED` die Flugknoten (`TaxiNodeGetType`: `CURRENT`/`REACHABLE` = bekannt) und speichert sie pro Charakter in `TerraZoomDB.taxi` (Zuordnung zu den Daten über die nächstgelegene Position). Bis die Flugkarte einmal geöffnet wurde, gelten Flugpunkte als **unbekannt**; mit `/tz pois known` kann das Zeichen für diesen Fall ausgeblendet werden (Standard: an).
+- **Daten:** `TerraZoom_Pois.lua` (generiert, ADR-0010): je Zone eine Liste `{typ, x, y, "Name", ["Ziel"], fraktion}` in Prozentkoordinaten. Fehlen Daten, erscheint nichts.
+- **Einstellungen:** `/tz pois on|off`, `/tz pois fly|inn|boat`, `/tz pois known`; Schlüssel `pois` (true), `poifly`, `poiinn`, `poiboat` (true), `poiknown` (true).
+
 ## Datei und Einstellungen 0.4
-Neue Schlüssel in `TerraZoomDB`: `zoomstep` (0.1), `maxzoom` (4), `info` (true), `skills` ("own"), `arrows` (true), `keepzoom` (false), `explored` (Tabelle). `version` 6.
+Neue Schlüssel in `TerraZoomDB`: `zoomstep` (0.1), `maxzoom` (4), `info` (true), `skills` ("own"), `arrows` (true), `keepzoom` (false), `pois` (true), `poifly`/`poiinn`/`poiboat` (true), `poiknown` (true), `taxi` (Tabelle je Charakter), `explored` (Tabelle). `version` 6.
 
