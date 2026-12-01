@@ -38,7 +38,7 @@ Die Texturen werden neu aufgebaut, wenn sich die Signatur ändert (Karte, Overla
 | `dots` | true | QH-Punkte aufhellen |
 | `zoomstep` | 0.1 | Zoomfaktor je Mausradraste (0.05 bis 0.5) |
 | `maxzoom` | 4 | größter Zoom (2 bis 8) |
-| `version` | 6 | Migrationsstand der Standardwerte |
+| `version` | 7 | Migrationsstand der Standardwerte |
 
 # Geplant für 0.4
 
@@ -92,5 +92,5 @@ Die folgenden Abschnitte beschreiben das Zielverhalten der Anforderungen R-13 bi
 - Zonenwechsel (auch über Zonenpfeile) setzt auf 1.0 zurück.
 
 ## Datei und Einstellungen 0.4
-Neue Schlüssel in `TerraZoomDB`: `zoomstep` (0.1), `maxzoom` (4), `info` (true), `skills` ("own"), `arrows` (true), `keepzoom` (false), `explored` (Tabelle). `version` 6.
+Neue Schlüssel in `TerraZoomDB`: `zoomstep` (0.1), `maxzoom` (4), `info` (true), `skills` ("own"), `arrows` (true), `keepzoom` (false), `explored` (Tabelle, je Charakter `Realm-Name`, dann Kartendatei). `version` 7 (6 belegt der eingebaute Zoom).
 
