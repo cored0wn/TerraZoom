@@ -10,7 +10,7 @@ Version: das Release `v0.4.0` entsteht, wenn alle Pakete in `main` sind. Pakete 
 | P2 | `feat/gebietsdaten` | R-14, R-15 (Daten) | `tools/gen_zoneinfo.py` und generierte `TerraZoom_Info.lua` (Level, Angeln, Kräuter, Bergbau), TOC-Eintrag, Prüfung in `tools/check.py` | - |
 | P3 | `feat/gebietsinfo-anzeige` | R-14, R-15 | Anzeige auf Kontinent-/Zonenkarte, Farben, `/tz info`, `/tz skills` | P2 |
 | P4 | `feat/zonenuebergaenge` | R-13 | Daten `exits` (Generator + Handpflege), Pfeile, Tooltip, Klick öffnet Zielzone, `/tz arrows` | P1, P2 |
-| P5 | `feat/erkundungs-cache` | R-16 (Grundlage) | Zwischenspeicher `explored` pro Charakter, Migration `db.version` 6 | P1 |
+| P5 | `feat/erkundungs-cache` | R-16 (Grundlage) | Zwischenspeicher `explored` pro Charakter, Migration `db.version` 7 (6 belegt P1) | P1 |
 | P6 | `feat/karte-frei-verschieben` | R-16 | Position über den Zonenrand hinaus, Nachbarzonen-Gelände, Abdunkeln aus dem Zwischenspeicher, Gebietsinfo-Zeile oben beim Überfahren von Nachbarzonen | P1, P5 |
 | P8 | `feat/optionsfenster` | R-18, R-19 | Optionsfenster unter Interface → AddOns mit allen Einstellungen, `/tz options`, Einstellung `keepzoom` (Zoom und Position beim Schließen merken) | P1, später P3/P4 für deren Schalter |
 | P7 | `docs/release-0.4` | - | README, `docs/BEFEHLE.txt`, TOC-Version, Anforderungen auf „umgesetzt“ | P1–P6, P8 |
@@ -43,7 +43,7 @@ P1 und P2 können parallel laufen, P3 und P5 ebenso. P6 ist das größte Paket u
 
 ### P5 Erkundungs-Cache
 - Nach dem Ansehen einer Zone steht ihr Erkundungsstand pro Charakter in `TerraZoomDB.explored`; Städte fehlen dort.
-- Migration von `db.version` 5 auf 6 verändert keine anderen Einstellungen.
+- Migration von `db.version` 6 auf 7 verändert keine anderen Einstellungen.
 
 ### P6 Frei verschieben
 - Die Karte lässt sich bis höchstens eine halbe Kartenbreite/-höhe über den Zonenrand ziehen.
