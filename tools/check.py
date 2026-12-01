@@ -48,6 +48,13 @@ for key, body in re.findall(r'^\["(\w+)"\]=\{(.*)\},$', info, re.M):
         r = re.search(field + r"=\{(\d+),(\d+)\}", body)
         if r and not (1 <= int(r.group(1)) and int(r.group(1)) + 10 <= int(r.group(2)) <= 450):
             errors.append(f"TerraZoom_Info.lua: ungültiger Skill-Bereich ({field}, mindestens 10 Punkte breit) bei {key}")
+info_keys = set(re.findall(r'^\["(\w+)"\]=', info, re.M))
+for key, body in re.findall(r'^\["(\w+)"\]=\{(.*)\},$', info, re.M):
+    for x, y, target, rot in re.findall(r'\{([\d.]+),([\d.]+),"(\w+)",(\d+)\}', body):
+        if target not in info_keys or target == key:
+            errors.append(f"TerraZoom_Info.lua: Uebergang {key} -> {target} hat kein gueltiges Ziel")
+        if not (0 <= float(x) <= 100 and 0 <= float(y) <= 100 and 0 <= int(rot) < 360):
+            errors.append(f"TerraZoom_Info.lua: Uebergang {key} -> {target} ausserhalb des Bereichs")
 if not checker:
     print("Hinweis: kein luac/luajit gefunden, Syntaxprüfung übersprungen")
 

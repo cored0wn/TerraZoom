@@ -1,0 +1,80 @@
+# Zonenübergänge (R-13). Eine Zeile je Nachbarschaft, beide Richtungen gelten.
+# Format:  a b            Nachbarn (Kartendatei-Namen kleingeschrieben wie in TerraZoom_Data.lua)
+#          pos a b x y [rot]   Pfeil in a Richtung b von Hand setzen (Prozent 0-100, rot = Grad im Uhrzeigersinn, 0 = oben)
+# Ohne "pos" berechnet gen_zoneinfo.py Position und Richtung aus den Zonenrechtecken (nur eine Näherung,
+# Feinschliff ingame). Städte stehen hier nicht. Nur Landgrenzen, Schiffe/Zeppeline gehören zu R-20.
+
+# Kalimdor
+darkshore ashenvale
+ashenvale felwood
+ashenvale stonetalonmountains
+ashenvale barrens
+ashenvale aszhara
+felwood winterspring
+felwood moonglade
+winterspring moonglade
+durotar barrens
+mulgore barrens
+barrens thousandneedles
+barrens dustwallow
+barrens stonetalonmountains
+stonetalonmountains desolace
+desolace feralas
+feralas thousandneedles
+thousandneedles tanaris
+tanaris ungorocrater
+tanaris silithus
+ungorocrater silithus
+azuremystisle bloodmystisle
+
+# Östliche Königreiche
+elwynn westfall
+elwynn duskwood
+elwynn redridge
+westfall duskwood
+duskwood redridge
+duskwood stranglethorn
+duskwood deadwindpass
+redridge burningsteppes
+burningsteppes searinggorge
+searinggorge badlands
+badlands lochmodan
+lochmodan dunmorogh
+lochmodan wetlands
+wetlands arathi
+arathi hilsbrad
+arathi hinterlands
+hilsbrad alterac
+hilsbrad silverpine
+silverpine tirisfal
+tirisfal westernplaguelands
+westernplaguelands easternplaguelands
+deadwindpass swampofsorrows
+deadwindpass blastedlands
+swampofsorrows blastedlands
+swampofsorrows stranglethorn
+eversongwoods ghostlands
+
+# Scherbenwelt
+hellfire zangarmarsh
+hellfire terokkarforest
+zangarmarsh terokkarforest
+zangarmarsh nagrand
+terokkarforest nagrand
+terokkarforest shadowmoonvalley
+nagrand bladesedgemountains
+zangarmarsh bladesedgemountains
+bladesedgemountains netherstorm
+
+# Nordend
+boreantundra dragonblight
+dragonblight grizzlyhills
+dragonblight zuldrak
+dragonblight crystalsongforest
+howlingfjord grizzlyhills
+grizzlyhills zuldrak
+zuldrak thestormpeaks
+zuldrak icecrownglacier
+zuldrak crystalsongforest
+thestormpeaks icecrownglacier
+crystalsongforest icecrownglacier
