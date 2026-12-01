@@ -21,6 +21,6 @@ read_globals = {
   "ShowWorldMapArrowFrame", "PositionWorldMapArrowFrame", "UpdateWorldMapArrowFrames", "UpdateMapHighlight",
   "WorldMap_GetVehicleTexture", "WorldMapButton_OnClick", "WorldMapFrame_UpdateQuests", "WorldMapFrame_OnEvent",
   "WorldMapFrame_SelectQuestById", "WorldMapFrame_SelectQuestFrame",
-  "GetLocale", "UnitLevel", "GetQuestGreenRange", "GetNumSkillLines", "GetSkillLineInfo", "GetMapZones",
+  "GetRealmName", "UnitName", "GetLocale", "UnitLevel", "GetQuestGreenRange", "GetNumSkillLines", "GetSkillLineInfo", "GetMapZones",
   "floor", "ceil", "min", "max", "mod", "strlower", "strmatch", "strsplit", "format", "tinsert",
 }
