@@ -7,6 +7,15 @@
    - `terrFrame` (+2): Gelände-Kacheln `Textures\Minimap\<hash>`. Frame-Alpha = `a`. Erkundete Rechtecke hell, unerkundete mit Helligkeit `dim`.
 3. Gatherer-Marker (unter `WorldMapButton`) und QuestHelper (`FULLSCREEN`-Frames) liegen darüber.
 
+## Zoom und Verschieben (R-17)
+- **Zoomen:** Mausrad über der Karte. Neue Skalierung = alte × `(1 + Rad × zoomstep)`, begrenzt auf `1.0 .. maxzoom`. Der Punkt unter dem Mauszeiger bleibt dabei an derselben Bildschirmstelle. Standard `zoomstep` 0.1, `maxzoom` 4.
+- **Verschieben:** Linke Maustaste gedrückt halten und ziehen, nur wenn die Skalierung größer als 1.0 ist. Die Karte bleibt dabei innerhalb der Zonenkarte. Ein Klick ohne Ziehen wirkt wie gewohnt (Zone öffnen, Herauszoomen).
+- **Zurücksetzen:** Ein Zonenwechsel (`WORLD_MAP_UPDATE` mit anderer Karte) und das Öffnen der Karte setzen Skalierung 1.0 und Position (0, 0) zurück.
+- **Fenstermodus:** Strg + Mausrad skaliert die verkleinerte Karte (1.0 bis 3.0).
+- **Marker:** Spieler-, Gruppen-, Leichen-, Flaggen- und Fahrzeugmarker sowie Blizzard-POI-Frames behalten ihre Bildschirmgröße (Gegenskalierung `1 / Skalierung`). Der Spielerpfeil ist eine Textur und wird am Kartenrand abgeschnitten, Gruppenmitglieder erscheinen klassenfarbig (wie Magnify). Marker von Gatherer und QuestHelper werden nicht angefasst (R-07).
+- **Magnify-WotLK erkannt** (`IsAddOnLoaded("Magnify-WotLK")`): TerraZoom richtet Zoom und Verschieben nicht ein und liest wie bisher nur die Skalierung. Einmal je Sitzung erscheint ein Chat-Hinweis. `Magnify-WotLK` steht in `OptionalDeps`, damit es vor TerraZoom lädt.
+- **Quelle:** Der Code ist aus Magnify-WotLK (MIT) angepasst, siehe [ADR-0007](../adr/0007-zoom-und-verschieben-eingebaut.md). Nicht enthalten sind Optionsfenster, Zoom-Merken je Zone und ElvUI-Anpassungen.
+
 ## Zoom-Alpha `a`
 `a = clamp((scale - start) / (full - start), 0, 1)`, wobei `scale` die Skalierung von `WorldMapDetailFrame` ist. Mit `always` ist `a = 1`.
 
@@ -27,7 +36,9 @@ Die Texturen werden neu aufgebaut, wenn sich die Signatur ändert (Karte, Overla
 | `reveal` | false | nichts abdunkeln |
 | `always` | false | Gelände immer zeigen |
 | `dots` | true | QH-Punkte aufhellen |
-| `version` | 5 | Migrationsstand der Standardwerte |
+| `zoomstep` | 0.1 | Zoomfaktor je Mausradraste (0.05 bis 0.5) |
+| `maxzoom` | 4 | größter Zoom (2 bis 8) |
+| `version` | 6 | Migrationsstand der Standardwerte |
 
 # Geplant für 0.4
 

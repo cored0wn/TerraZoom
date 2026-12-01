@@ -1,7 +1,7 @@
 -- TerraZoom
 -- Standardansicht der Zonenkarte: Die normale Karte bleibt sichtbar, nicht erkundete Bereiche
 --   werden abgedunkelt, mit weichem Uebergang zu den erkundeten Bereichen.
--- Hineingezoomt (Zoom macht z. B. Magnify-WotLK): Das Minimap-Gelaende blendet ein,
+-- Hineingezoomt (Zoom und Verschieben sind eingebaut, siehe TerraZoom_Zoom.lua): Das Minimap-Gelaende blendet ein,
 --   in nicht erkundeten Bereichen abgedunkelt.
 -- Funktioniert auch mit Mapsters FogClear (die Karte wird aufgedeckt, TerraZoom dunkelt
 --   trotzdem alles ab, was du nicht erkundet hast).
@@ -21,6 +21,8 @@ local defaults = {
     reveal = false,  -- true: nichts abdunkeln
     always = false,  -- true: Gelaende immer zeigen, unabhaengig vom Zoom
     dots = true,     -- QuestHelper-Wegpunkt-Punkte auf dem Gelaende aufhellen
+    zoomstep = 0.1,  -- Zoomfaktor je Mausradraste (R-17)
+    maxzoom = 4,     -- groesster Zoom (R-17)
 }
 
 -- Weiche Raender: vergroesserte, schwaechere Kopien der erkundeten Bereiche unter der scharfen Kopie
@@ -384,6 +386,10 @@ local function init()
             defaults.shade, defaults.soft
         db.version = 5
     end
+    -- Version 6: eingebauter Zoom (zoomstep, maxzoom kommen aus den Standardwerten)
+    if (db.version or 1) < 6 then
+        db.version = 6
+    end
 
     frame = CreateFrame("Frame", "TerraZoomFrame", WorldMapDetailFrame)
     frame:SetAllPoints(WorldMapDetailFrame)
@@ -411,6 +417,13 @@ local function init()
     hookQuestHelper()
     TerraZoomGebiet.Init(db)
 
+    -- Zoom und Verschieben: eingebaut, ausser Magnify-WotLK ist geladen (ADR-0007)
+    if IsAddOnLoaded("Magnify-WotLK") then
+        msg("Magnify-WotLK erkannt: Zoom und Verschieben uebernimmt Magnify, die eigene Mechanik ist aus.")
+    else
+        TerraZoomZoom.Init(db)
+    end
+
     -- Der Update-Takt laeuft auf einem eigenen, immer sichtbaren Frame
     local driver = CreateFrame("Frame", nil, UIParent)
     driver:SetScript("OnUpdate", onUpdate)
@@ -436,6 +449,10 @@ SlashCmdList["TERRAZOOM"] = function(input)
         db.shade = min(max(num, 0), 1)
     elseif cmd == "soft" and num then
         db.soft = min(max(num, 0), 2)
+    elseif cmd == "zoomstep" and num then
+        db.zoomstep = min(max(num, 0.05), 0.5)
+    elseif cmd == "maxzoom" and num then
+        db.maxzoom = min(max(num, 2), 8)
     elseif cmd == "reveal" then
         db.reveal = not db.reveal
     elseif cmd == "always" then
@@ -453,12 +470,12 @@ SlashCmdList["TERRAZOOM"] = function(input)
             stats.overlays, tostring(darkOn), #olTex, #haloTex, #baseTex, #expTex, tostring(frameShown)))
         return
     else
-        msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz info on|off, /tz skills on|off|all, /tz debug")
+        msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz info on|off, /tz skills on|off|all, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz debug")
     end
     lastSig, currentAlpha = nil, -1
-    msg(format("Abdunklung %.2f, Weichheit %.2f, Gelaende-Helligkeit Unerkundetes %.2f, Zoom ab %.2f / voll %.2f, nichts abdunkeln: %s, Gelaende immer: %s, QH-Punkte aufhellen: %s",
+    msg(format("Abdunklung %.2f, Weichheit %.2f, Gelaende-Helligkeit Unerkundetes %.2f, Zoom ab %.2f / voll %.2f, nichts abdunkeln: %s, Gelaende immer: %s, QH-Punkte aufhellen: %s, Zoomschritt %.2f, maximaler Zoom %.1f",
         db.shade, db.soft, db.dim, db.start, db.full, db.reveal and "ja" or "nein", db.always and "ja" or "nein",
-        db.dots and "ja" or "nein"))
+        db.dots and "ja" or "nein", db.zoomstep, db.maxzoom))
 end
 
 local loader = CreateFrame("Frame")

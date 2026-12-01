@@ -1,7 +1,7 @@
 # Entwicklungssetup
 
 ## Voraussetzungen
-- WoW 3.3.5a-Client (z. B. Rising Gods) mit den Addons **Magnify-WotLK** (Zoom/Verschieben), optional **Gatherer**, **QuestHelper**, **Mapster**.
+- WoW 3.3.5a-Client (z. B. Rising Gods) mit den optionalen Addons **Gatherer**, **QuestHelper**, **Mapster**.
 - Git, Python 3.9+ (für die Werkzeuge in `tools/`).
 - Optional: `lua5.1` und `luacheck` für lokale Syntax-/Stilprüfung (`brew install lua@5.1 luarocks && luarocks install luacheck`).
 - Zum Neuerzeugen der Kartendaten: das Addon **Carbonite 3.34** (nur die Datei `Carbonite.lua`).
