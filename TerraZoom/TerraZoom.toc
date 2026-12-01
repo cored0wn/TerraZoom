@@ -8,5 +8,7 @@
 ## SavedVariables: TerraZoomDB
 
 TerraZoom_Data.lua
+TerraZoom_Info.lua
 TerraZoom_Zoom.lua
+TerraZoom_Gebiet.lua
 TerraZoom.lua

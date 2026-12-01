@@ -30,6 +30,12 @@ python3 -I tools/gen_data.py <Pfad>/Carbonite.lua TerraZoom/TerraZoom_Data.lua
 ```
 Nur nötig, wenn Zonen/Kacheln fehlen. Siehe [ADR-0002](adr/0002-daten-aus-carbonite.md).
 
+## Gebietsdaten neu erzeugen (Level, Angeln, Kräuter, Bergbau)
+```
+python3 -I tools/gen_zoneinfo.py <AddOns>/Carbonite/Carbonite.lua <AddOns>/Gatherer <AddOns>/GatherMate_Data TerraZoom/TerraZoom_Info.lua
+```
+Braucht `Carbonite`, `Gatherer`, `GatherMate_Data` und `GatherMate` (Zonen-IDs) nebeneinander im AddOns-Ordner. Die Level-Tabelle steht im Skript (`LEVELS`). Siehe [ADR-0008](adr/0008-datenquellen-level-skill-poi.md).
+
 ## Arbeitsablauf (Spec-driven)
 1. Spec in `docs/spec/` anpassen (Anforderungs-ID vergeben).
 2. Code ändern, Ingame prüfen.

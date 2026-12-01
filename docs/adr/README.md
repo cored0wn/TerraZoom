@@ -11,3 +11,5 @@ Format: [Vorlage](0000-vorlage.md). Bestehende ADRs werden nicht umgeschrieben, 
 | [0005](0005-zoom-durch-magnify.md) | Zoom und Verschieben durch Magnify-WotLK | ersetzt durch ADR-0007 |
 | [0006](0006-release-per-github-actions.md) | Release-Automatisierung mit GitHub Actions | angenommen |
 | [0007](0007-zoom-und-verschieben-eingebaut.md) | Zoom und Verschieben in TerraZoom einbauen | angenommen |
+| [0008](0008-datenquellen-level-skill-poi.md) | Datenquellen für Level, Berufs-Skill und Zonenübergänge | angenommen |
+| [0009](0009-erkundungsdaten-nachbarzonen.md) | Erkundungsdaten der Nachbarzonen zwischenspeichern | angenommen |

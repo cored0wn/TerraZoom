@@ -16,4 +16,22 @@ Kontext: Ersatz für die Kartenansicht von Carbonite, ohne dessen restliche Funk
 | R-10 | Städte gelten als vollständig erkundet (kein Abdunkeln). | umgesetzt |
 | R-11 | Hineingezoomt folgt die Grenze erkundet/unerkundet der echten Overlay-Form statt Rechtecken. | offen |
 | R-12 | Alle Zonen mit Kartendaten in Carbonite sind abgedeckt, auch Quel'Thalas (Immersangwald, Geisterlande, Silbermond, Insel von Quel'Danas). | umgesetzt |
+| R-13 | Zonenübergänge/Eingänge (POI) werden als kleine grüne Pfeile am Zonenrand angezeigt, mit Name der Zielzone (Vorbild: Leatrix Maps); ein Klick öffnet die Zielzone; abschaltbar. | geplant (0.4) |
+| R-14 | Pro Gebiet wird der Level-/Quest-Bereich angezeigt, abschaltbar. Städte und Gebiete ohne Level-Angabe zeigen nichts an; fehlende Angaben werden im Rahmen eines Patches nachgetragen. | geplant (0.4) |
+| R-15 | Pro Gebiet wird der Skill-Level für Sammelberufe angezeigt (z. B. „Angeln 255“, „Kräuterkunde 40+“), pro Beruf abschaltbar. | geplant (0.4) |
+| R-16 | Die Karte lässt sich hineingezoomt frei über den Zonenrand hinaus verschieben; dahinter erscheinen die Nachbarzonen (Gelände aus den Minimap-Kacheln). Nachbarzonen werden wie die eigentliche Zone behandelt: erkundete Bereiche hell, unerkundete abgedunkelt, Städte hell (R-03, R-10). Fährt die Maus über eine Nachbarzone, zeigt eine Zeile am oberen Kartenrand deren Level und Berufs-Skills (R-14, R-15). | geplant (0.4) |
 | R-17 | Zoom (Mausrad) und Verschieben (Ziehen) sind in TerraZoom eingebaut; Magnify-WotLK wird nicht mehr benötigt. Ist Magnify geladen, schaltet TerraZoom die eigene Zoom-/Verschiebe-Mechanik ab. | umgesetzt |
+| R-18 | Alle Einstellungen sind im Spiel-Menü (Interface → AddOns → TerraZoom) einstellbar, ohne den Chat; die `/tz`-Befehle bleiben bestehen. | geplant (0.4) |
+| R-19 | Optional (Einstellung, Standard aus) bleibt der Zoom-Level samt Verschiebung beim Schließen und erneuten Öffnen der Karte erhalten. | geplant (0.4) |
+
+## Planung 0.4
+
+Reihenfolge nach Abhängigkeit:
+
+1. **R-17 Zoom/Verschieben eingebaut** (Grundlage für R-16 und die Schwellen `start`/`full`). ADR-0007.
+2. **R-16 Verschieben über Zonen hinweg**, baut auf R-17 auf.
+3. **R-14, R-15 Level- und Skill-Anzeige**: gemeinsame Beschriftungsschicht, Datenquellen siehe [ADR-0008](../adr/0008-datenquellen-level-skill-poi.md).
+4. **R-13 POI-Pfeile**: Datenmodell nach Leatrix Maps (ADR-0008), Daten eigenständig erzeugt.
+
+Jede Anforderung bekommt vor der Umsetzung ihr Verhalten in `verhalten.md`. Status wird erst bei Umsetzung auf `umgesetzt` gesetzt. Die Umsetzung ist in [umsetzung-0.4.md](umsetzung-0.4.md) in Pakete aufgeteilt. Vorbild für Umfang und Bedienung ist Leatrix Maps 3.3.5 (nur Funktionsvergleich, kein Code übernommen: das Repo hat keine Lizenz).
+5. **R-18 Optionsfenster, R-19 Zoom beibehalten**: R-19 baut auf R-17 auf, R-18 fasst zuletzt alle Einstellungen zusammen (Paket P8).

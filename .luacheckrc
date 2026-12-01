@@ -1,11 +1,11 @@
 std = "lua51"
 max_line_length = false
 globals = {
-  "TerraZoomDB", "TerraZoomData", "QuestHelper", "TerraZoomZoom", "WorldMapPlayer", "WorldMapPing", "WorldMapScreenAnchor", "WorldMapFrame",
+  "TerraZoomDB", "TerraZoomData", "TerraZoomInfo", "TerraZoomGebiet", "QuestHelper", "TerraZoomZoom", "WorldMapPlayer", "WorldMapPing", "WorldMapScreenAnchor", "WorldMapFrame",
   "MAP_VEHICLES", "SLASH_TERRAZOOM1", "SLASH_TERRAZOOM2", "SlashCmdList",
 }
 read_globals = {
-  "CreateFrame", "UIParent", "WorldMapFrame", "WorldMapDetailFrame", "WorldMapButton",
+  "CreateFrame", "UIParent", "WorldMapDetailFrame", "WorldMapButton",
   "GetMapInfo", "GetCurrentMapZone", "GetNumMapOverlays", "GetMapOverlayInfo",
   "LibStub", "DEFAULT_CHAT_FRAME",
   "IsAddOnLoaded", "hooksecurefunc", "GetCursorPosition", "IsControlKeyDown", "WorldFrame",
@@ -21,5 +21,6 @@ read_globals = {
   "ShowWorldMapArrowFrame", "PositionWorldMapArrowFrame", "UpdateWorldMapArrowFrames", "UpdateMapHighlight",
   "WorldMap_GetVehicleTexture", "WorldMapButton_OnClick", "WorldMapFrame_UpdateQuests", "WorldMapFrame_OnEvent",
   "WorldMapFrame_SelectQuestById", "WorldMapFrame_SelectQuestFrame",
+  "GetLocale", "UnitLevel", "GetQuestGreenRange", "GetNumSkillLines", "GetSkillLineInfo", "GetMapZones",
   "floor", "ceil", "min", "max", "mod", "strlower", "strmatch", "strsplit", "format", "tinsert",
 }

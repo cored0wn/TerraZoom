@@ -21,6 +21,6 @@ jobs:
         run: python3 -I tools/check.py
       - name: Luacheck (nur Warnung, bis der Altbestand bereinigt ist)
         continue-on-error: true
-        run: luacheck TerraZoom --exclude-files TerraZoom/TerraZoom_Data.lua
+        run: luacheck TerraZoom --exclude-files TerraZoom/TerraZoom_Data.lua --exclude-files TerraZoom/TerraZoom_Info.lua
       - name: ZIP-Bau testen
         run: python3 -I tools/make_zip.py ci dist
