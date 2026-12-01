@@ -1,5 +1,5 @@
 -- TerraZoom: Gebietsinformation (R-14, R-15)
--- Zeigt oben auf der Weltkarte den Level-Bereich und die Sammelberuf-Skills des Gebiets.
+-- Zeigt unten auf der Weltkarte (eine Zeile, durch Mittelpunkte getrennt) den Level-Bereich und die Sammelberuf-Skills des Gebiets.
 --   Zonenkarte: das Gebiet der Karte. Kontinentkarte: das Gebiet unter dem Mauszeiger
 --   (der Kartenname wird gelernt, sobald die Zone einmal geoeffnet wurde).
 -- Daten: TerraZoomInfo (TerraZoom_Info.lua, generiert). Einstellungen: db.info, db.skills.
@@ -86,7 +86,7 @@ local function lines(key)
         end
     end
     if #out == 0 then return nil end
-    return table.concat(out, "\n")
+    return table.concat(out, "  |cff808080·|r  ")
 end
 
 -- Kartendatei des angezeigten Gebiets
@@ -126,7 +126,7 @@ function G.Init(savedVars)
     f:SetFrameLevel(WorldMapDetailFrame:GetFrameLevel() + 3)
     f:EnableMouse(false)
     text = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    text:SetPoint("TOP", f, "TOP", 0, -6)
+    text:SetPoint("BOTTOM", f, "BOTTOM", 0, 6)
     text:SetJustifyH("CENTER")
     f:SetScript("OnUpdate", function(_, dt)
         elapsed = elapsed + dt
