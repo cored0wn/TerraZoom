@@ -84,3 +84,8 @@ pos hilsbrad alterac 54 2 0
 pos hilsbrad silverpine 1.5 43 270
 pos hilsbrad arathi 98 58 90
 pos ghostlands eversongwoods 47 1.5 0
+pos ashenvale darkshore 29.3 12.3 340
+pos ashenvale felwood 55.5 24.6 0
+pos ashenvale aszhara 95.6 44.7 80
+pos ashenvale barrens 67.4 87.5 175
+pos ashenvale stonetalonmountains 40.5 73.7 235

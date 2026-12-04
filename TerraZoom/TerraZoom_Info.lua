@@ -2,7 +2,7 @@
 TerraZoomInfo = {
 ["alterac"]={lvl={30,40},fish=225,herb={85,195},mine={75,205},nm={"Alterac Mountains","Alteracgebirge"},exits={{50.0,97,"hilsbrad",180}}},
 ["arathi"]={lvl={30,40},fish=225,herb={100,185},mine={65,205},nm={"Arathi Highlands","Arathihochland"},exits={{3,24.3,"hilsbrad",289},{66.5,3,"hinterlands",26},{50.0,97,"wetlands",180}}},
-["ashenvale"]={lvl={18,30},fish=150,herb={50,250},mine={1,155},nm={"Ashenvale","Eschental"},exits={{97,32.9,"aszhara",77},{50.0,97,"barrens",180},{45.1,3,"darkshore",352},{50.8,3,"felwood",1},{3.9,97,"stonetalonmountains",234}}},
+["ashenvale"]={lvl={18,30},fish=150,herb={50,250},mine={1,155},nm={"Ashenvale","Eschental"},exits={{95.6,44.7,"aszhara",80},{67.4,87.5,"barrens",175},{29.3,12.3,"darkshore",340},{55.5,24.6,"felwood",0},{40.5,73.7,"stonetalonmountains",235}}},
 ["aszhara"]={lvl={45,55},fish=300,herb={85,280},mine={175,255},nm={"Azshara","Azshara"},exits={{3,61.7,"ashenvale",261}}},
 ["azuremystisle"]={lvl={1,10},fish=25,herb={1,15},mine={1,11},nm={"Azuremyst Isle","Azurmythosinsel"},exits={{34.0,3,"bloodmystisle",334}}},
 ["badlands"]={lvl={35,45},herb={115,210},mine={75,255},nm={"Badlands","Ödland"},exits={{50.0,3,"lochmodan",0},{3,57.8,"searinggorge",264}}},
