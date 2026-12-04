@@ -78,3 +78,9 @@ zuldrak icecrownglacier
 zuldrak crystalsongforest
 thestormpeaks icecrownglacier
 crystalsongforest icecrownglacier
+
+# Von Hand nach Ingame-Test gesetzt (an den Wegen, die über die Zonengrenze führen)
+pos hilsbrad alterac 54 2 0
+pos hilsbrad silverpine 1.5 43 270
+pos hilsbrad arathi 98 58 90
+pos ghostlands eversongwoods 47 1.5 0
