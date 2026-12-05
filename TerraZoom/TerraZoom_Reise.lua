@@ -247,7 +247,7 @@ function G.Init(savedVars)
     ev:SetScript("OnEvent", onTaxiMap)
 end
 
--- /tz pois on|off|fly|dun|boat|portal|inn|known|debug|dump|focus
+-- /tz pois on|off|fly|dun|boat|portal|inn|known|debug|dump|focus|probe
 function G.Command(arg)
     arg = strlower(arg or "")
     if arg == "on" then db.pois = true
@@ -259,6 +259,35 @@ function G.Command(arg)
     elseif arg == "inn" then db.poiinn = not db.poiinn
     elseif arg == "known" then db.poiknown = not db.poiknown
     elseif arg == "debug" then db.poidebug = not db.poidebug
+    elseif arg == "probe" then
+        -- alle sichtbaren Fenster unter dem Mauszeiger (auch ohne Mausabfrage), oberstes zuerst
+        local cx, cy = GetCursorPosition()
+        local found = {}
+        local f = EnumerateFrames()
+        while f do
+            if f:IsShown() and f.GetRect then
+                local l, b, w, h = f:GetRect()
+                local sc = f:GetEffectiveScale()
+                if l and w and w > 0 and h > 0 then
+                    local x, y = cx / sc, cy / sc
+                    if x >= l and x <= l + w and y >= b and y <= b + h and w < 120 and h < 120 then
+                        local par = f:GetParent()
+                        found[#found + 1] = { f:GetFrameStrata(), f:GetFrameLevel(),
+                            format("%s (%s) %dx%d, Eltern %s", tostring(f:GetName() or "?"), f:GetObjectType(), w, h,
+                                tostring(par and (par:GetName() or par:GetObjectType()))) }
+                    end
+                end
+            end
+            f = EnumerateFrames(f)
+        end
+        local order = { BACKGROUND = 1, LOW = 2, MEDIUM = 3, HIGH = 4, DIALOG = 5, FULLSCREEN = 6, FULLSCREEN_DIALOG = 7, TOOLTIP = 8 }
+        table.sort(found, function(x, y)
+            if x[1] ~= y[1] then return (order[x[1]] or 0) > (order[y[1]] or 0) end
+            return x[2] > y[2]
+        end)
+        for i = 1, min(#found, 14) do msg(format("  %s/%d  %s", found[i][1], found[i][2], found[i][3])) end
+        msg(format("Fenster unter dem Mauszeiger (hoechstens 120 px gross): %d", #found))
+        return
     elseif arg == "focus" then
         -- Maus ueber ein Icon halten, dann ausfuehren: zeigt das oberste Fenster unter dem Mauszeiger und seine Eltern
         local f = GetMouseFocus()
