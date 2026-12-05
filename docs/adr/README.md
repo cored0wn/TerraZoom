@@ -13,3 +13,4 @@ Format: [Vorlage](0000-vorlage.md). Bestehende ADRs werden nicht umgeschrieben, 
 | [0007](0007-zoom-und-verschieben-eingebaut.md) | Zoom und Verschieben in TerraZoom einbauen | angenommen |
 | [0008](0008-datenquellen-level-skill-poi.md) | Datenquellen für Level, Berufs-Skill und Zonenübergänge | angenommen |
 | [0009](0009-erkundungsdaten-nachbarzonen.md) | Erkundungsdaten der Nachbarzonen zwischenspeichern | angenommen |
+| [0010](0010-datenquelle-reisepunkte.md) | Datenquelle für Reisepunkte (Flugpunkte, Gasthäuser, Zeppeline) | vorgeschlagen |
