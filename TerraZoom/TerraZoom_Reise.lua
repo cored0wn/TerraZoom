@@ -196,7 +196,9 @@ function G.Init(savedVars)
     if db.poiknown == nil then db.poiknown = true end
     holder = CreateFrame("Frame", "TerraZoomPoiFrame", WorldMapDetailFrame)
     holder:SetAllPoints(WorldMapDetailFrame)
-    holder:SetFrameLevel(WorldMapDetailFrame:GetFrameLevel() + 4)
+    -- ueber allen Markern anderer Addons (Gatherer, QuestHelper): eigene, hoehere Ebene
+    holder:SetFrameStrata("FULLSCREEN_DIALOG")
+    holder:SetFrameLevel(5)
     holder:EnableMouse(false)
     holder:SetScript("OnUpdate", function(_, dt)
         elapsed = elapsed + dt
