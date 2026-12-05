@@ -11,6 +11,7 @@ local db
 local holder
 local buttons = {}
 local shownKey, shownScale, shownSig, elapsed = nil, nil, nil, 0
+local scan, pinTop = 0, nil
 
 local SIZE = 18
 local LEVEL_ABOVE = 15     -- Ebenen ueber der Kartenflaeche (GatherMate-Pins liegen bei +5)
@@ -183,6 +184,20 @@ local function layout(key, scale)
     for i = n + 1, #buttons do buttons[i]:Hide() end
 end
 
+-- hoechste Ebene unter den Fenstern der Kartenflaeche (Pins anderer Addons) in derselben Strata, zwei Ebenen tief
+local function topLevel()
+    local strata, top = WorldMapButton:GetFrameStrata(), 0
+    for _, ch in ipairs({ WorldMapButton:GetChildren() }) do
+        if ch ~= holder then
+            if ch:GetFrameStrata() == strata then top = max(top, ch:GetFrameLevel()) end
+            for _, c2 in ipairs({ ch:GetChildren() }) do
+                if c2:GetFrameStrata() == strata then top = max(top, c2:GetFrameLevel()) end
+            end
+        end
+    end
+    return top
+end
+
 local function currentKey()
     local zone = GetCurrentMapZone()
     if not zone or zone <= 0 then return nil end
@@ -220,7 +235,9 @@ function G.Init(savedVars)
         if elapsed < 0.1 then return end
         elapsed = 0
         -- das Kartenfenster setzt die Ebenen seiner Kinder beim Anzeigen neu: Ebene nachziehen
-        local want = WorldMapButton:GetFrameLevel() + LEVEL_ABOVE
+        scan = scan + 1
+        if scan >= 5 or not pinTop then scan, pinTop = 0, topLevel() end
+        local want = max(WorldMapButton:GetFrameLevel() + LEVEL_ABOVE, pinTop + 1)
         if holder:GetFrameLevel() ~= want then holder:SetFrameLevel(want) end
         if holder:GetFrameStrata() ~= WorldMapButton:GetFrameStrata() then holder:SetFrameStrata(WorldMapButton:GetFrameStrata()) end
         refresh()
@@ -276,6 +293,17 @@ function G.Command(arg)
             g1 and g1:GetFrameStrata() or "-", g1 and tostring(g1:GetFrameLevel()) or "-",
             holder:GetFrameStrata(), holder:GetFrameLevel(),
             buttons[1] and (buttons[1]:GetFrameStrata() .. "/" .. buttons[1]:GetFrameLevel()) or "-"))
+        msg(format("Hoechste Ebene unter den Karten-Fenstern: %d (Ziel fuer TerraZoom: %d)", topLevel(), holder:GetFrameLevel()))
+        local cnt = {}
+        for _, ch in ipairs({ WorldMapButton:GetChildren() }) do
+            if ch ~= holder and ch:IsShown() then
+                local k = ch:GetFrameStrata()
+                cnt[k] = (cnt[k] or 0) + 1
+            end
+        end
+        local parts = {}
+        for k, v in pairs(cnt) do parts[#parts + 1] = k .. "=" .. v end
+        msg("Sichtbare Kinder der Kartenflaeche nach Strata: " .. table.concat(parts, ", "))
         local seen = 0
         for _, ch in ipairs({ WorldMapButton:GetChildren() }) do
             local nm = ch:GetName()
