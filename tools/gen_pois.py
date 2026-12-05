@@ -20,6 +20,19 @@ CONT = {'0': 'ek', '1': 'kal', '530': 'out', '571': 'nrd'}
 SKIP = re.compile(r'Transport|Quest|Generic|Programmer|PvP|Target|Test| - |Filming|Naxxramas|Dun Baldar|Frostwolf')
 
 
+# Leatrix' deutsche Instanznamen weichen teils von den offiziellen ab (halb englisch oder frei uebersetzt).
+# Offizielle Namen: Map.dbc des deutschen Clients (MapName_lang, deDE), gegen die englischen Namen abgeglichen.
+INSTANZ_DE = {
+    'Blackfathom-Tiefe': 'Die Tiefschwarze Grotte',
+    'Der Kral von Razorfen': 'Kral der Klingenhauer',
+    'Die Hügel von Razorfen': 'Hügel der Klingenhauer',
+    'Ragefireabgrund': 'Der Flammenschlund',
+    'Burg Shadowfang': 'Burg Schattenfang',
+    'Spitze von Utgarde': 'Turm Utgarde',
+    'Hall der Blitze': 'Hallen der Blitze',
+}
+
+
 def rows(name):
     with open(DATA / name, encoding='utf-8', newline='') as f:
         return list(csv.DictReader(f))
@@ -91,6 +104,9 @@ def main():
                 continue
             fac = int(r['stufen_oder_fraktion']) if r['art'] == 'reise' else 0
             kind = kinds[r['art']]
+            if kind in ('dun', 'raid'):
+                for falsch, richtig in INSTANZ_DE.items():
+                    r['name_de'] = r['name_de'].replace(falsch, richtig)
             if kind == 'boat' and re.search(r'Portal|Orb of|Teleport|Cities', r['name'] + ' ' + r['unterzeile']):
                 kind = 'portal'
             out.setdefault(r['zone'], []).append(
