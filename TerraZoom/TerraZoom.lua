@@ -417,6 +417,7 @@ local function init()
     hookQuestHelper()
     TerraZoomPfeile.Init(db)
     TerraZoomGebiet.Init(db)
+    TerraZoomReise.Init(db)
 
     -- Zoom und Verschieben: eingebaut, ausser Magnify-WotLK ist geladen (ADR-0007)
     if IsAddOnLoaded("Magnify-WotLK") then
@@ -466,6 +467,8 @@ SlashCmdList["TERRAZOOM"] = function(input)
         return
     elseif cmd == "arrows" then
         TerraZoomPfeile.Command(arg)
+    elseif cmd == "pois" then
+        TerraZoomReise.Command(arg)
         return
     elseif cmd == "debug" then
         local z, mapFile = currentZone()
@@ -474,7 +477,7 @@ SlashCmdList["TERRAZOOM"] = function(input)
             stats.overlays, tostring(darkOn), #olTex, #haloTex, #baseTex, #expTex, tostring(frameShown)))
         return
     else
-        msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz arrows on|off, /tz info on|off, /tz skills on|off|all, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz debug")
+        msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz arrows on|off, /tz info on|off, /tz skills on|off|all, /tz pois on|off|fly|dun|boat|known, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz debug")
     end
     lastSig, currentAlpha = nil, -1
     msg(format("Abdunklung %.2f, Weichheit %.2f, Gelaende-Helligkeit Unerkundetes %.2f, Zoom ab %.2f / voll %.2f, nichts abdunkeln: %s, Gelaende immer: %s, QH-Punkte aufhellen: %s, Zoomschritt %.2f, maximaler Zoom %.1f",
