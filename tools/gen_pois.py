@@ -22,6 +22,7 @@ SKIP = re.compile(r'Transport|Quest|Generic|Programmer|PvP|Target|Test| - |Filmi
 
 # Leatrix' deutsche Instanznamen weichen teils von den offiziellen ab (halb englisch oder frei uebersetzt).
 # Offizielle Namen: Map.dbc des deutschen Clients (MapName_lang, deDE), gegen die englischen Namen abgeglichen.
+CITY_AREA = 2.2e6   # Weltkoordinaten^2: kleiner = Stadtkarte (Stormwind 2,0 Mio., groesste Zonenkarte darueber)
 INSTANZ_DE = {
     'Blackfathom-Tiefe': 'Die Tiefschwarze Grotte',
     'Der Kral von Razorfen': 'Kral der Klingenhauer',
@@ -188,12 +189,15 @@ def main():
             if z['MapID'] != r['map']:
                 continue
             px, py = frac(z, x, y)
-            if min(px, 1 - px, py, 1 - py) <= 0:
+            m = min(px, 1 - px, py, 1 - py)
+            if m <= 0:
                 continue
-            # die kleinste Karte, die den Punkt enthaelt (Stadtkarte vor der umgebenden Zone)
+            # Stadtkarten (klein) haben Vorrang; sonst die Zone, in der der Punkt am weitesten vom Rand liegt
+            # (die Rechtecke der Zonen ueberlappen stark, die kleinste waere falsch)
             area = abs((float(z['LocLeft']) - float(z['LocRight'])) * (float(z['LocTop']) - float(z['LocBottom'])))
-            if best is None or area < best[0]:
-                best = (area, z['AreaName'].lower(), px, py)
+            rank = (0, area) if area < CITY_AREA else (1, -m)
+            if best is None or rank < best[0]:
+                best = (rank, z['AreaName'].lower(), px, py)
         if not best or best[1] not in keys:
             continue
         g = groups.get(r['faction'], 0)
