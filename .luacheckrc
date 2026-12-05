@@ -22,5 +22,5 @@ read_globals = {
   "WorldMap_GetVehicleTexture", "WorldMapButton_OnClick", "WorldMapFrame_UpdateQuests", "WorldMapFrame_OnEvent",
   "WorldMapFrame_SelectQuestById", "WorldMapFrame_SelectQuestFrame",
   "GetLocale", "NumTaxiNodes", "TaxiNodeName", "TaxiNodePosition", "TaxiNodeGetType", "UnitFactionGroup", "GetRealmName", "UnitName", "GameTooltip", "UnitLevel", "GetQuestGreenRange", "GetNumSkillLines", "GetSkillLineInfo", "GetMapZones",
-  "floor", "ceil", "min", "max", "mod", "strlower", "strmatch", "strsplit", "format", "tinsert",
+  "floor", "abs", "ceil", "min", "max", "mod", "strlower", "strmatch", "strsplit", "format", "tinsert",
 }

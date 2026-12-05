@@ -44,6 +44,6 @@ def zeppelin(d):   # Zeppelin: Ballon und Gondel
     d.line(p((20, 19), (18, 21)), fill=w, width=S)
 
 
-badge((40, 160, 50), wing, 'PoiFlug')
+# Flugpunkte nutzen das Blizzard-Icon (TaxiFrame), siehe TerraZoom_Reise.lua
 badge((40, 90, 190), boat, 'PoiSchiff')
 badge((190, 60, 45), zeppelin, 'PoiZeppelin')

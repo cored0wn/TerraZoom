@@ -14,7 +14,7 @@ local shownKey, shownScale, shownSig, elapsed = nil, nil, nil, 0
 
 local SIZE = 18
 local ICONS = {
-    fly = "Interface\\AddOns\\TerraZoom\\assets\\PoiFlug",
+    fly = "Interface\\TaxiFrame\\UI-Taxi-Icon-Green",
     dun = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",
     raid = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",
     boat = "Interface\\AddOns\\TerraZoom\\assets\\PoiSchiff",
@@ -148,6 +148,7 @@ local function layout(key, scale)
     local list = db.pois and key and P[key]
     local w, h = WorldMapDetailFrame:GetWidth(), WorldMapDetailFrame:GetHeight()
     local mine, fac, n = known(), myFaction(), 0
+    local placed = {}
     if list then
         for _, p in ipairs(list) do
             if db[GROUP[p[1]] or "poifly"] and (p[4] == 0 or p[4] == fac) then
@@ -161,8 +162,16 @@ local function layout(key, scale)
                 b:SetScale(1 / (scale > 0 and scale or 1))
                 b.anchor:ClearAllPoints()
                 b.anchor:SetPoint("CENTER", holder, "TOPLEFT", p[2] / 100 * w, -p[3] / 100 * h)
-                local c = b.unknown and 0.6 or 1
-                b.tex:SetVertexColor(c, c, c)
+                b.tex:SetVertexColor(1, 1, 1)
+                -- liegen Punkte fast aufeinander (z. B. drei Zeppeline am selben Turm), nebeneinander setzen
+                local idx = 0
+                for j = 1, n - 1 do
+                    local q = placed[j]
+                    if abs(q[2] - p[2]) < 2.5 and abs(q[3] - p[3]) < 2.5 then idx = idx + 1 end
+                end
+                placed[n] = p
+                b:ClearAllPoints()
+                b:SetPoint("CENTER", b.anchor, "CENTER", idx * SIZE, 0)
                 if b.unknown and db.poiknown then b.mark:Show() else b.mark:Hide() end
                 b:Show()
             end
