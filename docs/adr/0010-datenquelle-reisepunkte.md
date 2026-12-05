@@ -1,6 +1,6 @@
 # ADR-0010: Datenquelle für Reisepunkte (Flugpunkte, Gasthäuser, Zeppeline)
 
-- Status: angenommen für Flugpunkte (Gasthäuser, Zeppeline und Schiffe offen)
+- Status: angenommen für Flugpunkte (Gasthäuser offen)
 - Datum: 2026-12-01
 
 ## Kontext
@@ -9,9 +9,8 @@ R-20 braucht Positionen von Flugmeistern, Gasthäusern und Zeppelin-/Schiffsanle
 ## Entscheidung
 - **Flugpunkte:** aus der Tabelle `TaxiNodes` des Wrath-Classic-Clients 3.4 (wago.tools, englisch und deutsch; Weltkoordinaten), per `tools/gen_pois.py` mit den Kartenrändern `WorldMapArea` (Export aus dem Questie-Repository) in Prozentkoordinaten der Zonenkarten umgerechnet und in `TerraZoom_Pois.lua` geschrieben. Die Schnappschüsse der Quellen liegen in `tools/data/`. Fraktion aus den Reittier-Spalten (Horde-/Allianz-Reittier).
 - **Gasthäuser:** Carbonites Daten (`Nx.GuD["Innkeeper"]`) sind in der vorliegenden Installation beschädigt (Bytes über 127 durch U+FFFD ersetzt) und nicht lesbar. Innkeeper-Positionen stehen weder in den Client-Tabellen noch in einer gefundenen freien Quelle; offen.
-- **Zeppeline und Schiffe:** von Hand gepflegt in einer Quelldatei im Repo (`tools/data/boats.txt`), da Carbonite sie nicht enthält. Atlas_Transportation dient nur zur Kontrolle, Daten werden nicht kopiert.
 - **Entdeckungsstand:** zur Laufzeit beim Öffnen der Flugkarte (`TAXIMAP_OPENED`, `TaxiNodeGetType`) pro Charakter gespeichert; Zuordnung zu den Daten über die nächstgelegene Position.
-- Leatrix-Maps-Daten werden nicht übernommen (keine Lizenz, siehe ADR-0008).
+- **Instanzeingänge, Zeppeline und Schiffe, Zonenübergänge:** aus Leatrix Maps 3.3.5 (`tools/extract_leatrix.py` → `tools/data/leatrix.tsv`). Das Repository (5Buttons/Leatrix-Maps-3.3.5) trägt keine Lizenz. Der Projektinhaber hat am 2026-12-05 entschieden, die Koordinaten dennoch zu übernehmen; Quelle und Autor stehen in der Datei und im README. Das Risiko (Urheberrecht an der Zusammenstellung unklar) bleibt beim Inhaber; bei Beanstandung werden die Daten entfernt oder ersetzt. Flugpunkte kommen weiter aus TaxiNodes (die Leatrix-Positionen stimmen damit überein), Gasthäuser enthält Leatrix nicht.
 
 ## Alternativen
 - `SetMapZoom`-Abfragen aller Zonen für Flugknoten: verändert den Kartenzustand, verworfen (siehe ADR-0009).

@@ -1,4 +1,4 @@
--- TerraZoom: Reisepunkte auf der Zonenkarte (R-20), derzeit Flugpunkte
+-- TerraZoom: Reisepunkte auf der Zonenkarte (R-20): Flugpunkte, Instanzeingaenge, Zeppeline und Schiffe
 -- Daten: TerraZoomPois[<Karte>] (generiert, ADR-0010). Ein gruenes Ausrufezeichen kennzeichnet einen noch nicht
 -- entdeckten Flugpunkt. Der Entdeckungsstand wird beim Oeffnen der Flugkarte gelesen und pro Charakter gespeichert.
 -- Die Icons behalten ihre Bildschirmgroesse (Gegenskalierung) und fangen Mausereignisse nur auf ihrer Flaeche ab (R-07).
@@ -13,7 +13,18 @@ local buttons = {}
 local shownKey, shownScale, shownSig, elapsed = nil, nil, nil, 0
 
 local SIZE = 16
-local ICON = "Interface\\TaxiFrame\\UI-Taxi-Icon-Green"
+local ICONS = {
+    fly = "Interface\\TaxiFrame\\UI-Taxi-Icon-Green",
+    dun = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",
+    raid = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",
+    boat = "Interface\\Icons\\Spell_Shadow_DemonBreath",
+    zep = "Interface\\Icons\\INV_Misc_MissileSmall_Red",
+}
+local GROUP = { fly = "poifly", dun = "poidun", raid = "poidun", boat = "poiboat" }
+local LABEL = {
+    fly = { "Flugpunkt", "Flight point" }, dun = { "Instanz", "Dungeon" }, raid = { "Schlachtzug", "Raid" },
+    boat = { "Schiff / Zeppelin", "Boat / zeppelin" },
+}
 local TOLERANCE = 0.02      -- Abstand (Anteil der Kontinentkarte) fuer die Zuordnung ueber die Position
 local de = GetLocale and GetLocale() == "deDE"
 
@@ -110,7 +121,6 @@ local function getButton(i)
     b:SetHeight(SIZE)
     b.tex = b:CreateTexture(nil, "OVERLAY")
     b.tex:SetAllPoints(b)
-    b.tex:SetTexture(ICON)
     b.mark = b:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     b.mark:SetPoint("LEFT", b, "RIGHT", -2, 3)
     b.mark:SetText("|cff20ff20!|r")
@@ -118,7 +128,12 @@ local function getButton(i)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         local name = poiName(self.poi)
         GameTooltip:AddLine(strmatch(name, "^[^,]+") or name, 1, 1, 1)
-        GameTooltip:AddLine(de and "Flugpunkt" or "Flight point", 0.7, 0.7, 0.7)
+        local sub = de and self.poi[11] or self.poi[10]
+        if sub and sub ~= "" and sub ~= LABEL.dun[1] and sub ~= LABEL.dun[2] then
+            GameTooltip:AddLine(sub, 0.7, 0.7, 0.7, 1)
+        end
+        local lab = LABEL[self.poi[1]]
+        if lab then GameTooltip:AddLine(de and lab[1] or lab[2], 0.5, 0.5, 0.5) end
         if self.unknown then
             GameTooltip:AddLine(de and "Noch nicht entdeckt" or "Not yet discovered", 0.2, 1, 0.2)
         end
@@ -130,16 +145,19 @@ local function getButton(i)
 end
 
 local function layout(key, scale)
-    local list = db.pois and db.poifly and key and P[key]
+    local list = db.pois and key and P[key]
     local w, h = WorldMapDetailFrame:GetWidth(), WorldMapDetailFrame:GetHeight()
     local mine, fac, n = known(), myFaction(), 0
     if list then
         for _, p in ipairs(list) do
-            if p[4] == 0 or p[4] == fac then
+            if db[GROUP[p[1]] or "poifly"] and (p[4] == 0 or p[4] == fac) then
                 n = n + 1
                 local b = getButton(n)
                 b.poi = p
-                b.unknown = not mine[poiId(key, p)]
+                local icon = p[1]
+                if icon == "boat" and strmatch(p[8], "^Zeppelin") then icon = "zep" end
+                b.tex:SetTexture(ICONS[icon] or ICONS.fly)
+                b.unknown = p[1] == "fly" and not mine[poiId(key, p)]
                 b:SetScale(1 / (scale > 0 and scale or 1))
                 b.anchor:ClearAllPoints()
                 b.anchor:SetPoint("CENTER", holder, "TOPLEFT", p[2] / 100 * w, -p[3] / 100 * h)
@@ -163,7 +181,7 @@ end
 local function refresh()
     local key = currentKey()
     local scale = WorldMapDetailFrame:GetScale() or 1
-    local sig = format("%s%s%s", tostring(db.pois), tostring(db.poifly), tostring(db.poiknown))
+    local sig = format("%s%s%s%s%s", tostring(db.pois), tostring(db.poifly), tostring(db.poidun), tostring(db.poiboat), tostring(db.poiknown))
     if key == shownKey and scale == shownScale and sig == shownSig then return end
     shownKey, shownScale, shownSig = key, scale, sig
     layout(key, scale)
@@ -173,6 +191,8 @@ function G.Init(savedVars)
     db = savedVars
     if db.pois == nil then db.pois = true end
     if db.poifly == nil then db.poifly = true end
+    if db.poidun == nil then db.poidun = true end
+    if db.poiboat == nil then db.poiboat = true end
     if db.poiknown == nil then db.poiknown = true end
     holder = CreateFrame("Frame", "TerraZoomPoiFrame", WorldMapDetailFrame)
     holder:SetAllPoints(WorldMapDetailFrame)
@@ -189,15 +209,18 @@ function G.Init(savedVars)
     ev:SetScript("OnEvent", onTaxiMap)
 end
 
--- /tz pois on|off, /tz pois fly, /tz pois known, /tz pois debug
+-- /tz pois on|off|fly|dun|boat|known|debug
 function G.Command(arg)
     arg = strlower(arg or "")
     if arg == "on" then db.pois = true
     elseif arg == "off" then db.pois = false
     elseif arg == "fly" then db.poifly = not db.poifly
+    elseif arg == "dun" then db.poidun = not db.poidun
+    elseif arg == "boat" then db.poiboat = not db.poiboat
     elseif arg == "known" then db.poiknown = not db.poiknown
     elseif arg == "debug" then db.poidebug = not db.poidebug
     else db.pois = not db.pois end
-    msg(format("Reisepunkte: %s, Flugpunkte: %s, Ausrufezeichen bei unentdeckten: %s",
-        db.pois and "an" or "aus", db.poifly and "an" or "aus", db.poiknown and "an" or "aus"))
+    msg(format("Reisepunkte: %s, Flugpunkte: %s, Instanzen: %s, Schiffe/Zeppeline: %s, Ausrufezeichen bei unentdeckten: %s",
+        db.pois and "an" or "aus", db.poifly and "an" or "aus", db.poidun and "an" or "aus",
+        db.poiboat and "an" or "aus", db.poiknown and "an" or "aus"))
 end

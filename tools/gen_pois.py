@@ -3,6 +3,7 @@
 
 Quellen (Schnappschuesse in tools/data/, siehe README dort):
 - taxinodes_enUS.csv / taxinodes_deDE.csv: TaxiNodes aus Wrath Classic 3.4 (wago.tools), Weltkoordinaten
+- leatrix.tsv: Instanzeingaenge und Zeppelin-/Schiffsverbindungen aus Leatrix Maps 3.3.5 (tools/extract_leatrix.py)
 - worldmaparea.csv: Kartenraender der Zonen (WorldMapArea, WoW.tools-Export aus dem Questie-Repo)
 - areanames.csv: Gebietsnamen zu WorldMapArea.AreaID (AreaTable)
 
@@ -79,21 +80,32 @@ def main():
             continue
         seen.add(ident)
         out.setdefault(best[1], []).append(
-            ('fly', ident[1], ident[2], fac, CONT[t['ContinentID']], round(cx, 4), round(cy, 4), en, de.get(t['ID'], en)))
+            ('fly', ident[1], ident[2], fac, CONT[t['ContinentID']], round(cx, 4), round(cy, 4), en, de.get(t['ID'], en), '', ''))
+
+    # Instanzeingaenge und Reiseverbindungen (Leatrix Maps, tools/extract_leatrix.py)
+    kinds = {'dungeon': 'dun', 'raid': 'raid', 'reise': 'boat'}
+    with open(DATA / 'leatrix.tsv', encoding='utf-8', newline='') as f:
+        for r in csv.DictReader(f, delimiter='\t'):
+            if r['art'] not in kinds or r['zone'] not in keys:
+                continue
+            fac = int(r['stufen_oder_fraktion']) if r['art'] == 'reise' else 0
+            out.setdefault(r['zone'], []).append(
+                (kinds[r['art']], float(r['x']), float(r['y']), fac, '', 0, 0, r['name'], r['name_de'] or r['name'],
+                 r['unterzeile'], r['unterzeile_de'] or r['unterzeile']))
 
     def q(s):
         return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
     lines = ['-- Automatisch erzeugt (tools/gen_pois.py) aus TaxiNodes (Wrath Classic 3.4) und WorldMapArea. Nicht von Hand aendern.',
-             '-- Eintrag: {typ, x%, y%, fraktion (0 neutral, 1 Allianz, 2 Horde), kontinent, kx, ky (Anteil an der Kontinentkarte), "englisch", "deutsch"}',
+             '-- Eintrag: {typ, x%, y%, fraktion (0 neutral, 1 Allianz, 2 Horde), kontinent, kx, ky (Anteil an der Kontinentkarte), "englisch", "deutsch", "zusatz", "zusatz deutsch"}',
              'TerraZoomPois = {']
     for k in sorted(out):
-        items = ','.join('{%s,%s,%s,%d,%s,%s,%s,%s,%s}' % (q(a), b, c, d, q(e), f, g, q(h), q(i))
-                         for a, b, c, d, e, f, g, h, i in sorted(out[k], key=lambda v: (v[1], v[2])))
+        items = ','.join('{%s,%s,%s,%d,%s,%s,%s,%s,%s,%s,%s}' % (q(a), b, c, d, q(e), f, g, q(h), q(i), q(j), q(l))
+                         for a, b, c, d, e, f, g, h, i, j, l in sorted(out[k], key=lambda v: (v[1], v[2])))
         lines.append('    [%s]={%s},' % (q(k), items))
     lines.append('}')
     Path(dst).write_text('\n'.join(lines) + '\n', encoding='utf-8')
-    print('Zonen mit Flugpunkten: %d, Flugpunkte: %d' % (len(out), sum(len(v) for v in out.values())))
+    print('Zonen mit Reisepunkten: %d, Punkte: %d' % (len(out), sum(len(v) for v in out.values())))
 
 
 if __name__ == '__main__':
