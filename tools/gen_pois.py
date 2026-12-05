@@ -50,6 +50,17 @@ LFG_ALIAS = {
 }
 
 
+# Schlachtzuege: die LFG-Spannen sind unbrauchbar (Onyxia 60-70); feste Stufe je Schlachtzug im 3.3.5-Client
+# (Klassik 60, Burning Crusade 70, Wrath 80; Onyxia und Naxxramas sind seit 3.2 auf 80 abgestimmt).
+RAID_STUFE = {
+    "onyxia's lair": 80, 'naxxramas': 80, 'ahn\'qiraj': 60, "zul'gurub": 60,
+    'karazhan': 70, "gruul's lair": 70, "magtheridon's lair": 70, 'the eye': 70, 'black temple': 70,
+    "zul'aman": 70, 'sunwell plateau': 70,
+    'ulduar': 80, 'trial of the crusader': 80, 'vault of archavon': 80, 'icecrown citadel': 80,
+    'wyrmrest temple': 80,
+}
+
+
 def lfg_norm(n):
     return re.sub(r' \(.*', '', n).strip().lower()
 
@@ -154,6 +165,8 @@ def main():
                     r['unterzeile_de'] = 'Instanz · ' + txt + (' ' + klammer.group(0) if klammer else '')
                 else:
                     print('keine Stufen:', r['name'])
+            if kind == 'raid' and lfg_norm(r['name']) in RAID_STUFE:
+                r['unterzeile_de'] = 'Schlachtzug · Stufe %d' % RAID_STUFE[lfg_norm(r['name'])]
             if kind in ('dun', 'raid'):
                 for falsch, richtig in INSTANZ_DE.items():
                     r['name_de'] = r['name_de'].replace(falsch, richtig)
