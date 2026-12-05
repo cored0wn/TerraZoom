@@ -30,7 +30,7 @@ for f in files:
             r = subprocess.run(args, capture_output=True, text=True)
             if r.returncode != 0:
                 errors.append(f"Syntaxfehler in {f}: {r.stderr.strip()}")
-        if f not in ("TerraZoom_Data.lua", "TerraZoom_Info.lua"):
+        if f not in ("TerraZoom_Data.lua", "TerraZoom_Info.lua", "TerraZoom_Pois.lua"):
             src = path.read_text(encoding="utf-8")
             for pat, msg in ((r"\bgoto\b", "goto gibt es in Lua 5.1 nicht"),
                              (r"table\.unpack", "table.unpack gibt es in Lua 5.1 nicht (unpack nutzen)"),
@@ -48,6 +48,13 @@ for key, body in re.findall(r'^\["(\w+)"\]=\{(.*)\},$', info, re.M):
         r = re.search(field + r"=\{(\d+),(\d+)\}", body)
         if r and not (1 <= int(r.group(1)) and int(r.group(1)) + 10 <= int(r.group(2)) <= 450):
             errors.append(f"TerraZoom_Info.lua: ungültiger Skill-Bereich ({field}, mindestens 10 Punkte breit) bei {key}")
+pois = (addon / "TerraZoom_Pois.lua").read_text(encoding="utf-8")
+if not pois.startswith("-- Automatisch erzeugt"):
+    errors.append("TerraZoom_Pois.lua: Kopfzeile 'Automatisch erzeugt' fehlt (Datei ist generiert, nicht von Hand ändern)")
+for key, body in re.findall(r'^    \["(\w+)"\]=\{(.*)\},$', pois, re.M):
+    for typ, x, y, fac in re.findall(r'\{"(\w+)",([\d.]+),([\d.]+),(\d),', body):
+        if typ not in ("fly", "dun", "raid", "boat", "portal", "inn") or not (0 <= float(x) <= 100 and 0 <= float(y) <= 100) or fac not in "012":
+            errors.append(f"TerraZoom_Pois.lua: ungültiger Eintrag bei {key}: {typ} {x} {y} {fac}")
 if not checker:
     print("Hinweis: kein luac/luajit gefunden, Syntaxprüfung übersprungen")
 

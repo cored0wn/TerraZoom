@@ -23,6 +23,7 @@ Kontext: Ersatz für die Kartenansicht von Carbonite, ohne dessen restliche Funk
 | R-17 | Zoom (Mausrad) und Verschieben (Ziehen) sind in TerraZoom eingebaut; Magnify-WotLK wird nicht mehr benötigt. Ist Magnify geladen, schaltet TerraZoom die eigene Zoom-/Verschiebe-Mechanik ab. | umgesetzt |
 | R-18 | Alle Einstellungen sind im Spiel-Menü (Interface → AddOns → TerraZoom) einstellbar, ohne den Chat; die `/tz`-Befehle bleiben bestehen. | geplant (0.4) |
 | R-19 | Optional (Einstellung, Standard aus) bleibt der Zoom-Level samt Verschiebung beim Schließen und erneuten Öffnen der Karte erhalten. | geplant (0.4) |
+| R-20 | Auf der Weltkarte werden Reisepunkte markiert: Flugpunkte, Gasthäuser und Zeppelin-/Schiffsanlegestellen, mit Name im Tooltip (Dungeons mit Stufenbereich, Schlachtzüge mit Stufe), je Gruppe abschaltbar. Bei Flugpunkten zeigt ein grünes Ausrufezeichen, dass der Charakter sie noch nicht entdeckt hat. | teilweise (Flugpunkte im Test, Gasthäuser und Schiffe offen) |
 
 ## Planung 0.4
 
@@ -35,3 +36,4 @@ Reihenfolge nach Abhängigkeit:
 
 Jede Anforderung bekommt vor der Umsetzung ihr Verhalten in `verhalten.md`. Status wird erst bei Umsetzung auf `umgesetzt` gesetzt. Die Umsetzung ist in [umsetzung-0.4.md](umsetzung-0.4.md) in Pakete aufgeteilt. Vorbild für Umfang und Bedienung ist Leatrix Maps 3.3.5 (nur Funktionsvergleich, kein Code übernommen: das Repo hat keine Lizenz).
 5. **R-18 Optionsfenster, R-19 Zoom beibehalten**: R-19 baut auf R-17 auf, R-18 fasst zuletzt alle Einstellungen zusammen (Paket P8).
+6. **R-20 Reisepunkte (POI)**: nutzt Gegenskalierung und Schichten aus R-17; Daten nach [ADR-0010](../adr/0010-datenquelle-reisepunkte.md) (Paket P9).
