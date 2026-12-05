@@ -1,13 +1,14 @@
 # ADR-0010: Datenquelle für Reisepunkte (Flugpunkte, Gasthäuser, Zeppeline)
 
-- Status: vorgeschlagen
+- Status: angenommen für Flugpunkte (Gasthäuser, Zeppeline und Schiffe offen)
 - Datum: 2026-12-01
 
 ## Kontext
 R-20 braucht Positionen von Flugmeistern, Gasthäusern und Zeppelin-/Schiffsanlegestellen. Die Blizzard-Weltkarte in 3.3.5a zeigt sie nicht; Flugknoten gibt es nur auf der Flugkarte. Der Entdeckungsstand ist nur über die geöffnete Flugkarte lesbar.
 
 ## Entscheidung
-- **Flugmeister und Gasthäuser:** aus den POI-Daten von Carbonite 3.34 (`Nx.GuD["Flight Master"]`, `Nx.GuD["Innkeeper"]`), zur Entwicklungszeit per `tools/gen_pois.py` in `TerraZoom_Pois.lua` umgesetzt (wie ADR-0002, ADR-0008). Kein Laufzeitzugriff auf Carbonite.
+- **Flugpunkte:** aus der Tabelle `TaxiNodes` des Wrath-Classic-Clients 3.4 (wago.tools, englisch und deutsch; Weltkoordinaten), per `tools/gen_pois.py` mit den Kartenrändern `WorldMapArea` (Export aus dem Questie-Repository) in Prozentkoordinaten der Zonenkarten umgerechnet und in `TerraZoom_Pois.lua` geschrieben. Die Schnappschüsse der Quellen liegen in `tools/data/`. Fraktion aus den Reittier-Spalten (Horde-/Allianz-Reittier).
+- **Gasthäuser:** Carbonites Daten (`Nx.GuD["Innkeeper"]`) sind in der vorliegenden Installation beschädigt (Bytes über 127 durch U+FFFD ersetzt) und nicht lesbar. Innkeeper-Positionen stehen weder in den Client-Tabellen noch in einer gefundenen freien Quelle; offen.
 - **Zeppeline und Schiffe:** von Hand gepflegt in einer Quelldatei im Repo (`tools/data/boats.txt`), da Carbonite sie nicht enthält. Atlas_Transportation dient nur zur Kontrolle, Daten werden nicht kopiert.
 - **Entdeckungsstand:** zur Laufzeit beim Öffnen der Flugkarte (`TAXIMAP_OPENED`, `TaxiNodeGetType`) pro Charakter gespeichert; Zuordnung zu den Daten über die nächstgelegene Position.
 - Leatrix-Maps-Daten werden nicht übernommen (keine Lizenz, siehe ADR-0008).
@@ -17,6 +18,6 @@ R-20 braucht Positionen von Flugmeistern, Gasthäusern und Zeppelin-/Schiffsanle
 - QuestHelper-Flugdaten (`static_*.lua`): an dessen Datenformat und Version gebunden, verworfen.
 
 ## Folgen
-- Neues Skript und neue generierte Datei; Lizenz der Carbonite-Quelle vor dem Einchecken der Daten prüfen.
+- Neues Skript und neue generierte Datei. Die Daten stammen aus Spieldateien (wie ADR-0002, ADR-0008); Namen und Positionen stammen aus Classic 3.4, kleine Abweichungen zum 3.3.5a-Client sind möglich.
 - Der Entdeckungsstand ist erst nach einmaligem Öffnen der Flugkarte korrekt; bis dahin gelten Flugpunkte als unbekannt.
-- Fraktion und Namen in den Carbonite-Daten sind noch ungeprüft; der erste Datenlauf entscheidet, wie viel Handarbeit bleibt.
+- Die Zuordnung Flugkarte → Daten läuft über den lokalisierten Namen, ersatzweise über die nächste Position; der erste Ingame-Test zeigt, ob die Namen des Servers passen (`/tz pois debug`).
