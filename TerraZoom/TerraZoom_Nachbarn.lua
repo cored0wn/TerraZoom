@@ -110,6 +110,8 @@ local function neighbors(key, z, box)
     return out
 end
 
+N.List = neighbors   -- fuer TerraZoom_Welt.lua
+
 local function build(list)
     local FW, FH = WorldMapDetailFrame:GetWidth(), WorldMapDetailFrame:GetHeight()
     local cache = db.explored[(GetRealmName() or "?") .. "-" .. (UnitName("player") or "?")] or {}
@@ -175,7 +177,7 @@ end
 local function update()
     local key = currentKey()
     local z = key and D.zones[key]
-    if not z or not TerraZoomZoom.Outside() then
+    if not z or not TerraZoomZoom.Outside() or not (db.welt == 2 or db.welt == 3) then
         clear()
         return
     end

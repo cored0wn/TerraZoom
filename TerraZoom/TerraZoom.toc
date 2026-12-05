@@ -15,4 +15,6 @@ TerraZoom_Pfeile.lua
 TerraZoom_Gebiet.lua
 TerraZoom_Reise.lua
 TerraZoom_Nachbarn.lua
+TerraZoom_Kontinente.lua
+TerraZoom_Welt.lua
 TerraZoom.lua
