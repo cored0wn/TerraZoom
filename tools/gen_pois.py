@@ -101,7 +101,7 @@ def main():
     groups = {r['ID']: int(r['FactionGroup']) for r in rows('factiontemplate.csv')}
     seen_inn = set()
     for r in csv.DictReader(open(DATA / 'inns.tsv', encoding='utf-8', newline=''), delimiter='\t'):
-        if r['map'] not in CONT:
+        if r['map'] not in CONT or 'Innkeeper' not in r['subname']:   # nicht z. B. 'Fight Promoter'
             continue
         x, y = float(r['x']), float(r['y'])
         best = None
@@ -109,9 +109,12 @@ def main():
             if z['MapID'] != r['map']:
                 continue
             px, py = frac(z, x, y)
-            m = min(px, 1 - px, py, 1 - py)
-            if m > 0 and (best is None or m > best[0]):
-                best = (m, z['AreaName'].lower(), px, py)
+            if min(px, 1 - px, py, 1 - py) <= 0:
+                continue
+            # die kleinste Karte, die den Punkt enthaelt (Stadtkarte vor der umgebenden Zone)
+            area = abs((float(z['LocLeft']) - float(z['LocRight'])) * (float(z['LocTop']) - float(z['LocBottom'])))
+            if best is None or area < best[0]:
+                best = (area, z['AreaName'].lower(), px, py)
         if not best or best[1] not in keys:
             continue
         g = groups.get(r['faction'], 0)

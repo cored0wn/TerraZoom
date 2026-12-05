@@ -17,8 +17,8 @@ local ICONS = {
     fly = "Interface\\AddOns\\TerraZoom\\assets\\PoiFlug",
     portal = "Interface\\AddOns\\TerraZoom\\assets\\PoiPortal",
     inn = "Interface\\AddOns\\TerraZoom\\assets\\PoiGasthaus",
-    dun = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",
-    raid = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",
+    dun = "Interface\\AddOns\\TerraZoom\\assets\\PoiInstanz",
+    raid = "Interface\\AddOns\\TerraZoom\\assets\\PoiInstanz",
     boat = "Interface\\AddOns\\TerraZoom\\assets\\PoiSchiff",
     zep = "Interface\\AddOns\\TerraZoom\\assets\\PoiZeppelin",
 }
@@ -209,9 +209,10 @@ function G.Init(savedVars)
     if db.poiknown == nil then db.poiknown = true end
     holder = CreateFrame("Frame", "TerraZoomPoiFrame", WorldMapDetailFrame)
     holder:SetAllPoints(WorldMapDetailFrame)
-    -- ueber allen Markern anderer Addons (Gatherer, QuestHelper): eigene, hoehere Ebene
-    holder:SetFrameStrata("FULLSCREEN_DIALOG")
-    holder:SetFrameLevel(5)
+    -- ueber Gatherer (Ebene der Kartenflaeche + 1), unter QuestHelper (+3): gleiche Strata wie die Kartenflaeche,
+    -- Ebene so, dass die Buttons (zwei Ebenen unter dem Halter) auf +2 liegen
+    holder:SetFrameStrata(WorldMapButton:GetFrameStrata())
+    holder:SetFrameLevel(WorldMapButton:GetFrameLevel())
     holder:EnableMouse(false)
     holder:SetScript("OnUpdate", function(_, dt)
         elapsed = elapsed + dt
