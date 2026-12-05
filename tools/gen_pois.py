@@ -33,6 +33,47 @@ INSTANZ_DE = {
 }
 
 
+# Stufenbereiche der Dungeons: LFGDungeons.dbc des Clients (tools/extract_instance_levels.py). Die Namen in
+# Leatrix weichen teils ab; ALIAS bildet sie auf den LFG-Namen ab (nach norm()).
+LFG_ALIAS = {
+    'the stockade': 'stormwind stockades', 'the deadmines': 'deadmines', 'temple of atal\'hakkar': 'sunken temple',
+    'the violet hold': 'violet hold', 'hellfire ramparts': 'hellfire citadel - hellfire ramparts',
+    'the blood furnace': 'hellfire citadel - blood furnace', 'the shattered halls': 'hellfire citadel - shattered halls',
+    'the slave pens': 'coilfang - slave pens', 'the underbog': 'coilfang - underbog',
+    'the steamvault': 'coilfang - steam vaults', 'mana-tombs': 'auchindoun - mana tombs',
+    'auchenai crypts': 'auchindoun - auchenai crypts', 'sethekk halls': 'auchindoun - sethekk halls',
+    'shadow labyrinth': 'auchindoun - shadow labyrinth', 'the mechanar': 'tempest keep - the mechanar',
+    'the botanica': 'tempest keep - the botanica', 'the arcatraz': 'tempest keep - the arcatraz',
+    'magisters\' terrace': 'magister\'s terrace', 'halls of lightning': 'ulduar: halls of lightning',
+    'halls of stone': 'ulduar: halls of stone', 'the nexus': 'the nexus', 'blackrock spire': 'lower blackrock spire',
+    'trial of the champion': 'trial of the champion',
+}
+
+
+def lfg_norm(n):
+    return re.sub(r' \(.*', '', n).strip().lower()
+
+
+def instanz_stufen():
+    """name (klein) -> (min, max); Fluegel (Scarlet Monastery, Dire Maul) zusammengefasst."""
+    out = {}
+    with open(DATA / 'instance_levels.tsv', encoding='utf-8') as f:
+        for r in csv.DictReader(f, delimiter='\t'):
+            if r['art'] != '1':
+                continue
+            lo, hi = int(r['min']), int(r['max'])
+            for k in {r['name'].lower(), re.split(r' - |: ', r['name'], 1)[0].lower()}:
+                a, b = out.get(k, (lo, hi))
+                out[k] = (min(a, lo), max(b, hi))
+    return out
+
+
+def stufen_text(en, stufen):
+    k = lfg_norm(en)
+    v = stufen.get(LFG_ALIAS.get(k, k)) or stufen.get(re.sub(r'^the ', '', k))
+    return f'Stufen {v[0]}–{v[1]}' if v else None
+
+
 def rows(name):
     with open(DATA / name, encoding='utf-8', newline='') as f:
         return list(csv.DictReader(f))
@@ -96,6 +137,7 @@ def main():
         out.setdefault(best[1], []).append(
             ('fly', ident[1], ident[2], fac, CONT[t['ContinentID']], round(cx, 4), round(cy, 4), en, de.get(t['ID'], en), '', ''))
 
+    STUFEN = instanz_stufen()
     # Instanzeingaenge und Reiseverbindungen (Leatrix Maps, tools/extract_leatrix.py)
     kinds = {'dungeon': 'dun', 'raid': 'raid', 'reise': 'boat'}
     with open(DATA / 'leatrix.tsv', encoding='utf-8', newline='') as f:
@@ -104,6 +146,14 @@ def main():
                 continue
             fac = int(r['stufen_oder_fraktion']) if r['art'] == 'reise' else 0
             kind = kinds[r['art']]
+            if kind == 'dun' and re.match(r'(Instanz|Dungeon)( \(|$)', r['unterzeile_de'] or 'Instanz'):
+                txt = stufen_text(r['name'], STUFEN)
+                if txt:
+                    # vorhandene Klammer (Schluessel, alte Stufenangabe) behalten, wenn sie keine Stufen nennt
+                    klammer = re.search(r'\(benötigt [^)]*\)', r['unterzeile_de'])
+                    r['unterzeile_de'] = 'Instanz · ' + txt + (' ' + klammer.group(0) if klammer else '')
+                else:
+                    print('keine Stufen:', r['name'])
             if kind in ('dun', 'raid'):
                 for falsch, richtig in INSTANZ_DE.items():
                     r['name_de'] = r['name_de'].replace(falsch, richtig)

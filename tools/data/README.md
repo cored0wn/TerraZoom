@@ -8,3 +8,4 @@
 Erzeugt wird `TerraZoom/TerraZoom_Pois.lua` mit `python3 -I tools/gen_pois.py TerraZoom/TerraZoom_Data.lua TerraZoom/TerraZoom_Pois.lua` (ADR-0010).
 - `inns.tsv`: Gastwirte (NPC-Flag 65536) mit Spawn-Positionen, erzeugt mit `python3 -I tools/extract_inns.py <WoTLKDB.sql>` aus der cmangos-WotLK-Datenbank (`https://github.com/cmangos/wotlk-db`, `Full_DB/WoTLKDB_1_9_14092.sql.gz`, entpackt). 148 Spawns; die Datenbank ist nicht vollständig, einzelne Gasthäuser können fehlen.
 - `factiontemplate.csv`: FactionTemplate-Export aus dem Questie-Repository (`ExternalScripts/MapIdExporter/csv/factiontemplate.csv`), zur Zuordnung der Gastwirte zu Allianz/Horde.
+- `instance_levels.tsv`: Stufenbereiche der Dungeons aus LFGDungeons.dbc des Clients, erzeugt mit `python3 -I tools/extract_instance_levels.py <Spielordner>` (benötigt mpyq). Angezeigt als "Instanz · Stufen 16–24"; Schlachtzüge ohne Stufenangabe.
