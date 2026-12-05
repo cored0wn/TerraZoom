@@ -209,10 +209,10 @@ function G.Init(savedVars)
     if db.poiknown == nil then db.poiknown = true end
     holder = CreateFrame("Frame", "TerraZoomPoiFrame", WorldMapDetailFrame)
     holder:SetAllPoints(WorldMapDetailFrame)
-    -- ueber Gatherer (Ebene der Kartenflaeche + 1), unter QuestHelper (+3): gleiche Strata wie die Kartenflaeche,
-    -- Ebene so, dass die Buttons (zwei Ebenen unter dem Halter) auf +2 liegen
+    -- Strata der Kartenflaeche (HIGH), Ebene deutlich ueber Gatherer und GatherMate (Pins: Ebene 30);
+    -- QuestHelper liegt ausdruecklich in FULLSCREEN und damit darueber
     holder:SetFrameStrata(WorldMapButton:GetFrameStrata())
-    holder:SetFrameLevel(WorldMapButton:GetFrameLevel())
+    holder:SetFrameLevel(60)
     holder:EnableMouse(false)
     holder:SetScript("OnUpdate", function(_, dt)
         elapsed = elapsed + dt
