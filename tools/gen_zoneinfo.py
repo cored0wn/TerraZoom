@@ -13,6 +13,7 @@ Quellen (ADR-0008):
 Liest nur Daten, keinen Programmcode. Die Ausgabe ist reproduzierbar (sortiert).
 """
 import math
+import csv
 import re
 import sys
 from pathlib import Path
@@ -177,54 +178,6 @@ def german_names(carbonite_path):
     return out
 
 
-def zone_rects(path):
-    """{key: (set, x, y, w, h, cit)} aus der generierten TerraZoom_Data.lua."""
-    z = {}
-    for m in re.finditer(r'\["(\w+)"\]=\{set=(\d+),x=([-\d.]+),y=([-\d.]+),w=([-\d.]+),h=([-\d.]+)(,cit=1)?\}', read(path)):
-        n, st, x, y, w, h, c = m.groups()
-        z[n] = (int(st), float(x), float(y), float(w), float(h), bool(c))
-    return z
-
-
-def read_exits(path):
-    pairs, pos = [], {}
-    for line in Path(path).read_text(encoding='utf-8').splitlines():
-        line = line.split('#')[0].split()
-        if len(line) == 2:
-            pairs.append((line[0], line[1]))
-        elif len(line) >= 5 and line[0] == 'pos':
-            pos[(line[1], line[2])] = [float(v) for v in line[3:]]
-    return pairs, pos
-
-
-def compass(dx, dy):
-    """Winkel in Grad, im Uhrzeigersinn, 0 = oben (y waechst nach unten)."""
-    return (math.degrees(math.atan2(dx, -dy)) + 360) % 360
-
-
-def exit_arrow(a, b, rects):
-    """Pfeil an Zone a in Richtung Zone b: (x%, y%, rot). Naeherung aus den Zonenrechtecken."""
-    _, xa, ya, wa, ha, _ = rects[a]
-    _, xb, yb, wb, hb, _ = rects[b]
-    cax, cay = xa + wa / 2, ya + ha / 2
-    # Zielpunkt: Mitte der Ueberlappung, sonst Mitte von b
-    ox0, ox1 = max(xa, xb), min(xa + wa, xb + wb)
-    oy0, oy1 = max(ya, yb), min(ya + ha, yb + hb)
-    if ox1 > ox0 and oy1 > oy0:
-        tx, ty = (ox0 + ox1) / 2, (oy0 + oy1) / 2
-    else:
-        tx, ty = xb + wb / 2, yb + hb / 2
-    dx, dy = tx - cax, ty - cay
-    if dx == 0 and dy == 0:
-        dx, dy = (xb + wb / 2) - cax, (yb + hb / 2) - cay
-    # Strahl von der Mitte bis zum Rand von a
-    k = min((wa / 2) / abs(dx) if dx else 1e9, (ha / 2) / abs(dy) if dy else 1e9)
-    px, py = cax + dx * k, cay + dy * k
-    x = min(max((px - xa) / wa * 100, 3), 97)
-    y = min(max((py - ya) / ha * 100, 3), 97)
-    return round(x, 1), round(y, 1), round(compass(dx, dy)) % 360
-
-
 def lua_range(r):
     return '{%d,%d}' % r
 
@@ -276,23 +229,13 @@ def main():
     for key, z in zones.items():
         if z['nam'] and key in info:
             info[key]['nm'] = (z['nam'], de.get(z['nam'], z['nam']))
-    rects = zone_rects(Path(dst).parent / 'TerraZoom_Data.lua')
-    pairs, pos = read_exits(Path(__file__).parent / 'data' / 'exits.txt')
-    for a, b in pairs:
-        for n in (a, b):
-            if n not in rects or n not in info:
-                sys.exit('exits.txt: unbekannte Karte %s' % n)
-            if rects[n][5]:
-                sys.exit('exits.txt: Stadt %s hat keine Uebergaenge' % n)
-        if rects[a][0] != rects[b][0]:
-            sys.exit('exits.txt: %s und %s liegen auf verschiedenen Kartensaetzen' % (a, b))
-        for src, dstz in ((a, b), (b, a)):
-            x, y, rot = exit_arrow(src, dstz, rects)
-            if (src, dstz) in pos:
-                v = pos[(src, dstz)]
-                x, y = v[0], v[1]
-                rot = round(v[2]) if len(v) > 2 else rot
-            info[src].setdefault('exits', []).append((x, y, dstz, rot))
+    # Zonenuebergaenge (R-13): Pfeile aus Leatrix Maps (tools/extract_leatrix.py, ADR-0008/0010)
+    with open(Path(__file__).parent / 'data' / 'leatrix.tsv', encoding='utf-8', newline='') as f:
+        for r in csv.DictReader(f, delimiter='\t'):
+            if r['art'] != 'pfeil' or r['zone'] not in info or r['ziel'] not in info:
+                continue
+            info[r['zone']].setdefault('exits', []).append(
+                (float(r['x']), float(r['y']), r['ziel'], int(r['drehung']), r['unterzeile'], r['unterzeile_de'] or r['unterzeile']))
 
     out = ['-- Automatisch erzeugt (tools/gen_zoneinfo.py) aus Carbonite 3.34, GatherMate_Data und Gatherer. Nicht von Hand aendern.',
            'TerraZoomInfo = {']
@@ -312,7 +255,7 @@ def main():
         if 'nm' in e:
             parts.append('nm={"%s","%s"}' % e['nm'])
         if 'exits' in e:
-            parts.append('exits={%s}' % ','.join('{%s,%s,"%s",%d}' % (x, y, t, r) for x, y, t, r in sorted(e['exits'], key=lambda v: v[2])))
+            parts.append('exits={%s}' % ','.join('{%s,%s,"%s",%d%s}' % (x, y, t, r, (',"%s","%s"' % (sen, sde)) if sen else '') for x, y, t, r, sen, sde in sorted(e['exits'], key=lambda v: (v[2], v[0]))))
         out.append('["%s"]={%s},' % (key, ','.join(parts)))
     out.append('}')
     Path(dst).write_text('\n'.join(out) + '\n', encoding='utf-8', newline='\n')

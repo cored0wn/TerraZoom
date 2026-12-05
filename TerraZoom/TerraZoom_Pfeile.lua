@@ -13,6 +13,7 @@ local holder
 local buttons = {}
 local shownKey, shownScale, elapsed = nil, nil, 0
 
+local de = GetLocale and GetLocale() == "deDE"
 local SIZE = 22
 local TEXTURE = "Interface\\AddOns\\TerraZoom\\assets\\WorldMapArrow"
 
@@ -38,7 +39,7 @@ end
 local function zoneName(key)
     local e = I[key]
     if not e or not e.nm then return key end
-    return (GetLocale and GetLocale() == "deDE") and e.nm[2] or e.nm[1]
+    return de and e.nm[2] or e.nm[1]
 end
 
 -- Zielzone oeffnen: Index ueber den (lokalisierten) Namen in GetMapZones der aktuellen Kontinentkarte
@@ -76,6 +77,7 @@ local function getButton(i)
     b:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine(zoneName(self.target), 0.2, 1, 0.2)
+        if self.sub then GameTooltip:AddLine(self.sub, 0.7, 0.7, 0.7) end
         local t = I[self.target]
         if t and t.lvl then
             GameTooltip:AddLine(format("Stufe %d–%d", t.lvl[1], t.lvl[2]), 1, 1, 1)
@@ -98,6 +100,7 @@ local function layout(key, scale)
             n = n + 1
             local b = getButton(n)
             b.target = x[3]
+            b.sub = x[5] and (de and x[6] or x[5]) or nil
             b:SetScale(1 / (scale > 0 and scale or 1))
             -- Position in Prozent der Zonenkarte (Kartenraum, ohne Zoom-Faktor)
             b.anchor:ClearAllPoints()
