@@ -12,13 +12,13 @@ local holder
 local buttons = {}
 local shownKey, shownScale, shownSig, elapsed = nil, nil, nil, 0
 
-local SIZE = 16
+local SIZE = 18
 local ICONS = {
-    fly = "Interface\\TaxiFrame\\UI-Taxi-Icon-Green",
+    fly = "Interface\\AddOns\\TerraZoom\\assets\\PoiFlug",
     dun = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",
     raid = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",
-    boat = "Interface\\Icons\\Spell_Shadow_DemonBreath",
-    zep = "Interface\\Icons\\INV_Misc_MissileSmall_Red",
+    boat = "Interface\\AddOns\\TerraZoom\\assets\\PoiSchiff",
+    zep = "Interface\\AddOns\\TerraZoom\\assets\\PoiZeppelin",
 }
 local GROUP = { fly = "poifly", dun = "poidun", raid = "poidun", boat = "poiboat" }
 local LABEL = {
