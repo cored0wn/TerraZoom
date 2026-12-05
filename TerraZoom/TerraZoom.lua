@@ -215,8 +215,22 @@ local function signature()
         floor(WorldMapDetailFrame:GetHeight()), tostring(db.reveal), db.soft }, "|")
 end
 
+-- Erkundungsstand der angezeigten Zone je Charakter merken (ADR-0009, Grundlage fuer R-16).
+-- Staedte gelten immer als erkundet und werden nicht gespeichert.
+local function saveExplored(z, mapFile, ovs)
+    if z.cit or not mapFile then return end
+    local char = (GetRealmName() or "?") .. "-" .. (UnitName("player") or "?")
+    local all = db.explored
+    all[char] = all[char] or {}
+    local copy = {}
+    for i, o in ipairs(ovs) do
+        copy[i] = { o[1], o[2], o[3], o[4], o[5] }
+    end
+    all[char][strlower(mapFile)] = copy
+end
+
 local function rebuild()
-    local z = currentZone()
+    local z, mapFile = currentZone()
     if not z then
         darkOn = false
         hideFrom(baseTex, 1)
@@ -240,6 +254,8 @@ local function rebuild()
             ovs[#ovs + 1] = { name, tw, th, ox, oy }
         end
     end
+
+    saveExplored(z, mapFile, ovs)
 
     local allKnown = db.reveal or z.cit   -- dann gilt alles als erkundet
 
@@ -390,6 +406,11 @@ local function init()
     if (db.version or 1) < 6 then
         db.version = 6
     end
+    -- Version 7: Erkundungs-Zwischenspeicher je Charakter (explored); andere Werte bleiben
+    if (db.version or 1) < 7 then
+        db.version = 7
+    end
+    db.explored = db.explored or {}
 
     frame = CreateFrame("Frame", "TerraZoomFrame", WorldMapDetailFrame)
     frame:SetAllPoints(WorldMapDetailFrame)
