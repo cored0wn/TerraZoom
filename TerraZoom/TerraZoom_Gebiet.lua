@@ -113,7 +113,7 @@ G.Lines = lines   -- fuer Tests
 local function neighborKey(key)
     local z = key and TerraZoomData and TerraZoomData.zones[key]
     if not z or not TerraZoomZoom or not TerraZoomZoom.Active or not TerraZoomZoom.Active() then return nil end
-    if (WorldMapDetailFrame:GetScale() or 1) <= 1 or not WorldMapScrollFrame:IsMouseOver() then return nil end
+    if not TerraZoomZoom.Outside() or not WorldMapScrollFrame:IsMouseOver() then return nil end
     local fx, fy = TerraZoomZoom.CursorFraction()
     if not fx or (fx >= 0 and fx <= 1 and fy >= 0 and fy <= 1) then return nil end
     local wx, wy = z.x + fx * z.w, z.y + fy * z.h

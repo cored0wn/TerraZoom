@@ -11,6 +11,7 @@ local MINI_MIN_ZOOM, MINI_MAX_ZOOM, MINI_ZOOM_STEP = 1.0, 3.0, 0.1   -- Ctrl+Rad
 local PLAYER_ARROW_SIZE = 36
 Z.MARGIN = 0.5     -- R-16: so weit (Anteil der Kartengroesse) darf die Karte ueber den Zonenrand hinaus verschoben werden
 local active = false
+local outside = false     -- die Karte wurde ueber den Zonenrand geschoben (Nachbargelaende noetig)
 
 local db
 local scroll
@@ -107,12 +108,35 @@ local function setDetailFrameScale(num)
     end
 end
 
+function Z.Active()
+    return active
+end
+
+function Z.Outside()
+    return outside
+end
+
+-- Scrollbereich der Karte bei der aktuellen Skalierung
+local function updateRange()
+    local s = WorldMapDetailFrame:GetScale()
+    scroll.maxX = max(0, (WorldMapDetailFrame:GetWidth() * s - scroll:GetWidth()) / s)
+    scroll.maxY = max(0, (WorldMapDetailFrame:GetHeight() * s - scroll:GetHeight()) / s)
+end
+
+-- merkt, ob ein Teil hinter dem Zonenrand sichtbar ist (bleibt bis zum Zuruecksetzen gesetzt)
+local function checkOutside()
+    local h, v = scroll:GetHorizontalScroll(), scroll:GetVerticalScroll()
+    if h < -0.5 or v < -0.5 or h > scroll.maxX + 0.5 or v > scroll.maxY + 0.5 then outside = true end
+end
+
 local function resetZoom()
     if not scroll then return end
     setDetailFrameScale(MIN_ZOOM)
     scroll:SetHorizontalScroll(0)
     scroll:SetVerticalScroll(0)
     scroll.zoomedIn = false
+    outside = false
+    updateRange()
     afterScrollOrPan()
 end
 
@@ -157,6 +181,8 @@ local function setupWorldMapFrame()
     scroll:SetHorizontalScroll(0)
     scroll:SetVerticalScroll(0)
     scroll.zoomedIn = false
+    outside = false
+    updateRange()
 
     WorldMapButton:SetScale(1)
     WorldMapButton:SetAllPoints(WorldMapDetailFrame)
@@ -179,10 +205,6 @@ local function panLimits()
     return -mx, scroll.maxX + mx, -my, scroll.maxY + my
 end
 
-function Z.Active()
-    return active
-end
-
 -- Mausposition als Bruchteil der Detailkarte (ausserhalb 0..1 = hinter dem Zonenrand); nil ohne Kartenflaeche
 function Z.CursorFraction()
     local left, top = WorldMapButton:GetLeft(), WorldMapButton:GetTop()
@@ -203,6 +225,7 @@ local function onPan(self, cursorX, cursorY)
         local minX, maxX, minY, maxY = panLimits()
         scroll:SetHorizontalScroll(min(max(minX, dX + scroll.x), maxX))
         scroll:SetVerticalScroll(min(max(minY, dY + scroll.y), maxY))
+        checkOutside()
         afterScrollOrPan()
     end
 end
@@ -432,8 +455,7 @@ local function onMouseWheel(self, delta)
 
     setDetailFrameScale(newScale)
 
-    self.maxX = ((WorldMapDetailFrame:GetWidth() * newScale) - self:GetWidth()) / newScale
-    self.maxY = ((WorldMapDetailFrame:GetHeight() * newScale) - self:GetHeight()) / newScale
+    updateRange()
     self.zoomedIn = WorldMapDetailFrame:GetScale() > MIN_ZOOM
 
     -- der Punkt unter dem Mauszeiger bleibt an seiner Stelle
@@ -442,16 +464,18 @@ local function onMouseWheel(self, delta)
     if newScale <= MIN_ZOOM then
         self:SetHorizontalScroll(0)
         self:SetVerticalScroll(0)
+        outside = false
     else
         local minX, maxX, minY, maxY = panLimits()
         self:SetHorizontalScroll(max(minX, min(centerX - frameX / newScale, maxX)))
         self:SetVerticalScroll(max(minY, min(centerY - frameY / newScale, maxY)))
+        checkOutside()
     end
     afterScrollOrPan()
 end
 
 local function onMouseDown(_, button)
-    if button == "LeftButton" and scroll.zoomedIn then
+    if button == "LeftButton" then
         scroll.panning = true
         scroll.cursorX, scroll.cursorY = GetCursorPosition()
         scroll.x = scroll:GetHorizontalScroll()
@@ -572,7 +596,8 @@ function Z.Init(d)
         local key = mapKey()
         if key ~= lastMapKey then
             lastMapKey = key
-            if WorldMapDetailFrame:GetScale() ~= MIN_ZOOM or scroll.zoomedIn then
+            if WorldMapDetailFrame:GetScale() ~= MIN_ZOOM or scroll.zoomedIn or outside
+                or scroll:GetHorizontalScroll() ~= 0 or scroll:GetVerticalScroll() ~= 0 then
                 resetZoom()
             end
         end

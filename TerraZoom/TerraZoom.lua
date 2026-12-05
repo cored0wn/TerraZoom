@@ -31,6 +31,7 @@ local HALOS = { { 1.04, 0.30 }, { 1.08, 0.18 }, { 1.12, 0.10 } }
 local db
 local frame, darkTex, fadeFrame, terrFrame
 local baseTex, expTex, olTex, haloTex = {}, {}, {}, {}
+local extFrame, extBaseTex, extExpTex = nil, {}, {}   -- Gelaende hinter dem Zonenrand (R-16), unabhaengig vom Zoom-Einblenden
 local darkOn = false
 local frameShown = false
 local lastSig
@@ -44,10 +45,10 @@ local function msg(text)
     DEFAULT_CHAT_FRAME:AddMessage("|cff66ccffTerraZoom:|r " .. text)
 end
 
-local function getTex(pool, idx, layer)
+local function getTex(pool, idx, layer, parent)
     local t = pool[idx]
     if not t then
-        t = (layer == "OVERLAY" and terrFrame or fadeFrame):CreateTexture(nil, layer)
+        t = (parent or (layer == "OVERLAY" and terrFrame or fadeFrame)):CreateTexture(nil, layer)
         pool[idx] = t
     end
     return t
@@ -94,6 +95,8 @@ local function applyAlphas()
     for i = 1, #olTex do olTex[i]:SetAlpha(olTex[i].tzA or 1) end
     for i = 1, #baseTex do baseColor(baseTex[i]) end
     for i = 1, #expTex do expColor(expTex[i]) end
+    for i = 1, #extBaseTex do baseColor(extBaseTex[i]) end
+    for i = 1, #extExpTex do expColor(extExpTex[i]) end
 end
 
 -- Liefert die nicht erkundeten Rechtecke (Komplement der Vereinigung aller erkundeten).
@@ -232,14 +235,9 @@ local function saveExplored(z, mapFile, ovs)
     all[char][strlower(mapFile)] = copy
 end
 
--- Gelaende hinter dem Zonenrand (R-16): nur mit eigenem Zoom und sobald das Gelaende sichtbar wird
-local function ownZoomOn()
-    return TerraZoomZoom and TerraZoomZoom.Active and TerraZoomZoom.Active()
-end
-
+-- Gelaende hinter dem Zonenrand (R-16): nur mit eigenem Zoom und erst, wenn die Karte ueber den Rand geschoben wurde
 wantExtension = function()
-    if not ownZoomOn() then return false end
-    return db.always or (WorldMapDetailFrame:GetScale() or 1) > db.start
+    return TerraZoomZoom and TerraZoomZoom.Active and TerraZoomZoom.Active() and TerraZoomZoom.Outside()
 end
 
 -- Erkundete Bereiche der Nachbarzonen als Rechtecke in Bruchteilen der aktuellen Zone (aus dem Zwischenspeicher);
@@ -268,7 +266,7 @@ local function neighborRects(z, mapFile)
 end
 
 -- Zeichnet die Gelaende-Kacheln im Rechteck r (Bruchteile der Zone, auch ausserhalb 0..1) in den Pool.
-local function drawRegion(pool, n, r, z, ts, FW, FH, ext)
+local function drawRegion(pool, layer, n, r, z, ts, FW, FH, ext)
     local size = TILE * ts.sc
     local x0 = floor((z.x + r[1] * z.w - ts.bx) / size)
     local x1 = floor((z.x + r[3] * z.w - ts.bx) / size)
@@ -279,7 +277,7 @@ local function drawRegion(pool, n, r, z, ts, FW, FH, ext)
             local hash = ts.t[tx * 100 + ty + ts.off]
             if hash then
                 local wx, wy = ts.bx + tx * size, ts.by + ty * size
-                local t = getTex(pool, n + 1, "OVERLAY")
+                local t = getTex(pool, n + 1, layer, extFrame)
                 if place(t, "Textures\\Minimap\\" .. hash, (wx - z.x) / z.w, (wy - z.y) / z.h,
                     (wx + size - z.x) / z.w, (wy + size - z.y) / z.h, r[1], r[2], r[3], r[4], FW, FH, -ext, 1 + ext) then
                     n = n + 1
@@ -296,6 +294,8 @@ local function rebuild()
         darkOn = false
         hideFrom(baseTex, 1)
         hideFrom(expTex, 1)
+        hideFrom(extBaseTex, 1)
+        hideFrom(extExpTex, 1)
         hideFrom(olTex, 1)
         hideFrom(haloTex, 1)
         return
@@ -382,21 +382,24 @@ local function rebuild()
     end
 
     -- hinter dem Zonenrand: vier Baender um die Zone; Basis abgedunkelt, erkundete Nachbarbereiche hell darueber
+    local xb, xe = 0, 0
     if wantExtension() then
         local ext = TerraZoomZoom.MARGIN
         local bands = { { -ext, -ext, 1 + ext, 0 }, { -ext, 1, 1 + ext, 1 + ext }, { -ext, 0, 0, 1 }, { 1, 0, 1 + ext, 1 } }
         for _, b in ipairs(bands) do
-            nb = drawRegion(baseTex, nb, b, z, ts, FW, FH, ext)
+            xb = drawRegion(extBaseTex, "BACKGROUND", xb, b, z, ts, FW, FH, ext)
         end
         for _, r in ipairs(neighborRects(z, mapFile)) do
             for _, b in ipairs(bands) do
                 local ir = { max(r[1], b[1]), max(r[2], b[2]), min(r[3], b[3]), min(r[4], b[4]) }
                 if ir[3] - ir[1] > 0.0005 and ir[4] - ir[2] > 0.0005 then
-                    ne = drawRegion(expTex, ne, ir, z, ts, FW, FH, ext)
+                    xe = drawRegion(extExpTex, "ARTWORK", xe, ir, z, ts, FW, FH, ext)
                 end
             end
         end
     end
+    hideFrom(extBaseTex, xb + 1)
+    hideFrom(extExpTex, xe + 1)
     hideFrom(baseTex, nb + 1)
     hideFrom(expTex, ne + 1)
     applyAlphas()
@@ -507,6 +510,10 @@ local function init()
     terrFrame:EnableMouse(false)
     terrFrame:SetAlpha(0)
     terrFrame:Hide()
+    extFrame = CreateFrame("Frame", nil, frame)
+    extFrame:SetAllPoints(frame)
+    extFrame:SetFrameLevel(frame:GetFrameLevel() + 1)
+    extFrame:EnableMouse(false)
 
     darkTex = fadeFrame:CreateTexture(nil, "BACKGROUND")
     darkTex:SetTexture(0, 0, 0, 1)
@@ -567,6 +574,7 @@ SlashCmdList["TERRAZOOM"] = function(input)
         msg(format("Karte=%s, Zone gefunden=%s, Zoom=%.2f, Alpha=%.2f, erkundete Overlays=%d, Abdunklung an=%s, Overlay-Texturen=%d/%d, Gelaende-Kacheln=%d/%d, Frame sichtbar=%s",
             tostring(mapFile), tostring(z ~= nil), WorldMapDetailFrame:GetScale() or 0, currentAlpha,
             stats.overlays, tostring(darkOn), #olTex, #haloTex, #baseTex, #expTex, tostring(frameShown)))
+        msg(format("Nachbargelaende: an=%s, Basis-Kacheln=%d, erkundete Kacheln=%d", tostring(wantExtension() and true or false), #extBaseTex, #extExpTex))
         return
     else
         msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz info on|off, /tz skills on|off|all, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz debug")
