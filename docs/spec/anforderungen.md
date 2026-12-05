@@ -23,7 +23,7 @@ Kontext: Ersatz für die Kartenansicht von Carbonite, ohne dessen restliche Funk
 | R-17 | Zoom (Mausrad) und Verschieben (Ziehen) sind in TerraZoom eingebaut; Magnify-WotLK wird nicht mehr benötigt. Ist Magnify geladen, schaltet TerraZoom die eigene Zoom-/Verschiebe-Mechanik ab. | umgesetzt |
 | R-18 | Alle Einstellungen sind im Spiel-Menü (Interface → AddOns → TerraZoom) einstellbar, ohne den Chat; die `/tz`-Befehle bleiben bestehen. | geplant (0.4) |
 | R-19 | Optional (Einstellung, Standard aus) bleibt der Zoom-Level samt Verschiebung beim Schließen und erneuten Öffnen der Karte erhalten. | geplant (0.4) |
-| R-20 | Auf der Weltkarte werden Reisepunkte markiert: Flugpunkte, Gasthäuser und Zeppelin-/Schiffsanlegestellen, mit Name im Tooltip (Dungeons zusätzlich mit Stufenbereich), je Gruppe abschaltbar. Bei Flugpunkten zeigt ein grünes Ausrufezeichen, dass der Charakter sie noch nicht entdeckt hat. | teilweise (Flugpunkte im Test, Gasthäuser und Schiffe offen) |
+| R-20 | Auf der Weltkarte werden Reisepunkte markiert: Flugpunkte, Gasthäuser und Zeppelin-/Schiffsanlegestellen, mit Name im Tooltip (Dungeons mit Stufenbereich, Schlachtzüge mit Stufe), je Gruppe abschaltbar. Bei Flugpunkten zeigt ein grünes Ausrufezeichen, dass der Charakter sie noch nicht entdeckt hat. | teilweise (Flugpunkte im Test, Gasthäuser und Schiffe offen) |
 
 ## Planung 0.4
 
