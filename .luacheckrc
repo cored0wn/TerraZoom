@@ -1,7 +1,7 @@
 std = "lua51"
 max_line_length = false
 globals = {
-  "TerraZoomDB", "TerraZoomData", "TerraZoomInfo", "TerraZoomPfeile", "TerraZoomGebiet", "TerraZoomReise", "TerraZoomPois", "QuestHelper", "TerraZoomZoom", "WorldMapPlayer", "WorldMapPing", "WorldMapScreenAnchor", "WorldMapFrame",
+  "TerraZoomDB", "TerraZoomData", "TerraZoomInfo", "TerraZoomPfeile", "TerraZoomGebiet", "TerraZoomNachbarn", "TerraZoomReise", "TerraZoomPois", "QuestHelper", "TerraZoomZoom", "WorldMapPlayer", "WorldMapPing", "WorldMapScreenAnchor", "WorldMapFrame",
   "MAP_VEHICLES", "SLASH_TERRAZOOM1", "SLASH_TERRAZOOM2", "SlashCmdList",
 }
 read_globals = {

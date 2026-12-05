@@ -9,7 +9,7 @@ local ASSETS = "Interface\\AddOns\\TerraZoom\\assets\\"
 local MIN_ZOOM = 1.0
 local MINI_MIN_ZOOM, MINI_MAX_ZOOM, MINI_ZOOM_STEP = 1.0, 3.0, 0.1   -- Ctrl+Rad im Fenstermodus
 local PLAYER_ARROW_SIZE = 36
-Z.MARGIN = 0.5     -- R-16: so weit (Anteil der Kartengroesse) darf die Karte ueber den Zonenrand hinaus verschoben werden
+Z.MARGIN = 2.0     -- R-16: so weit (Anteil der Kartengroesse) darf die Karte ueber den Zonenrand hinaus verschoben werden
 local active = false
 local outside = false     -- die Karte wurde ueber den Zonenrand geschoben (Nachbargelaende noetig)
 
@@ -203,6 +203,14 @@ end
 local function panLimits()
     local mx, my = WorldMapDetailFrame:GetWidth() * Z.MARGIN, WorldMapDetailFrame:GetHeight() * Z.MARGIN
     return -mx, scroll.maxX + mx, -my, scroll.maxY + my
+end
+
+-- sichtbarer Kartenausschnitt als Bruchteile der Detailkarte: links, oben, rechts, unten
+function Z.ViewBox()
+    local s = WorldMapDetailFrame:GetScale()
+    local fw, fh = WorldMapDetailFrame:GetWidth(), WorldMapDetailFrame:GetHeight()
+    local h, v = scroll:GetHorizontalScroll(), scroll:GetVerticalScroll()
+    return h / fw, v / fh, (h + scroll:GetWidth() / s) / fw, (v + scroll:GetHeight() / s) / fh
 end
 
 -- Mausposition als Bruchteil der Detailkarte (ausserhalb 0..1 = hinter dem Zonenrand); nil ohne Kartenflaeche
