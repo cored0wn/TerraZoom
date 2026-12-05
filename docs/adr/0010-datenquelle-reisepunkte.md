@@ -1,6 +1,6 @@
 # ADR-0010: Datenquelle für Reisepunkte (Flugpunkte, Gasthäuser, Zeppeline)
 
-- Status: angenommen für Flugpunkte (Gasthäuser offen)
+- Status: angenommen (Flugpunkte, Gasthäuser, Zeppeline/Schiffe, Portale)
 - Datum: 2026-12-01
 
 ## Kontext
@@ -8,9 +8,9 @@ R-20 braucht Positionen von Flugmeistern, Gasthäusern und Zeppelin-/Schiffsanle
 
 ## Entscheidung
 - **Flugpunkte:** aus der Tabelle `TaxiNodes` des Wrath-Classic-Clients 3.4 (wago.tools, englisch und deutsch; Weltkoordinaten), per `tools/gen_pois.py` mit den Kartenrändern `WorldMapArea` (Export aus dem Questie-Repository) in Prozentkoordinaten der Zonenkarten umgerechnet und in `TerraZoom_Pois.lua` geschrieben. Die Schnappschüsse der Quellen liegen in `tools/data/`. Fraktion aus den Reittier-Spalten (Horde-/Allianz-Reittier).
-- **Gasthäuser:** Carbonites Daten (`Nx.GuD["Innkeeper"]`) sind in der vorliegenden Installation beschädigt (Bytes über 127 durch U+FFFD ersetzt) und nicht lesbar. Innkeeper-Positionen stehen weder in den Client-Tabellen noch in einer gefundenen freien Quelle; offen.
+- **Gasthäuser:** Carbonites Daten (`Nx.GuD["Innkeeper"]`) sind in der vorliegenden Installation beschädigt (Bytes über 127 durch U+FFFD ersetzt) und nicht lesbar. Innkeeper-Positionen stehen nicht in den Client-Tabellen. Quelle: die cmangos-WotLK-Datenbank (`creature_template.NpcFlags & 65536` mit den Spawns aus `creature`; `tools/extract_inns.py` → `tools/data/inns.tsv`, 148 Spawns). Die Datenbank ist nicht vollständig (einzelne Gasthäuser fehlen); Fraktion über FactionTemplate (Questie-Repository). Deutsche Namen gibt es nicht, „Innkeeper“ wird zu „Gastwirt“.
 - **Entdeckungsstand:** zur Laufzeit beim Öffnen der Flugkarte (`TAXIMAP_OPENED`, `TaxiNodeGetType`) pro Charakter gespeichert; Zuordnung zu den Daten über die nächstgelegene Position.
-- **Instanzeingänge, Zeppeline und Schiffe, Zonenübergänge:** aus Leatrix Maps 3.3.5 (`tools/extract_leatrix.py` → `tools/data/leatrix.tsv`). Das Repository (5Buttons/Leatrix-Maps-3.3.5) trägt keine Lizenz. Der Projektinhaber hat am 2026-12-05 entschieden, die Koordinaten dennoch zu übernehmen; Quelle und Autor stehen in der Datei und im README. Das Risiko (Urheberrecht an der Zusammenstellung unklar) bleibt beim Inhaber; bei Beanstandung werden die Daten entfernt oder ersetzt. Flugpunkte kommen weiter aus TaxiNodes (die Leatrix-Positionen stimmen damit überein), Gasthäuser enthält Leatrix nicht.
+- **Instanzeingänge, Zeppeline und Schiffe, Zonenübergänge:** aus Leatrix Maps 3.3.5 (`tools/extract_leatrix.py` → `tools/data/leatrix.tsv`). Das Repository (5Buttons/Leatrix-Maps-3.3.5) trägt keine Lizenz. Der Projektinhaber hat am 2026-12-05 entschieden, die Koordinaten dennoch zu übernehmen; Quelle und Autor stehen in der Datei und im README. Das Risiko (Urheberrecht an der Zusammenstellung unklar) bleibt beim Inhaber; bei Beanstandung werden die Daten entfernt oder ersetzt. Flugpunkte kommen weiter aus TaxiNodes (die Leatrix-Positionen stimmen damit überein), Gasthäuser enthält Leatrix nicht (siehe oben).
 
 ## Alternativen
 - `SetMapZoom`-Abfragen aller Zonen für Flugknoten: verändert den Kartenzustand, verworfen (siehe ADR-0009).

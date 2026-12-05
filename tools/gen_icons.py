@@ -84,7 +84,19 @@ def wings(d):      # Flugpunkt: Greif im Flug von vorn, Fluegel nach oben geschw
     outlined(d, f)
 
 
+def mug(d):        # Gasthaus: Krug mit Schaum und Henkel
+    def f(d, c, dx, dy):
+        d.rounded_rectangle(((9 + dx) * S, (12 + dy) * S, (21 + dx) * S, (24 + dy) * S), radius=1.5 * S, fill=c)
+        d.arc(((18.5 + dx) * S, (13.5 + dy) * S, (25.5 + dx) * S, (21.5 + dy) * S), 270, 90, fill=c, width=int(2 * S))
+        for cx in (11.5, 15, 18.5):
+            d.ellipse(((cx - 2.3 + dx) * S, (8.5 + dy) * S, (cx + 2.3 + dx) * S, (13.5 + dy) * S), fill=c)
+    outlined(d, f)
+    d.line(p((12.5, 16), (12.5, 21.5)), fill=(150, 90, 20, 255), width=int(1.3 * S))
+    d.line(p((17.5, 16), (17.5, 21.5)), fill=(150, 90, 20, 255), width=int(1.3 * S))
+
+
 badge((60, 140, 70), (10, 45, 20), wings, 'PoiFlug')
 badge((130, 50, 40), (50, 15, 15), boat, 'PoiSchiff')
 badge((130, 50, 40), (50, 15, 15), zeppelin, 'PoiZeppelin')
 badge((150, 90, 230), (45, 15, 90), portal, 'PoiPortal')
+badge((190, 110, 40), (70, 30, 10), mug, 'PoiGasthaus')
