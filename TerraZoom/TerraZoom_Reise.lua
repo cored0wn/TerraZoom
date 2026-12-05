@@ -13,6 +13,7 @@ local buttons = {}
 local shownKey, shownScale, shownSig, elapsed = nil, nil, nil, 0
 
 local SIZE = 18
+local LEVEL_ABOVE = 15     -- Ebenen ueber der Kartenflaeche (GatherMate-Pins liegen bei +5)
 local ICONS = {
     fly = "Interface\\AddOns\\TerraZoom\\assets\\PoiFlug",
     portal = "Interface\\AddOns\\TerraZoom\\assets\\PoiPortal",
@@ -212,12 +213,16 @@ function G.Init(savedVars)
     -- Strata der Kartenflaeche (HIGH), Ebene deutlich ueber Gatherer und GatherMate (Pins: Ebene 30);
     -- QuestHelper liegt ausdruecklich in FULLSCREEN und damit darueber
     holder:SetFrameStrata(WorldMapButton:GetFrameStrata())
-    holder:SetFrameLevel(60)
+    holder:SetFrameLevel(WorldMapButton:GetFrameLevel() + LEVEL_ABOVE)
     holder:EnableMouse(false)
     holder:SetScript("OnUpdate", function(_, dt)
         elapsed = elapsed + dt
         if elapsed < 0.1 then return end
         elapsed = 0
+        -- das Kartenfenster setzt die Ebenen seiner Kinder beim Anzeigen neu: Ebene nachziehen
+        local want = WorldMapButton:GetFrameLevel() + LEVEL_ABOVE
+        if holder:GetFrameLevel() ~= want then holder:SetFrameLevel(want) end
+        if holder:GetFrameStrata() ~= WorldMapButton:GetFrameStrata() then holder:SetFrameStrata(WorldMapButton:GetFrameStrata()) end
         refresh()
     end)
     local ev = CreateFrame("Frame")
