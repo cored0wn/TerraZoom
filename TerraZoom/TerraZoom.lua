@@ -31,7 +31,6 @@ local HALOS = { { 1.04, 0.30 }, { 1.08, 0.18 }, { 1.12, 0.10 } }
 local db
 local frame, darkTex, fadeFrame, terrFrame
 local baseTex, expTex, olTex, haloTex = {}, {}, {}, {}
-local extFrame, extBaseTex, extExpTex = nil, {}, {}   -- Gelaende hinter dem Zonenrand (R-16), unabhaengig vom Zoom-Einblenden
 local darkOn = false
 local frameShown = false
 local lastSig
@@ -45,10 +44,10 @@ local function msg(text)
     DEFAULT_CHAT_FRAME:AddMessage("|cff66ccffTerraZoom:|r " .. text)
 end
 
-local function getTex(pool, idx, layer, parent)
+local function getTex(pool, idx, layer)
     local t = pool[idx]
     if not t then
-        t = (parent or (layer == "OVERLAY" and terrFrame or fadeFrame)):CreateTexture(nil, layer)
+        t = (layer == "OVERLAY" and terrFrame or fadeFrame):CreateTexture(nil, layer)
         pool[idx] = t
     end
     return t
@@ -95,8 +94,6 @@ local function applyAlphas()
     for i = 1, #olTex do olTex[i]:SetAlpha(olTex[i].tzA or 1) end
     for i = 1, #baseTex do baseColor(baseTex[i]) end
     for i = 1, #expTex do expColor(expTex[i]) end
-    for i = 1, #extBaseTex do baseColor(extBaseTex[i]) end
-    for i = 1, #extExpTex do expColor(extExpTex[i]) end
 end
 
 -- Liefert die nicht erkundeten Rechtecke (Komplement der Vereinigung aller erkundeten).
@@ -145,11 +142,10 @@ local function unexploredRects(rects)
 end
 
 -- Setzt Textur t auf den Schnitt von Kachel (tu0..tv1) und Ausschnitt (ru0..rv1),
--- alle Werte als Bruchteile der Zonenkarte (0..1); lo/hi erweitern die Grenzen ueber den Zonenrand (R-16).
-local function place(t, name, tu0, tv0, tu1, tv1, ru0, rv0, ru1, rv1, FW, FH, lo, hi)
-    lo, hi = lo or 0, hi or 1
-    local cu0, cv0 = max(tu0, ru0, lo), max(tv0, rv0, lo)
-    local cu1, cv1 = min(tu1, ru1, hi), min(tv1, rv1, hi)
+-- alle Werte als Bruchteile der Zonenkarte (0..1).
+local function place(t, name, tu0, tv0, tu1, tv1, ru0, rv0, ru1, rv1, FW, FH)
+    local cu0, cv0 = max(tu0, ru0, 0), max(tv0, rv0, 0)
+    local cu1, cv1 = min(tu1, ru1, 1), min(tv1, rv1, 1)
     if (cu1 - cu0) <= 0.0005 or (cv1 - cv0) <= 0.0005 then
         t:Hide()
         return false
@@ -212,13 +208,11 @@ local function currentZone()
     return D.zones[strlower(mapFile)], mapFile
 end
 
-local wantExtension   -- unten definiert (R-16)
-
 local function signature()
     local z, mapFile = currentZone()
     if not z then return "none" end
     return table.concat({ mapFile, realOverlayCount(), floor(WorldMapDetailFrame:GetWidth()),
-        floor(WorldMapDetailFrame:GetHeight()), tostring(db.reveal), db.soft, tostring(wantExtension()) }, "|")
+        floor(WorldMapDetailFrame:GetHeight()), tostring(db.reveal), db.soft }, "|")
 end
 
 -- Erkundungsstand der angezeigten Zone je Charakter merken (ADR-0009, Grundlage fuer R-16).
@@ -235,67 +229,12 @@ local function saveExplored(z, mapFile, ovs)
     all[char][strlower(mapFile)] = copy
 end
 
--- Gelaende hinter dem Zonenrand (R-16): nur mit eigenem Zoom und erst, wenn die Karte ueber den Rand geschoben wurde
-wantExtension = function()
-    return TerraZoomZoom and TerraZoomZoom.Active and TerraZoomZoom.Active() and TerraZoomZoom.Outside()
-end
-
--- Erkundete Bereiche der Nachbarzonen als Rechtecke in Bruchteilen der aktuellen Zone (aus dem Zwischenspeicher);
--- Staedte gelten als erkundet, Zonen ohne gespeicherte Daten als unerkundet.
-local function neighborRects(z, mapFile)
-    local out = {}
-    local cache = db.explored[(GetRealmName() or "?") .. "-" .. (UnitName("player") or "?")] or {}
-    local own = strlower(mapFile)
-    local ext = TerraZoomZoom.MARGIN
-    for key, n in pairs(D.zones) do
-        if key ~= own and n.set == z.set then
-            local nx, ny, nw, nh = (n.x - z.x) / z.w, (n.y - z.y) / z.h, n.w / z.w, n.h / z.h
-            if nx < 1 + ext and nx + nw > -ext and ny < 1 + ext and ny + nh > -ext then
-                if n.cit or db.reveal then
-                    out[#out + 1] = { nx, ny, nx + nw, ny + nh }
-                else
-                    for _, o in ipairs(cache[key] or {}) do
-                        out[#out + 1] = { nx + o[4] / MAPW * nw, ny + o[5] / MAPH * nh,
-                            nx + (o[4] + o[2]) / MAPW * nw, ny + (o[5] + o[3]) / MAPH * nh }
-                    end
-                end
-            end
-        end
-    end
-    return out
-end
-
--- Zeichnet die Gelaende-Kacheln im Rechteck r (Bruchteile der Zone, auch ausserhalb 0..1) in den Pool.
-local function drawRegion(pool, layer, n, r, z, ts, FW, FH, ext)
-    local size = TILE * ts.sc
-    local x0 = floor((z.x + r[1] * z.w - ts.bx) / size)
-    local x1 = floor((z.x + r[3] * z.w - ts.bx) / size)
-    local y0 = floor((z.y + r[2] * z.h - ts.by) / size)
-    local y1 = floor((z.y + r[4] * z.h - ts.by) / size)
-    for tx = x0, x1 do
-        for ty = y0, y1 do
-            local hash = ts.t[tx * 100 + ty + ts.off]
-            if hash then
-                local wx, wy = ts.bx + tx * size, ts.by + ty * size
-                local t = getTex(pool, n + 1, layer, extFrame)
-                if place(t, "Textures\\Minimap\\" .. hash, (wx - z.x) / z.w, (wy - z.y) / z.h,
-                    (wx + size - z.x) / z.w, (wy + size - z.y) / z.h, r[1], r[2], r[3], r[4], FW, FH, -ext, 1 + ext) then
-                    n = n + 1
-                end
-            end
-        end
-    end
-    return n
-end
-
 local function rebuild()
     local z, mapFile = currentZone()
     if not z then
         darkOn = false
         hideFrom(baseTex, 1)
         hideFrom(expTex, 1)
-        hideFrom(extBaseTex, 1)
-        hideFrom(extExpTex, 1)
         hideFrom(olTex, 1)
         hideFrom(haloTex, 1)
         return
@@ -380,26 +319,6 @@ local function rebuild()
             end
         end
     end
-
-    -- hinter dem Zonenrand: vier Baender um die Zone; Basis abgedunkelt, erkundete Nachbarbereiche hell darueber
-    local xb, xe = 0, 0
-    if wantExtension() then
-        local ext = TerraZoomZoom.MARGIN
-        local bands = { { -ext, -ext, 1 + ext, 0 }, { -ext, 1, 1 + ext, 1 + ext }, { -ext, 0, 0, 1 }, { 1, 0, 1 + ext, 1 } }
-        for _, b in ipairs(bands) do
-            xb = drawRegion(extBaseTex, "BACKGROUND", xb, b, z, ts, FW, FH, ext)
-        end
-        for _, r in ipairs(neighborRects(z, mapFile)) do
-            for _, b in ipairs(bands) do
-                local ir = { max(r[1], b[1]), max(r[2], b[2]), min(r[3], b[3]), min(r[4], b[4]) }
-                if ir[3] - ir[1] > 0.0005 and ir[4] - ir[2] > 0.0005 then
-                    xe = drawRegion(extExpTex, "ARTWORK", xe, ir, z, ts, FW, FH, ext)
-                end
-            end
-        end
-    end
-    hideFrom(extBaseTex, xb + 1)
-    hideFrom(extExpTex, xe + 1)
     hideFrom(baseTex, nb + 1)
     hideFrom(expTex, ne + 1)
     applyAlphas()
@@ -510,10 +429,6 @@ local function init()
     terrFrame:EnableMouse(false)
     terrFrame:SetAlpha(0)
     terrFrame:Hide()
-    extFrame = CreateFrame("Frame", nil, frame)
-    extFrame:SetAllPoints(frame)
-    extFrame:SetFrameLevel(frame:GetFrameLevel() + 1)
-    extFrame:EnableMouse(false)
 
     darkTex = fadeFrame:CreateTexture(nil, "BACKGROUND")
     darkTex:SetTexture(0, 0, 0, 1)
@@ -528,6 +443,7 @@ local function init()
         msg("Magnify-WotLK erkannt: Zoom und Verschieben uebernimmt Magnify, die eigene Mechanik ist aus.")
     else
         TerraZoomZoom.Init(db)
+        TerraZoomNachbarn.Init(db)
     end
 
     -- Der Update-Takt laeuft auf einem eigenen, immer sichtbaren Frame
@@ -574,7 +490,7 @@ SlashCmdList["TERRAZOOM"] = function(input)
         msg(format("Karte=%s, Zone gefunden=%s, Zoom=%.2f, Alpha=%.2f, erkundete Overlays=%d, Abdunklung an=%s, Overlay-Texturen=%d/%d, Gelaende-Kacheln=%d/%d, Frame sichtbar=%s",
             tostring(mapFile), tostring(z ~= nil), WorldMapDetailFrame:GetScale() or 0, currentAlpha,
             stats.overlays, tostring(darkOn), #olTex, #haloTex, #baseTex, #expTex, tostring(frameShown)))
-        msg(format("Nachbargelaende: an=%s, Basis-Kacheln=%d, erkundete Kacheln=%d", tostring(wantExtension() and true or false), #extBaseTex, #extExpTex))
+        msg(TerraZoomNachbarn.Debug())
         return
     else
         msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz info on|off, /tz skills on|off|all, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz debug")
