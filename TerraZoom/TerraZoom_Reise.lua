@@ -16,15 +16,16 @@ local SIZE = 18
 local ICONS = {
     fly = "Interface\\AddOns\\TerraZoom\\assets\\PoiFlug",
     portal = "Interface\\AddOns\\TerraZoom\\assets\\PoiPortal",
+    inn = "Interface\\AddOns\\TerraZoom\\assets\\PoiGasthaus",
     dun = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",
     raid = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",
     boat = "Interface\\AddOns\\TerraZoom\\assets\\PoiSchiff",
     zep = "Interface\\AddOns\\TerraZoom\\assets\\PoiZeppelin",
 }
-local GROUP = { fly = "poifly", dun = "poidun", raid = "poidun", boat = "poiboat", portal = "poiportal" }
+local GROUP = { fly = "poifly", dun = "poidun", raid = "poidun", boat = "poiboat", portal = "poiportal", inn = "poiinn" }
 local LABEL = {
     fly = { "Flugpunkt", "Flight point" }, dun = { "Instanz", "Dungeon" }, raid = { "Schlachtzug", "Raid" },
-    boat = { "Schiff / Zeppelin", "Boat / zeppelin" }, portal = { "Portal", "Portal" },
+    boat = { "Schiff / Zeppelin", "Boat / zeppelin" }, portal = { "Portal", "Portal" }, inn = { "Gasthaus (Ruhestein)", "Inn (hearthstone)" },
 }
 local TOLERANCE = 0.02      -- Abstand (Anteil der Kontinentkarte) fuer die Zuordnung ueber die Position
 local de = GetLocale and GetLocale() == "deDE"
@@ -191,7 +192,7 @@ end
 local function refresh()
     local key = currentKey()
     local scale = WorldMapDetailFrame:GetScale() or 1
-    local sig = format("%s%s%s%s%s%s", tostring(db.pois), tostring(db.poifly), tostring(db.poidun), tostring(db.poiboat), tostring(db.poiportal), tostring(db.poiknown))
+    local sig = format("%s%s%s%s%s%s%s", tostring(db.pois), tostring(db.poifly), tostring(db.poidun), tostring(db.poiboat), tostring(db.poiportal), tostring(db.poiinn), tostring(db.poiknown))
     if key == shownKey and scale == shownScale and sig == shownSig then return end
     shownKey, shownScale, shownSig = key, scale, sig
     layout(key, scale)
@@ -204,6 +205,7 @@ function G.Init(savedVars)
     if db.poidun == nil then db.poidun = true end
     if db.poiboat == nil then db.poiboat = true end
     if db.poiportal == nil then db.poiportal = true end
+    if db.poiinn == nil then db.poiinn = true end
     if db.poiknown == nil then db.poiknown = true end
     holder = CreateFrame("Frame", "TerraZoomPoiFrame", WorldMapDetailFrame)
     holder:SetAllPoints(WorldMapDetailFrame)
@@ -222,7 +224,7 @@ function G.Init(savedVars)
     ev:SetScript("OnEvent", onTaxiMap)
 end
 
--- /tz pois on|off|fly|dun|boat|portal|known|debug|dump
+-- /tz pois on|off|fly|dun|boat|portal|inn|known|debug|dump
 function G.Command(arg)
     arg = strlower(arg or "")
     if arg == "on" then db.pois = true
@@ -231,6 +233,7 @@ function G.Command(arg)
     elseif arg == "dun" then db.poidun = not db.poidun
     elseif arg == "boat" then db.poiboat = not db.poiboat
     elseif arg == "portal" then db.poiportal = not db.poiportal
+    elseif arg == "inn" then db.poiinn = not db.poiinn
     elseif arg == "known" then db.poiknown = not db.poiknown
     elseif arg == "debug" then db.poidebug = not db.poidebug
     elseif arg == "dump" then
@@ -250,7 +253,7 @@ function G.Command(arg)
         end
         return
     else db.pois = not db.pois end
-    msg(format("Reisepunkte: %s, Flugpunkte: %s, Instanzen: %s, Schiffe/Zeppeline: %s, Portale: %s, Ausrufezeichen bei unentdeckten: %s",
+    msg(format("Reisepunkte: %s, Flugpunkte: %s, Instanzen: %s, Schiffe/Zeppeline: %s, Portale: %s, Gasthäuser: %s, Ausrufezeichen bei unentdeckten: %s",
         db.pois and "an" or "aus", db.poifly and "an" or "aus", db.poidun and "an" or "aus",
-        db.poiboat and "an" or "aus", db.poiportal and "an" or "aus", db.poiknown and "an" or "aus"))
+        db.poiboat and "an" or "aus", db.poiportal and "an" or "aus", db.poiinn and "an" or "aus", db.poiknown and "an" or "aus"))
 end

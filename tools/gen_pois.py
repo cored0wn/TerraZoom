@@ -4,6 +4,7 @@
 Quellen (Schnappschuesse in tools/data/, siehe README dort):
 - taxinodes_enUS.csv / taxinodes_deDE.csv: TaxiNodes aus Wrath Classic 3.4 (wago.tools), Weltkoordinaten
 - leatrix.tsv: Instanzeingaenge und Zeppelin-/Schiffsverbindungen aus Leatrix Maps 3.3.5 (tools/extract_leatrix.py)
+- inns.tsv: Gastwirte aus der cmangos-WotLK-Datenbank (tools/extract_inns.py), factiontemplate.csv: Fraktionsvorlagen
 - worldmaparea.csv: Kartenraender der Zonen (WorldMapArea, WoW.tools-Export aus dem Questie-Repo)
 - areanames.csv: Gebietsnamen zu WorldMapArea.AreaID (AreaTable)
 
@@ -95,6 +96,35 @@ def main():
             out.setdefault(r['zone'], []).append(
                 (kind, float(r['x']), float(r['y']), fac, '', 0, 0, r['name'], r['name_de'] or r['name'],
                  r['unterzeile'], r['unterzeile_de'] or r['unterzeile']))
+
+    # Gasthaeuser: Gastwirte (NPC-Flag 65536) aus der cmangos-WotLK-Datenbank (tools/extract_inns.py)
+    groups = {r['ID']: int(r['FactionGroup']) for r in rows('factiontemplate.csv')}
+    seen_inn = set()
+    for r in csv.DictReader(open(DATA / 'inns.tsv', encoding='utf-8', newline=''), delimiter='\t'):
+        if r['map'] not in CONT:
+            continue
+        x, y = float(r['x']), float(r['y'])
+        best = None
+        for z in zones:
+            if z['MapID'] != r['map']:
+                continue
+            px, py = frac(z, x, y)
+            m = min(px, 1 - px, py, 1 - py)
+            if m > 0 and (best is None or m > best[0]):
+                best = (m, z['AreaName'].lower(), px, py)
+        if not best or best[1] not in keys:
+            continue
+        g = groups.get(r['faction'], 0)
+        fac = 1 if g & 2 and not g & 4 else (2 if g & 4 and not g & 2 else 0)
+        ident = (best[1], round(best[2] * 100, 1), round(best[3] * 100, 1), fac)
+        if ident in seen_inn:
+            continue
+        seen_inn.add(ident)
+        cx, cy = frac(conts[r['map']], x, y)
+        name = r['name']
+        out.setdefault(best[1], []).append(
+            ('inn', ident[1], ident[2], fac, CONT[r['map']], round(cx, 4), round(cy, 4), name,
+             re.sub(r'^Innkeeper ', 'Gastwirt ', name), '', ''))
 
     def q(s):
         return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'

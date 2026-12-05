@@ -53,7 +53,7 @@ if not pois.startswith("-- Automatisch erzeugt"):
     errors.append("TerraZoom_Pois.lua: Kopfzeile 'Automatisch erzeugt' fehlt (Datei ist generiert, nicht von Hand ändern)")
 for key, body in re.findall(r'^    \["(\w+)"\]=\{(.*)\},$', pois, re.M):
     for typ, x, y, fac in re.findall(r'\{"(\w+)",([\d.]+),([\d.]+),(\d),', body):
-        if typ not in ("fly", "dun", "raid", "boat", "portal") or not (0 <= float(x) <= 100 and 0 <= float(y) <= 100) or fac not in "012":
+        if typ not in ("fly", "dun", "raid", "boat", "portal", "inn") or not (0 <= float(x) <= 100 and 0 <= float(y) <= 100) or fac not in "012":
             errors.append(f"TerraZoom_Pois.lua: ungültiger Eintrag bei {key}: {typ} {x} {y} {fac}")
 if not checker:
     print("Hinweis: kein luac/luajit gefunden, Syntaxprüfung übersprungen")
