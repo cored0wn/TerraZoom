@@ -230,7 +230,7 @@ function G.Init(savedVars)
     ev:SetScript("OnEvent", onTaxiMap)
 end
 
--- /tz pois on|off|fly|dun|boat|portal|inn|known|debug|dump
+-- /tz pois on|off|fly|dun|boat|portal|inn|known|debug|dump|focus
 function G.Command(arg)
     arg = strlower(arg or "")
     if arg == "on" then db.pois = true
@@ -242,6 +242,17 @@ function G.Command(arg)
     elseif arg == "inn" then db.poiinn = not db.poiinn
     elseif arg == "known" then db.poiknown = not db.poiknown
     elseif arg == "debug" then db.poidebug = not db.poidebug
+    elseif arg == "focus" then
+        -- Maus ueber ein Icon halten, dann ausfuehren: zeigt das oberste Fenster unter dem Mauszeiger und seine Eltern
+        local f = GetMouseFocus()
+        local n = 0
+        while f and n < 6 do
+            msg(format("  %s: %s/%d%s", tostring(f:GetName() or f:GetObjectType()), f:GetFrameStrata(), f:GetFrameLevel(),
+                f:IsShown() and "" or " (verborgen)"))
+            f = f:GetParent()
+            n = n + 1
+        end
+        return
     elseif arg == "dump" then
         local key = currentKey()
         local list = key and P[key]
