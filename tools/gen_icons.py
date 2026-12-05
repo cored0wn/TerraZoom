@@ -100,3 +100,19 @@ badge((130, 50, 40), (50, 15, 15), boat, 'PoiSchiff')
 badge((130, 50, 40), (50, 15, 15), zeppelin, 'PoiZeppelin')
 badge((150, 90, 230), (45, 15, 90), portal, 'PoiPortal')
 badge((190, 110, 40), (70, 30, 10), mug, 'PoiGasthaus')
+
+
+def skull(d):      # Instanz: Totenschaedel
+    def f(d, c, dx, dy):
+        d.ellipse(((8.5 + dx) * S, (7 + dy) * S, (23.5 + dx) * S, (20 + dy) * S), fill=c)
+        d.rounded_rectangle(((12 + dx) * S, (17 + dy) * S, (20 + dx) * S, (24 + dy) * S), radius=1.2 * S, fill=c)
+    outlined(d, f)
+    dk = (40, 20, 5, 255)
+    d.ellipse((11 * S, 11.5 * S, 14.6 * S, 15.5 * S), fill=dk)
+    d.ellipse((17.4 * S, 11.5 * S, 21 * S, 15.5 * S), fill=dk)
+    d.polygon(p((16, 15.5), (14.7, 18), (17.3, 18)), fill=dk)
+    for x in (14, 16, 18):
+        d.line(p((x, 20.5), (x, 23.5)), fill=dk, width=int(0.7 * S))
+
+
+badge((120, 120, 130), (30, 30, 40), skull, 'PoiInstanz')
