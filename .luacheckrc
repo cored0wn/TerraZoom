@@ -8,7 +8,7 @@ read_globals = {
   "CreateFrame", "UIParent", "WorldMapDetailFrame", "WorldMapButton",
   "GetMapInfo", "GetCurrentMapZone", "GetNumMapOverlays", "GetMapOverlayInfo",
   "LibStub", "DEFAULT_CHAT_FRAME",
-  "IsAddOnLoaded", "hooksecurefunc", "GetCursorPosition", "IsControlKeyDown", "WorldFrame",
+  "IsAddOnLoaded", "hooksecurefunc", "WorldMapScrollFrame", "GetCursorPosition", "IsControlKeyDown", "WorldFrame",
   "WORLDMAP_SETTINGS", "WORLDMAP_WINDOWED_SIZE", "WORLDMAP_QUESTLIST_SIZE", "WORLDMAP_WORLD_ID", "WORLDMAP_POI_FRAMELEVEL",
   "MAX_RAID_MEMBERS", "MAX_PARTY_MEMBERS", "NUM_WORLDMAP_FLAGS", "VEHICLE_TEXTURES", "QUEST_POI_SWAP_BUTTONS", "RAID_CLASS_COLORS",
   "WorldMapPositioningGuide", "WorldMapTitleButton", "WorldMapHighlight", "WorldMapBlobFrame", "WorldMapDeathRelease",

@@ -9,6 +9,8 @@ local ASSETS = "Interface\\AddOns\\TerraZoom\\assets\\"
 local MIN_ZOOM = 1.0
 local MINI_MIN_ZOOM, MINI_MAX_ZOOM, MINI_ZOOM_STEP = 1.0, 3.0, 0.1   -- Ctrl+Rad im Fenstermodus
 local PLAYER_ARROW_SIZE = 36
+Z.MARGIN = 0.5     -- R-16: so weit (Anteil der Kartengroesse) darf die Karte ueber den Zonenrand hinaus verschoben werden
+local active = false
 
 local db
 local scroll
@@ -171,6 +173,26 @@ local function setupWorldMapFrame()
     updatePointRelativeTo(WorldMapQuestDetailScrollFrame, scroll)
 end
 
+-- erlaubter Scrollbereich: bis zu einer halben Kartenbreite/-hoehe ueber den Rand hinaus (R-16)
+local function panLimits()
+    local mx, my = WorldMapDetailFrame:GetWidth() * Z.MARGIN, WorldMapDetailFrame:GetHeight() * Z.MARGIN
+    return -mx, scroll.maxX + mx, -my, scroll.maxY + my
+end
+
+function Z.Active()
+    return active
+end
+
+-- Mausposition als Bruchteil der Detailkarte (ausserhalb 0..1 = hinter dem Zonenrand); nil ohne Kartenflaeche
+function Z.CursorFraction()
+    local left, top = WorldMapButton:GetLeft(), WorldMapButton:GetTop()
+    local w, h = WorldMapButton:GetWidth(), WorldMapButton:GetHeight()
+    if not left or not top or not w or w <= 0 or h <= 0 then return nil end
+    local es = WorldMapButton:GetEffectiveScale()
+    local x, y = GetCursorPosition()
+    return (x / es - left) / w, (top - y / es) / h
+end
+
 local function onPan(self, cursorX, cursorY)
     local dX = scroll.cursorX - cursorX
     local dY = cursorY - scroll.cursorY
@@ -178,8 +200,9 @@ local function onPan(self, cursorX, cursorY)
     dY = dY / self:GetEffectiveScale()
     if abs(dX) >= 1 or abs(dY) >= 1 then
         scroll.moved = true
-        scroll:SetHorizontalScroll(min(max(0, dX + scroll.x), scroll.maxX))
-        scroll:SetVerticalScroll(min(max(0, dY + scroll.y), scroll.maxY))
+        local minX, maxX, minY, maxY = panLimits()
+        scroll:SetHorizontalScroll(min(max(minX, dX + scroll.x), maxX))
+        scroll:SetVerticalScroll(min(max(minY, dY + scroll.y), maxY))
         afterScrollOrPan()
     end
 end
@@ -416,8 +439,14 @@ local function onMouseWheel(self, delta)
     -- der Punkt unter dem Mauszeiger bleibt an seiner Stelle
     local centerX = oldScrollH + frameX / oldScale
     local centerY = oldScrollV + frameY / oldScale
-    self:SetHorizontalScroll(max(0, min(centerX - frameX / newScale, self.maxX)))
-    self:SetVerticalScroll(max(0, min(centerY - frameY / newScale, self.maxY)))
+    if newScale <= MIN_ZOOM then
+        self:SetHorizontalScroll(0)
+        self:SetVerticalScroll(0)
+    else
+        local minX, maxX, minY, maxY = panLimits()
+        self:SetHorizontalScroll(max(minX, min(centerX - frameX / newScale, maxX)))
+        self:SetVerticalScroll(max(minY, min(centerY - frameY / newScale, maxY)))
+    end
     afterScrollOrPan()
 end
 
@@ -433,7 +462,10 @@ end
 
 local function onMouseUp(_, button)
     scroll.panning = false
-    if not scroll.moved then
+    local fx, fy = Z.CursorFraction()
+    local inside = fx and fx >= 0 and fx <= 1 and fy >= 0 and fy <= 1
+    -- ein Klick hinter dem Zonenrand (Nachbargelaende) tut nichts
+    if not scroll.moved and inside then
         -- ein Klick ohne Ziehen wirkt wie gewohnt (Zone oeffnen, Herauszoomen);
         -- bei Zonenwechsel setzt WORLD_MAP_UPDATE den Zoom zurueck
         WorldMapButton_OnClick(WorldMapButton, button)
@@ -467,6 +499,10 @@ function Z.Init(d)
     scroll:SetScript("OnMouseWheel", onMouseWheel)
     WorldMapButton:SetScript("OnMouseDown", onMouseDown)
     WorldMapButton:SetScript("OnMouseUp", onMouseUp)
+    -- hinter dem Zonenrand liegt nur der Kartenrahmen: auch dort ziehen (R-16)
+    scroll:SetScript("OnMouseDown", onMouseDown)
+    scroll:SetScript("OnMouseUp", onMouseUp)
+    active = true
     WorldMapDetailFrame:SetParent(scroll)
 
     WorldMapFrameAreaFrame:SetParent(WorldMapFrame)
