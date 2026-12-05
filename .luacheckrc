@@ -5,7 +5,7 @@ globals = {
   "MAP_VEHICLES", "SLASH_TERRAZOOM1", "SLASH_TERRAZOOM2", "SlashCmdList",
 }
 read_globals = {
-  "CreateFrame", "UIParent", "WorldMapDetailFrame", "WorldMapButton", "GathererMapOverlayParent", "GatherMain1", "strfind", "GetMouseFocus", "EnumerateFrames", "GetCursorPosition",
+  "CreateFrame", "UIParent", "WorldMapDetailFrame", "WorldMapButton",
   "GetMapInfo", "GetCurrentMapZone", "GetNumMapOverlays", "GetMapOverlayInfo",
   "LibStub", "DEFAULT_CHAT_FRAME",
   "IsAddOnLoaded", "hooksecurefunc", "GetCursorPosition", "IsControlKeyDown", "WorldFrame",

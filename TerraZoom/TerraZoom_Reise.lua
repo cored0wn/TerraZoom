@@ -11,10 +11,9 @@ local db
 local holder
 local buttons = {}
 local shownKey, shownScale, shownSig, elapsed = nil, nil, nil, 0
-local scan, pinTop = 0, nil
 
 local SIZE = 18
-local LEVEL_ABOVE = 15     -- Ebenen ueber der Kartenflaeche (GatherMate-Pins liegen bei +5)
+local LEVEL_ABOVE = 15     -- Ebenen ueber der Kartenflaeche
 local ICONS = {
     fly = "Interface\\AddOns\\TerraZoom\\assets\\PoiFlug",
     portal = "Interface\\AddOns\\TerraZoom\\assets\\PoiPortal",
@@ -184,20 +183,6 @@ local function layout(key, scale)
     for i = n + 1, #buttons do buttons[i]:Hide() end
 end
 
--- hoechste Ebene unter den Fenstern der Kartenflaeche (Pins anderer Addons) in derselben Strata, zwei Ebenen tief
-local function topLevel()
-    local strata, top = WorldMapButton:GetFrameStrata(), 0
-    for _, ch in ipairs({ WorldMapButton:GetChildren() }) do
-        if ch ~= holder then
-            if ch:GetFrameStrata() == strata then top = max(top, ch:GetFrameLevel()) end
-            for _, c2 in ipairs({ ch:GetChildren() }) do
-                if c2:GetFrameStrata() == strata then top = max(top, c2:GetFrameLevel()) end
-            end
-        end
-    end
-    return top
-end
-
 local function currentKey()
     local zone = GetCurrentMapZone()
     if not zone or zone <= 0 then return nil end
@@ -225,8 +210,7 @@ function G.Init(savedVars)
     if db.poiknown == nil then db.poiknown = true end
     holder = CreateFrame("Frame", "TerraZoomPoiFrame", WorldMapDetailFrame)
     holder:SetAllPoints(WorldMapDetailFrame)
-    -- Strata der Kartenflaeche (HIGH), Ebene deutlich ueber Gatherer und GatherMate (Pins: Ebene 30);
-    -- QuestHelper liegt ausdruecklich in FULLSCREEN und damit darueber
+    -- Strata der Kartenflaeche, Ebene ueber den Pins anderer Addons; QuestHelper liegt in FULLSCREEN darueber
     holder:SetFrameStrata(WorldMapButton:GetFrameStrata())
     holder:SetFrameLevel(WorldMapButton:GetFrameLevel() + LEVEL_ABOVE)
     holder:EnableMouse(false)
@@ -234,12 +218,9 @@ function G.Init(savedVars)
         elapsed = elapsed + dt
         if elapsed < 0.1 then return end
         elapsed = 0
-        -- das Kartenfenster setzt die Ebenen seiner Kinder beim Anzeigen neu: Ebene nachziehen
-        scan = scan + 1
-        if scan >= 5 or not pinTop then scan, pinTop = 0, topLevel() end
-        local want = max(WorldMapButton:GetFrameLevel() + LEVEL_ABOVE, pinTop + 1)
+        -- das Kartenfenster setzt die Ebenen seiner Kinder beim Anzeigen neu: Ebene nachziehen (ein Vergleich je Takt)
+        local want = WorldMapButton:GetFrameLevel() + LEVEL_ABOVE
         if holder:GetFrameLevel() ~= want then holder:SetFrameLevel(want) end
-        if holder:GetFrameStrata() ~= WorldMapButton:GetFrameStrata() then holder:SetFrameStrata(WorldMapButton:GetFrameStrata()) end
         refresh()
     end)
     local ev = CreateFrame("Frame")
@@ -247,7 +228,7 @@ function G.Init(savedVars)
     ev:SetScript("OnEvent", onTaxiMap)
 end
 
--- /tz pois on|off|fly|dun|boat|portal|inn|known|debug|dump|focus|probe
+-- /tz pois on|off|fly|dun|boat|portal|inn|known|debug|dump
 function G.Command(arg)
     arg = strlower(arg or "")
     if arg == "on" then db.pois = true
@@ -259,46 +240,6 @@ function G.Command(arg)
     elseif arg == "inn" then db.poiinn = not db.poiinn
     elseif arg == "known" then db.poiknown = not db.poiknown
     elseif arg == "debug" then db.poidebug = not db.poidebug
-    elseif arg == "probe" then
-        -- alle sichtbaren Fenster unter dem Mauszeiger (auch ohne Mausabfrage), oberstes zuerst
-        local cx, cy = GetCursorPosition()
-        local found = {}
-        local f = EnumerateFrames()
-        while f do
-            if f:IsShown() and f.GetRect then
-                local l, b, w, h = f:GetRect()
-                local sc = f:GetEffectiveScale()
-                if l and w and w > 0 and h > 0 then
-                    local x, y = cx / sc, cy / sc
-                    if x >= l and x <= l + w and y >= b and y <= b + h and w < 120 and h < 120 then
-                        local par = f:GetParent()
-                        found[#found + 1] = { f:GetFrameStrata(), f:GetFrameLevel(),
-                            format("%s (%s) %dx%d, Eltern %s", tostring(f:GetName() or "?"), f:GetObjectType(), w, h,
-                                tostring(par and (par:GetName() or par:GetObjectType()))) }
-                    end
-                end
-            end
-            f = EnumerateFrames(f)
-        end
-        local order = { BACKGROUND = 1, LOW = 2, MEDIUM = 3, HIGH = 4, DIALOG = 5, FULLSCREEN = 6, FULLSCREEN_DIALOG = 7, TOOLTIP = 8 }
-        table.sort(found, function(x, y)
-            if x[1] ~= y[1] then return (order[x[1]] or 0) > (order[y[1]] or 0) end
-            return x[2] > y[2]
-        end)
-        for i = 1, min(#found, 14) do msg(format("  %s/%d  %s", found[i][1], found[i][2], found[i][3])) end
-        msg(format("Fenster unter dem Mauszeiger (hoechstens 120 px gross): %d", #found))
-        return
-    elseif arg == "focus" then
-        -- Maus ueber ein Icon halten, dann ausfuehren: zeigt das oberste Fenster unter dem Mauszeiger und seine Eltern
-        local f = GetMouseFocus()
-        local n = 0
-        while f and n < 6 do
-            msg(format("  %s: %s/%d%s", tostring(f:GetName() or f:GetObjectType()), f:GetFrameStrata(), f:GetFrameLevel(),
-                f:IsShown() and "" or " (verborgen)"))
-            f = f:GetParent()
-            n = n + 1
-        end
-        return
     elseif arg == "dump" then
         local key = currentKey()
         local list = key and P[key]
@@ -312,33 +253,6 @@ function G.Command(arg)
                 local x, y = b.anchor:GetCenter()
                 msg(format("  %d: %s %s tex=%s unbekannt=%s Position=%.0f,%.0f Groesse=%.0f", i, tostring(b.poi[1]), tostring(b.poi[8]),
                     tostring(b.tex:GetTexture()), tostring(b.unknown), x or -1, y or -1, b:GetWidth() * b:GetScale()))
-            end
-        end
-        local gp = GathererMapOverlayParent
-        local g1 = GatherMain1
-        msg(format("EBENEN: Karte %s/%d, Gatherer-Halter %s/%s, Gatherer-Button %s/%s, TerraZoom-Halter %s/%d, Button %s",
-            WorldMapButton:GetFrameStrata(), WorldMapButton:GetFrameLevel(),
-            gp and gp:GetFrameStrata() or "-", gp and tostring(gp:GetFrameLevel()) or "-",
-            g1 and g1:GetFrameStrata() or "-", g1 and tostring(g1:GetFrameLevel()) or "-",
-            holder:GetFrameStrata(), holder:GetFrameLevel(),
-            buttons[1] and (buttons[1]:GetFrameStrata() .. "/" .. buttons[1]:GetFrameLevel()) or "-"))
-        msg(format("Hoechste Ebene unter den Karten-Fenstern: %d (Ziel fuer TerraZoom: %d)", topLevel(), holder:GetFrameLevel()))
-        local cnt = {}
-        for _, ch in ipairs({ WorldMapButton:GetChildren() }) do
-            if ch ~= holder and ch:IsShown() then
-                local k = ch:GetFrameStrata()
-                cnt[k] = (cnt[k] or 0) + 1
-            end
-        end
-        local parts = {}
-        for k, v in pairs(cnt) do parts[#parts + 1] = k .. "=" .. v end
-        msg("Sichtbare Kinder der Kartenflaeche nach Strata: " .. table.concat(parts, ", "))
-        local seen = 0
-        for _, ch in ipairs({ WorldMapButton:GetChildren() }) do
-            local nm = ch:GetName()
-            if nm and ch:IsShown() and seen < 6 and not strfind(nm, "^GatherMatePin") then
-                seen = seen + 1
-                msg(format("  Kind von WorldMapButton: %s %s/%d", nm, ch:GetFrameStrata(), ch:GetFrameLevel()))
             end
         end
         return
