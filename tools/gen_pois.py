@@ -89,8 +89,11 @@ def main():
             if r['art'] not in kinds or r['zone'] not in keys:
                 continue
             fac = int(r['stufen_oder_fraktion']) if r['art'] == 'reise' else 0
+            kind = kinds[r['art']]
+            if kind == 'boat' and re.search(r'Portal|Orb of|Teleport|Cities', r['name'] + ' ' + r['unterzeile']):
+                kind = 'portal'
             out.setdefault(r['zone'], []).append(
-                (kinds[r['art']], float(r['x']), float(r['y']), fac, '', 0, 0, r['name'], r['name_de'] or r['name'],
+                (kind, float(r['x']), float(r['y']), fac, '', 0, 0, r['name'], r['name_de'] or r['name'],
                  r['unterzeile'], r['unterzeile_de'] or r['unterzeile']))
 
     def q(s):
