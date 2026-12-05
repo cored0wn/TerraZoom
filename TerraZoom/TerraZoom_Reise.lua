@@ -220,7 +220,7 @@ function G.Init(savedVars)
     ev:SetScript("OnEvent", onTaxiMap)
 end
 
--- /tz pois on|off|fly|dun|boat|known|debug
+-- /tz pois on|off|fly|dun|boat|known|debug|dump
 function G.Command(arg)
     arg = strlower(arg or "")
     if arg == "on" then db.pois = true
@@ -230,6 +230,22 @@ function G.Command(arg)
     elseif arg == "boat" then db.poiboat = not db.poiboat
     elseif arg == "known" then db.poiknown = not db.poiknown
     elseif arg == "debug" then db.poidebug = not db.poidebug
+    elseif arg == "dump" then
+        local key = currentKey()
+        local list = key and P[key]
+        local shown = 0
+        for _, b in ipairs(buttons) do if b:IsShown() then shown = shown + 1 end end
+        msg(format("Karte=%s, Fraktion=%s (%s), Eintraege=%d, Buttons=%d, sichtbar=%d, pois=%s fly=%s dun=%s boat=%s, Strata=%s",
+            tostring(key), tostring(myFaction()), tostring(UnitFactionGroup("player")), list and #list or 0, #buttons, shown,
+            tostring(db.pois), tostring(db.poifly), tostring(db.poidun), tostring(db.poiboat), holder:GetFrameStrata()))
+        for i, b in ipairs(buttons) do
+            if b:IsShown() then
+                local x, y = b.anchor:GetCenter()
+                msg(format("  %d: %s %s tex=%s unbekannt=%s Position=%.0f,%.0f Groesse=%.0f", i, tostring(b.poi[1]), tostring(b.poi[8]),
+                    tostring(b.tex:GetTexture()), tostring(b.unknown), x or -1, y or -1, b:GetWidth() * b:GetScale()))
+            end
+        end
+        return
     else db.pois = not db.pois end
     msg(format("Reisepunkte: %s, Flugpunkte: %s, Instanzen: %s, Schiffe/Zeppeline: %s, Ausrufezeichen bei unentdeckten: %s",
         db.pois and "an" or "aus", db.poifly and "an" or "aus", db.poidun and "an" or "aus",
