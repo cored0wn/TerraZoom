@@ -245,6 +245,16 @@ function G.Command(arg)
         msg(format("Karte=%s, Fraktion=%s (%s), Eintraege=%d, Buttons=%d, sichtbar=%d, pois=%s fly=%s dun=%s boat=%s, Strata=%s",
             tostring(key), tostring(myFaction()), tostring(UnitFactionGroup("player")), list and #list or 0, #buttons, shown,
             tostring(db.pois), tostring(db.poifly), tostring(db.poidun), tostring(db.poiboat), holder:GetFrameStrata()))
+        local gp = GathererMapOverlayParent
+        msg(format("Ebenen: Kartenflaeche %s/%d, Gatherer %s/%s, TerraZoom-Halter %s/%d, erster Button %s",
+            WorldMapButton:GetFrameStrata(), WorldMapButton:GetFrameLevel(),
+            gp and gp:GetFrameStrata() or "-", gp and tostring(gp:GetFrameLevel()) or "-",
+            holder:GetFrameStrata(), holder:GetFrameLevel(),
+            buttons[1] and (buttons[1]:GetFrameStrata() .. "/" .. buttons[1]:GetFrameLevel()) or "-"))
+        for _, ch in ipairs({ WorldMapButton:GetChildren() }) do
+            local nm = ch:GetName()
+            if nm and ch:IsShown() then msg(format("  Kind von WorldMapButton: %s %s/%d", nm, ch:GetFrameStrata(), ch:GetFrameLevel())) end
+        end
         for i, b in ipairs(buttons) do
             if b:IsShown() then
                 local x, y = b.anchor:GetCenter()
