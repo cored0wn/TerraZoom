@@ -9,7 +9,7 @@ TerraZoomGebiet = G
 
 local I = TerraZoomInfo or {}
 local db
-local text
+local text, topText
 local names           -- db.names: lokalisierter Gebietsname -> Kartendatei (gelernt)
 local elapsed = 0
 
@@ -109,9 +109,34 @@ end
 
 G.Lines = lines   -- fuer Tests
 
+-- Nachbarzone unter der Maus, wenn der Zeiger hinter dem Zonenrand steht (R-16): kleinste Zonenkarte, die den Punkt enthaelt
+local function neighborKey(key)
+    local z = key and TerraZoomData and TerraZoomData.zones[key]
+    if not z or not TerraZoomZoom or not TerraZoomZoom.Active or not TerraZoomZoom.Active() then return nil end
+    if (WorldMapDetailFrame:GetScale() or 1) <= 1 or not WorldMapScrollFrame:IsMouseOver() then return nil end
+    local fx, fy = TerraZoomZoom.CursorFraction()
+    if not fx or (fx >= 0 and fx <= 1 and fy >= 0 and fy <= 1) then return nil end
+    local wx, wy = z.x + fx * z.w, z.y + fy * z.h
+    local best, bestArea
+    for k, n in pairs(TerraZoomData.zones) do
+        if k ~= key and n.set == z.set and wx >= n.x and wx <= n.x + n.w and wy >= n.y and wy <= n.y + n.h then
+            local area = n.w * n.h
+            if not bestArea or area < bestArea then best, bestArea = k, area end
+        end
+    end
+    return best
+end
+
 local function refresh()
     local key = currentKey()
     text:SetText(key and lines(key) or "")
+    local nk = neighborKey(key)
+    if nk and not topText.anchored then   -- am oberen Rand der Kartenflaeche verankern, sobald sie existiert
+        topText.anchored = true
+        topText:ClearAllPoints()
+        topText:SetPoint("TOP", WorldMapScrollFrame, "TOP", 0, -8)
+    end
+    topText:SetText(nk and lines(nk) or "")
 end
 
 function G.Init(savedVars)
@@ -128,6 +153,14 @@ function G.Init(savedVars)
     text = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     text:SetPoint("BOTTOM", f, "BOTTOM", 0, 6)
     text:SetJustifyH("CENTER")
+    -- obere Zeile fuer Nachbarzonen: am Kartenrahmen (nicht skaliert), ueber der Karte
+    local top = CreateFrame("Frame", "TerraZoomTopInfoFrame", WorldMapFrame)
+    top:SetFrameLevel(WorldMapFrame:GetFrameLevel() + 20)
+    top:SetAllPoints(WorldMapFrame)
+    top:EnableMouse(false)
+    topText = top:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    topText:SetPoint("TOP", WorldMapFrame, "TOP", 0, -72)
+    topText:SetJustifyH("CENTER")
     f:SetScript("OnUpdate", function(_, dt)
         elapsed = elapsed + dt
         if elapsed < 0.1 then return end

@@ -142,10 +142,11 @@ local function unexploredRects(rects)
 end
 
 -- Setzt Textur t auf den Schnitt von Kachel (tu0..tv1) und Ausschnitt (ru0..rv1),
--- alle Werte als Bruchteile der Zonenkarte (0..1).
-local function place(t, name, tu0, tv0, tu1, tv1, ru0, rv0, ru1, rv1, FW, FH)
-    local cu0, cv0 = max(tu0, ru0, 0), max(tv0, rv0, 0)
-    local cu1, cv1 = min(tu1, ru1, 1), min(tv1, rv1, 1)
+-- alle Werte als Bruchteile der Zonenkarte (0..1); lo/hi erweitern die Grenzen ueber den Zonenrand (R-16).
+local function place(t, name, tu0, tv0, tu1, tv1, ru0, rv0, ru1, rv1, FW, FH, lo, hi)
+    lo, hi = lo or 0, hi or 1
+    local cu0, cv0 = max(tu0, ru0, lo), max(tv0, rv0, lo)
+    local cu1, cv1 = min(tu1, ru1, hi), min(tv1, rv1, hi)
     if (cu1 - cu0) <= 0.0005 or (cv1 - cv0) <= 0.0005 then
         t:Hide()
         return false
@@ -208,11 +209,13 @@ local function currentZone()
     return D.zones[strlower(mapFile)], mapFile
 end
 
+local wantExtension   -- unten definiert (R-16)
+
 local function signature()
     local z, mapFile = currentZone()
     if not z then return "none" end
     return table.concat({ mapFile, realOverlayCount(), floor(WorldMapDetailFrame:GetWidth()),
-        floor(WorldMapDetailFrame:GetHeight()), tostring(db.reveal), db.soft }, "|")
+        floor(WorldMapDetailFrame:GetHeight()), tostring(db.reveal), db.soft, tostring(wantExtension()) }, "|")
 end
 
 -- Erkundungsstand der angezeigten Zone je Charakter merken (ADR-0009, Grundlage fuer R-16).
@@ -227,6 +230,64 @@ local function saveExplored(z, mapFile, ovs)
         copy[i] = { o[1], o[2], o[3], o[4], o[5] }
     end
     all[char][strlower(mapFile)] = copy
+end
+
+-- Gelaende hinter dem Zonenrand (R-16): nur mit eigenem Zoom und sobald das Gelaende sichtbar wird
+local function ownZoomOn()
+    return TerraZoomZoom and TerraZoomZoom.Active and TerraZoomZoom.Active()
+end
+
+wantExtension = function()
+    if not ownZoomOn() then return false end
+    return db.always or (WorldMapDetailFrame:GetScale() or 1) > db.start
+end
+
+-- Erkundete Bereiche der Nachbarzonen als Rechtecke in Bruchteilen der aktuellen Zone (aus dem Zwischenspeicher);
+-- Staedte gelten als erkundet, Zonen ohne gespeicherte Daten als unerkundet.
+local function neighborRects(z, mapFile)
+    local out = {}
+    local cache = db.explored[(GetRealmName() or "?") .. "-" .. (UnitName("player") or "?")] or {}
+    local own = strlower(mapFile)
+    local ext = TerraZoomZoom.MARGIN
+    for key, n in pairs(D.zones) do
+        if key ~= own and n.set == z.set then
+            local nx, ny, nw, nh = (n.x - z.x) / z.w, (n.y - z.y) / z.h, n.w / z.w, n.h / z.h
+            if nx < 1 + ext and nx + nw > -ext and ny < 1 + ext and ny + nh > -ext then
+                if n.cit or db.reveal then
+                    out[#out + 1] = { nx, ny, nx + nw, ny + nh }
+                else
+                    for _, o in ipairs(cache[key] or {}) do
+                        out[#out + 1] = { nx + o[4] / MAPW * nw, ny + o[5] / MAPH * nh,
+                            nx + (o[4] + o[2]) / MAPW * nw, ny + (o[5] + o[3]) / MAPH * nh }
+                    end
+                end
+            end
+        end
+    end
+    return out
+end
+
+-- Zeichnet die Gelaende-Kacheln im Rechteck r (Bruchteile der Zone, auch ausserhalb 0..1) in den Pool.
+local function drawRegion(pool, n, r, z, ts, FW, FH, ext)
+    local size = TILE * ts.sc
+    local x0 = floor((z.x + r[1] * z.w - ts.bx) / size)
+    local x1 = floor((z.x + r[3] * z.w - ts.bx) / size)
+    local y0 = floor((z.y + r[2] * z.h - ts.by) / size)
+    local y1 = floor((z.y + r[4] * z.h - ts.by) / size)
+    for tx = x0, x1 do
+        for ty = y0, y1 do
+            local hash = ts.t[tx * 100 + ty + ts.off]
+            if hash then
+                local wx, wy = ts.bx + tx * size, ts.by + ty * size
+                local t = getTex(pool, n + 1, "OVERLAY")
+                if place(t, "Textures\\Minimap\\" .. hash, (wx - z.x) / z.w, (wy - z.y) / z.h,
+                    (wx + size - z.x) / z.w, (wy + size - z.y) / z.h, r[1], r[2], r[3], r[4], FW, FH, -ext, 1 + ext) then
+                    n = n + 1
+                end
+            end
+        end
+    end
+    return n
 end
 
 local function rebuild()
@@ -315,6 +376,23 @@ local function rebuild()
                     if place(e, name, tu0, tv0, tu1, tv1, r[1], r[2], r[3], r[4], FW, FH) then
                         ne = ne + 1
                     end
+                end
+            end
+        end
+    end
+
+    -- hinter dem Zonenrand: vier Baender um die Zone; Basis abgedunkelt, erkundete Nachbarbereiche hell darueber
+    if wantExtension() then
+        local ext = TerraZoomZoom.MARGIN
+        local bands = { { -ext, -ext, 1 + ext, 0 }, { -ext, 1, 1 + ext, 1 + ext }, { -ext, 0, 0, 1 }, { 1, 0, 1 + ext, 1 } }
+        for _, b in ipairs(bands) do
+            nb = drawRegion(baseTex, nb, b, z, ts, FW, FH, ext)
+        end
+        for _, r in ipairs(neighborRects(z, mapFile)) do
+            for _, b in ipairs(bands) do
+                local ir = { max(r[1], b[1]), max(r[2], b[2]), min(r[3], b[3]), min(r[4], b[4]) }
+                if ir[3] - ir[1] > 0.0005 and ir[4] - ir[2] > 0.0005 then
+                    ne = drawRegion(expTex, ne, ir, z, ts, FW, FH, ext)
                 end
             end
         end
