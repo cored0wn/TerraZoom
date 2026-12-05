@@ -1,0 +1,322 @@
+zone	art	x	y	name	name_de	unterzeile	unterzeile_de	drehung	ziel	stufen_oder_fraktion
+alterac	pfeil	80.7	34.2	Western Plaguelands	Westliche Pestländer			0	westernplaguelands	
+alterac	pfeil	51.8	68.8	Hillsbrad Foothills	Vorgebirge von Hillsbrad			188	hilsbrad	
+alterac	pfeil	81.7	77.5	Hillsbrad Foothills	Vorgebirge von Hillsbrad	Ravenholdt Manor	Rabenholdt-Anwesen	234	hilsbrad	
+alterac	pfeil	91.3	45.8	Western Plaguelands	Westliche Pestländer			62	westernplaguelands	
+alterac	pfeil	72.0	67.5	Hillsbrad Foothills	Vorgebirge von Hillsbrad			211	hilsbrad	
+alterac	pfeil	8.9	70.4	Silverpine Forest	Silberwald			286	silverpine	
+arathi	pfeil	45.4	88.9	Wetlands	Sumpfland	Thandol Span	Thandol-Span	177	wetlands	
+arathi	pfeil	20.9	30.6	Hillsbrad Foothills	Vorgebirge von Hillsbrad			303	hilsbrad	
+badlands	dungeon	44.6	12.1	Uldaman	Uldaman	Dungeon	Instanz			40/30/36/80
+badlands	dungeon	65.1	43.4	Uldaman (side entrance)	Uldaman (Seiteneingang)	Dungeon	Instanz			40/30/36/80
+badlands	pfeil	51.1	14.8	Loch Modan	Loch Modan			314	lochmodan	
+badlands	pfeil	5.3	61.1	Searing Gorge	Sengende Schlucht			274	searinggorge	
+blastedlands	pfeil	52.2	10.7	Swamp of Sorrows	Sümpfe des Elends			0	swampofsorrows	
+blastedlands	pfeil	58.8	59.7	Hellfire Peninsula	Höllenfeuerhalbinsel	The Dark Portal	Das Dunkle Portal	159	hellfire	
+tirisfal	dungeon	82.6	33.8	Scarlet Monastery	Das scharlachrote Kloster	Dungeon	Instanz			40/20/28/80
+tirisfal	reise	60.7	58.8	Zeppelin to Orgrimmar, Durotar	Zeppelin nach Orgrimmar, Durotar				durotar	2
+tirisfal	reise	61.9	59.1	Zeppelin to Grom'gol Base Camp, Stranglethorn Vale	Zeppelin nach Das Basislager von Grom'gol, Schlingendorntal				stranglethorn	2
+tirisfal	pfeil	83.4	70.6	Western Plaguelands	Westliche Pestländer	The Bulwark	Die Barrikade	91	westernplaguelands	
+tirisfal	pfeil	61.9	65.0	Undercity	Undercity			188	undercity	
+tirisfal	pfeil	54.9	72.7	Silverpine Forest	Silberwald			188	silverpine	
+tirisfal	reise	59.1	59.0	Zeppelin to Vengeance Landing, Howling Fjord	Zeppelin nach Vengeance-Landung, Heulender Fjord				howlingfjord	2
+tirisfal	pfeil	51.0	71.4	Undercity	Undercity	Sewers	Kanäle	188	undercity	
+silverpine	dungeon	44.8	67.8	Shadowfang Keep	Burg Shadowfang	Dungeon	Instanz			21/14/17/80
+silverpine	pfeil	66.3	79.8	Hillsbrad Foothills	Vorgebirge von Hillsbrad			114	hilsbrad	
+silverpine	pfeil	67.7	5.0	Tirisfal Glades	Tirisfal			33	tirisfal	
+silverpine	pfeil	68.7	52.5	Alterac Mountains	Alteracgebirge	Dalaran Crater	Dalarankrater	114	alterac	
+westernplaguelands	dungeon	69.7	73.2	Scholomance	Scholomance	Dungeon	Instanz			60/45/56/80
+westernplaguelands	pfeil	44.1	87.1	Alterac Mountains	Alteracgebirge			188	alterac	
+westernplaguelands	pfeil	28.6	57.5	Tirisfal Glades	Tirisfal	The Balwark	The Balwark	268	tirisfal	
+westernplaguelands	pfeil	69.7	50.3	Eastern Plaguelands	Östliche Pestländer			91	easternplaguelands	
+westernplaguelands	pfeil	65.3	86.4	The Hinterlands	Hinterland			188	hinterlands	
+westernplaguelands	pfeil	53.5	92.9	Alterac Mountains	Alteracgebirge			234	alterac	
+easternplaguelands	dungeon	27.1	15.7	Stratholme (Main Gate)	Stratholme: Haupttor	Dungeon	Instanz			60/45/56/80
+easternplaguelands	dungeon	43.5	19.4	Stratholme (Service Gate)	Stratholme: Dienstboteneingang	Dungeon	Instanz			60/45/56/80
+easternplaguelands	pfeil	8.7	66.2	Western Plaguelands	Westliche Pestländer			268	westernplaguelands	
+easternplaguelands	pfeil	54.2	14.4	Ghostlands	Geisterlande			337	ghostlands	
+hilsbrad	pfeil	84.6	31.8	The Hinterlands	Hinterland			51	hinterlands	
+hilsbrad	pfeil	54.8	11.3	Alterac Mountains	Alteracgebirge			0	alterac	
+hilsbrad	pfeil	13.7	46.2	Silverpine Forest	Silberwald			274	silverpine	
+hilsbrad	pfeil	81.0	56.1	Arathi Highlands	Arathihochland			125	arathi	
+hilsbrad	pfeil	75.5	24.6	Alterac Mountains	Alteracgebirge	Ravenholdt Manor	Rabenholdt-Anwesen	0	alterac	
+hilsbrad	pfeil	71.7	8.6	Alterac Mountains	Alteracgebirge			39	alterac	
+hinterlands	pfeil	24.1	30.4	Western Plaguelands	Westliche Pestländer			0	westernplaguelands	
+hinterlands	pfeil	6.4	61.5	Hillsbrad Foothills	Vorgebirge von Hillsbrad			228	hilsbrad	
+dunmorogh	dungeon	24.3	39.8	Gnomeregan	Gnomeregan	Dungeon	Instanz			28/15/24/80
+dunmorogh	pfeil	84.3	31.1	Loch Modan	Loch Modan	North Gate Pass	Nordtorpass	0	lochmodan	
+dunmorogh	pfeil	82.2	53.5	Loch Modan	Loch Modan	South Gate Pass	Südtorpass	74	lochmodan	
+dunmorogh	pfeil	30.5	34.5	Wetlands	Sumpfland	You will die!	Du wirst sterben!	5	wetlands	
+dunmorogh	pfeil	53.3	35.1	Ironforge	Ironforge			51	ironforge	
+searinggorge	dungeon	34.8	85.3	Blackrock Mountain	Der Blackrock	Blackrock Depths (req: 40), Blackwing Lair (req: 55), Lower Blackrock Spire (req: 45),  / Molten Core (req: 50), Upper Blackrock Spire (req: 45)	Blackrocktiefen (Erfordert: 40), Pechschwingenhort (Erfordert: 55), Untere Blackrockspitze (Erfordert: 45),  / Geschmolzener Kern (Erfordert: 50), Obere Blackrockspitze (Erfordert: 45)			60/nil/48/80
+searinggorge	pfeil	78.5	17.4	Loch Modan	Loch Modan	Requires Key to Searing Gorge	Benötigt Schlüssel für Sengende Schlucht	51	lochmodan	
+searinggorge	pfeil	33.6	79.0	Burning Steppes	Brennende Steppe	Blackrock Mountain	Der Blackrock	188	burningsteppes	
+searinggorge	pfeil	68.8	53.9	Badlands	Ödland			102	badlands	
+burningsteppes	dungeon	29.4	38.3	Blackrock Mountain	Der Blackrock	Blackrock Depths (req: 40), Blackwing Lair (req: 55), Lower Blackrock Spire (req: 45),  / Molten Core (req: 50), Upper Blackrock Spire (req: 45)	Blackrocktiefen (Erfordert: 40), Pechschwingenhort (Erfordert: 55), Untere Blackrockspitze (Erfordert: 45),  / Geschmolzener Kern (Erfordert: 50), Obere Blackrockspitze (Erfordert: 45)			60/nil/48/80
+burningsteppes	pfeil	78.3	77.8	Redridge Mountains	Rotkammgebirge			171	redridge	
+burningsteppes	pfeil	31.9	50.4	Searing Gorge	Sengende Schlucht	Blackrock Mountain	Der Blackrock	314	searinggorge	
+elwynn	pfeil	21.0	79.6	Westfall	Westfall			234	westfall	
+elwynn	pfeil	93.2	72.3	Redridge Mountains	Rotkammgebirge			91	redridge	
+elwynn	pfeil	32.2	49.7	Stormwind City	Sturmwind			326	stormwind	
+deadwindpass	raid	46.9	74.7	Karazhan	Karazhan	Raid	Schlachtzug			70/68/68/80
+deadwindpass	pfeil	32.0	35.3	Duskwood	Dämmerwald			274	duskwood	
+deadwindpass	pfeil	58.8	42.2	Swamp of Sorrows	Sümpfe des Elends			62	swampofsorrows	
+duskwood	pfeil	7.9	63.8	Westfall	Westfall			263	westfall	
+duskwood	pfeil	44.6	87.9	Stranglethorn Vale	Schlingendorntal			188	stranglethorn	
+duskwood	pfeil	94.2	10.3	Redridge Mountains	Rotkammgebirge			28	redridge	
+duskwood	pfeil	88.4	40.9	Deadwind Pass	Gebirgspass der Totenwinde			96	deadwindpass	
+lochmodan	pfeil	18.4	83.0	Searing Gorge	Sengende Schlucht	Requires Key to Searing Gorge	Benötigt Schlüssel für Sengende Schlucht	211	searinggorge	
+lochmodan	pfeil	20.4	17.4	Dun Morogh	Dun Morogh	North Gate Pass	Nordtorpass	297	dunmorogh	
+lochmodan	pfeil	46.8	76.9	Badlands	Ödland			177	badlands	
+lochmodan	pfeil	21.5	66.2	Dun Morogh	Dun Morogh	South Gate Pass	Südtorpass	331	dunmorogh	
+lochmodan	pfeil	25.4	10.9	Wetlands	Sumpfland	Dun Algaz	Dun Algaz	354	wetlands	
+redridge	pfeil	8.5	88.1	Duskwood	Dämmerwald			234	duskwood	
+redridge	pfeil	3.3	73.1	Elwynn Forest	Wald von Elwynn			240	elwynn	
+redridge	pfeil	47.3	14.3	Burning Steppes	Brennende Steppe			22	burningsteppes	
+stranglethorn	raid	53.9	17.6	Zul'Gurub	Zul'Gurub	Raid	Schlachtzug			60/50/55/80
+stranglethorn	reise	25.9	73.1	Boat to Ratchet, The Barrens	Boot nach Ratchet, Das Brachland				barrens	0
+stranglethorn	reise	31.4	30.2	Zeppelin to Orgrimmar, Durotar	Zeppelin nach Orgrimmar, Durotar				durotar	2
+stranglethorn	reise	31.6	29.1	Zeppelin to Undercity, Tirisfal Glades	Zeppelin nach Undercity, Tirisfal				tirisfal	2
+stranglethorn	pfeil	39.2	6.5	Duskwood	Dämmerwald			0	duskwood	
+swampofsorrows	dungeon	69.9	53.6	Temple of Atal'Hakkar	Tempel von Atal'Hakkar	Dungeon	Instanz			50/35/45/80
+swampofsorrows	pfeil	3.7	61.1	Deadwind Pass	Gebirgspass der Totenwinde			274	deadwindpass	
+swampofsorrows	pfeil	33.4	74.8	Blasted Lands	Verwüstete Lande			182	blastedlands	
+westfall	dungeon	42.5	71.7	The Deadmines	Die Todesminen	Dungeon	Instanz			22/10/16/80
+westfall	pfeil	62.0	17.9	Elwynn Forest	Wald von Elwynn			51	elwynn	
+westfall	pfeil	67.9	62.8	Duskwood	Dämmerwald			91	duskwood	
+wetlands	reise	5.0	63.5	Boat to Theramore Isle, Dustwallow Marsh	Boot nach Die Insel Theramore, Marschen von Dustwallow				dustwallow	1
+wetlands	reise	4.6	57.1	Boat to Valgarde, Howling Fjord	Boot nach Valgarde, Heulender Fjord				howlingfjord	1
+wetlands	pfeil	51.3	10.3	Arathi Highlands	Arathihochland	Thandol Span	Thandol-Span	0	arathi	
+wetlands	pfeil	56.0	70.3	Loch Modan	Loch Modan	Dun Algaz	Dun Algaz	257	lochmodan	
+stormwind	dungeon	52.4	70.0	The Stockade	Das Verlies	Dungeon	Instanz			29/15/21/80
+stormwind	reise	66.4	34.1	Tram to Tinker Town, Ironforge	Bahn nach Tüftlerstadt, Ironforge				ironforge	1
+stormwind	pfeil	74.7	93.4	Elwynn Forest	Wald von Elwynn			142	elwynn	
+stormwind	reise	22.5	56.1	Boat to Auberdine, Darkshore	Boot nach Auberdine, Dunkelküste				darkshore	1
+stormwind	reise	18.1	25.5	Boat to Valiance Keep, Borean Tundra	Boot nach Valianzfeste, Boreanische Tundra				boreantundra	1
+stormwind	reise	49.0	87.3	Blasted Lands	Verwüstete Lande	Portal	Portal		blastedlands	1
+ironforge	reise	73.0	50.2	Tram to Dwarven District, Stormwind	Bahn nach Der Zwergendistrikt, Stormwind				stormwind	1
+ironforge	pfeil	21.9	77.5	Dun Morogh	Dun Morogh			234	dunmorogh	
+ironforge	reise	27.3	7.1	Blasted Lands	Verwüstete Lande	Portal	Portal		blastedlands	1
+undercity	pfeil	66.2	5.2	Tirisfal Glades	Tirisfal			0	tirisfal	
+undercity	reise	54.9	11.3	Silvermoon City	Silbermond	Orb of Translocation	Orb der Translokation		silvermooncity	2
+undercity	reise	85.3	17.0	Blasted Lands	Verwüstete Lande	Portal	Portal		blastedlands	2
+undercity	pfeil	15.1	31.9	Tirisfal Glades	Tirisfal			10	tirisfal	
+sunwell	dungeon	61.2	30.9	Magisters' Terrace	Terrasse der Magister	Dungeon	Instanz			80
+sunwell	raid	44.3	45.6	Sunwell Plateau	Sonnenbrunnenplateau	Raid	Schlachtzug			70
+eversongwoods	pfeil	48.7	91.0	Ghostlands	Geisterlande			188	ghostlands	
+eversongwoods	pfeil	56.7	49.7	Silvermoon City	Silbermond			0	silvermooncity	
+eversongwoods	pfeil	68.2	88.1	Ghostlands	Geisterlande	Zeb'Sora	Zeb'Sora	171	ghostlands	
+ghostlands	raid	82.3	64.3	Zul'Aman	Zul'Aman	Raid	Schlachtzug			70/68/70/80
+ghostlands	pfeil	47.5	84.0	Eastern Plaguelands	Östliche Pestländer			188	easternplaguelands	
+ghostlands	pfeil	48.4	13.2	Eversong Woods	Immersangwald			0	eversongwoods	
+ghostlands	pfeil	77.7	6.3	Eversong Woods	Immersangwald			5	eversongwoods	
+silvermooncity	reise	49.5	14.8	Undercity	Undercity	Orb of Translocation	Orb der Translokation		undercity	2
+silvermooncity	pfeil	72.6	85.9	Eversong Woods	Immersangwald			177	eversongwoods	
+durotar	reise	50.9	13.9	Zeppelin to Undercity, Tirisfal Glades	Zeppelin nach Undercity, Tirisfal				tirisfal	2
+durotar	reise	50.6	12.6	Zeppelin to Grom'gol Base Camp, Stranglethorn Vale	Zeppelin nach Das Basislager von Grom'gol, Schlingendorntal				stranglethorn	2
+durotar	pfeil	35.1	42.4	The Barrens	Das Brachland			274	barrens	
+durotar	pfeil	45.5	12.3	Orgrimmar	Orgrimmar			0	ogrimmar	
+durotar	reise	41.4	17.8	Zeppelin to Warsong Hold, Borean Tundra	Zeppelin nach Warsongfeste, Boreanische Tundra				boreantundra	2
+durotar	reise	41.4	18.7	Zeppelin to Thunder Bluff, Mulgore	Zeppelin nach Thunder Bluff, Mulgore				thunderbluff	2
+mulgore	pfeil	69.0	60.5	The Barrens	Das Brachland			79	barrens	
+mulgore	pfeil	37.7	32.9	Thunder Bluff	Thunder Bluff	South	Süden	308	thunderbluff	
+mulgore	pfeil	40.5	20.1	Thunder Bluff	Thunder Bluff	North	Norden	200	thunderbluff	
+barrens	dungeon	46.0	36.4	Wailing Caverns	Die Höhlen des Wehklagens	Dungeon	Instanz			21/10/16/80
+barrens	dungeon	42.9	90.2	Razorfen Kraul	Der Kral von Razorfen	Dungeon	Instanz			27/17/23/80
+barrens	dungeon	49.0	93.9	Razorfen Downs	Die Hügel von Razorfen	Dungeon	Instanz			37/25/33/80
+barrens	reise	63.7	38.6	Boat to Booty Bay, Stranglethorn Vale	Boot nach Booty Bay, Schlingendorntal				stranglethorn	0
+barrens	pfeil	41.2	58.6	Mulgore	Mulgore			268	mulgore	
+barrens	pfeil	49.8	78.4	Dustwallow Marsh	Marschen von Dustwallow			91	dustwallow	
+barrens	pfeil	44.1	91.5	Thousand Needles	Tausend Nadeln	The Great Lift	Der Große Aufzug	188	thousandneedles	
+barrens	pfeil	36.3	27.5	Stonetalon Mountains	Steinkrallengebirge			274	stonetalonmountains	
+barrens	pfeil	48.8	7.1	Ashenvale	Eschental			0	ashenvale	
+barrens	pfeil	62.6	19.2	Durotar	Durotar			96	durotar	
+barrens	pfeil	63.7	1.5	Ashenvale	Eschental	Southfury River	Südstrom	359	ashenvale	
+teldrassil	reise	54.9	96.8	Boat to Auberdine, Darkshore	Boot nach Auberdine, Dunkelküste				darkshore	1
+teldrassil	pfeil	36.2	54.4	Darnassus	Darnassus			274	darnassis	
+teldrassil	pfeil	56.0	89.9	Darnassus	Darnassus	Rut'Theran Village	Dorf Rut'theran	349	darnassis	
+darkshore	reise	32.4	43.8	Boat to Stormwind City, Elwynn Forest	Boot nach Sturmwind, Wald von Elwynn				stormwind	1
+darkshore	reise	33.2	40.1	Boat to Rut'theran Village, Teldrassil	Boot nach Rut'theran, Teldrassil				teldrassil	1
+darkshore	reise	30.7	41.0	Boat to Valaar's Berth, Azuremyst Isle	Boot nach Valaars Steg, Azurmythosinsel				azuremystisle	1
+darkshore	pfeil	43.3	94.0	Ashenvale	Eschental			131	ashenvale	
+darkshore	pfeil	37.6	95.0	Ashenvale	Eschental			182	ashenvale	
+darkshore	pfeil	27.7	92.9	Ashenvale	Eschental	The Zoram Strand	Der Zoramstrand	217	ashenvale	
+ashenvale	dungeon	14.5	14.2	Blackfathom Deeps	Blackfathom-Tiefe	Dungeon	Instanz			24/19/20/80
+ashenvale	pfeil	29.1	14.8	Darkshore	Dunkelküste			0	darkshore	
+ashenvale	pfeil	42.3	71.1	Stonetalon Mountains	Steinkrallengebirge	The Talondeep Path	Der Talondeep-Pfad	205	stonetalonmountains	
+ashenvale	pfeil	55.8	30.2	Felwood	Teufelswald			0	felwood	
+ashenvale	pfeil	94.2	47.3	Azshara	Azshara			108	aszhara	
+ashenvale	pfeil	68.6	86.8	The Barrens	Das Brachland			177	barrens	
+ashenvale	pfeil	94.5	76.3	The Barrens	Das Brachland	Southfury River	Südstrom	154	barrens	
+ashenvale	pfeil	20.5	16.4	Darkshore	Dunkelküste	Twilight Vale	Zwielichttal	28	darkshore	
+ashenvale	pfeil	9.5	10.7	Darkshore	Dunkelküste	Twilight Shore	Zwielichtstrand	56	darkshore	
+thousandneedles	pfeil	74.9	93.3	Tanaris	Tanaris			177	tanaris	
+thousandneedles	pfeil	8.3	11.9	Feralas	Feralas			320	feralas	
+thousandneedles	pfeil	32.2	23.9	The Barrens	Das Brachland	The Great Lift	Der Große Aufzug	51	barrens	
+stonetalonmountains	pfeil	80.2	92.4	The Barrens	Das Brachland			165	barrens	
+stonetalonmountains	pfeil	30.4	75.4	Desolace	Desolace			205	desolace	
+stonetalonmountains	pfeil	78.2	42.8	Ashenvale	Eschental	The Talondeep Path	Der Talondeep-Pfad	10	ashenvale	
+desolace	dungeon	29.1	62.5	Maraudon	Maraudon	Dungeon	Instanz			48/30/40/80
+desolace	pfeil	53.4	5.9	Stonetalon Mountains	Steinkrallengebirge			22	stonetalonmountains	
+desolace	pfeil	41.6	94.4	Feralas	Feralas			171	feralas	
+feralas	dungeon	62.5	24.9	Dire Maul (North)	Düsterbruch (Nord)	Dungeon	Instanz			60/45/54/80
+feralas	dungeon	60.3	30.2	Dire Maul (West)	Düsterbruch (West)	Dungeon	Instanz			60/45/54/80
+feralas	dungeon	64.8	30.2	Dire Maul (East)	Düsterbruch (Ost)	Dungeon	Instanz			58/45/54/80
+feralas	dungeon	77.1	36.9	Dire Maul (East) (side entrance)	Düsterbruch (Ost) (Seiteneingang)	Dungeon (requires Crescent Key)	Dungeon (benötigt Halbmond-Schlüssel)			58/45/54/80
+feralas	reise	43.3	42.8	Boat to Feathermoon Stronghold, Feralas	Boot nach Festung Feathermoon, Feralas				feralas	1
+feralas	reise	31.0	39.8	Boat to The Forgotten Coast, Feralas	Boot nach Die vergessene Küste, Feralas				feralas	1
+feralas	pfeil	44.9	7.7	Desolace	Desolace			16	desolace	
+feralas	pfeil	88.7	41.1	Thousand Needles	Tausend Nadeln			102	thousandneedles	
+dustwallow	raid	52.6	76.8	Onyxia's Lair	Onyxias Hort	Raid	Schlachtzug			60/50/60/80
+dustwallow	reise	71.6	56.4	Boat to Menethil Harbor, Wetlands	Boot nach Der Hafen von Menethil, Sumpfland				wetlands	1
+dustwallow	pfeil	30.0	47.1	The Barrens	Das Brachland			268	barrens	
+tanaris	dungeon	38.7	20.0	Zul'Farrak	Zul'Farrak	Dungeon	Instanz			46/35/42/80
+tanaris	dungeon	65.7	49.9	Caverns of Time	Höhlen der Zeit	Culling of Stratholme (req: 75), Black Morass (req: 65), / Hyjal Summit (req: 70),Old Hillsbrad (req: 66)	Säuberung von Stratholme (Erfordert: 75), Schwarze Morast (Erfordert: 65), / Hyjalgipfel (Erfordert: 70),Alt-Hügelbrad (Erfordert: 66)			68/nil/66/80
+tanaris	pfeil	50.6	24.4	Thousand Needles	Tausend Nadeln			33	thousandneedles	
+tanaris	pfeil	27.1	57.7	Un'Goro Crater	Un'Goro-Krater			331	ungorocrater	
+aszhara	pfeil	10.6	75.3	Ashenvale	Eschental			308	ashenvale	
+felwood	pfeil	65.0	8.3	Winterspring, Moonglade	Winterspring, Moonglade	Timbermaw Hold	Holzschlundfeste	22	winterspring	
+felwood	pfeil	54.5	89.2	Ashenvale	Eschental			188	ashenvale	
+ungorocrater	pfeil	70.5	78.6	Tanaris	Tanaris			171	tanaris	
+ungorocrater	pfeil	29.4	22.3	Silithus	Silithus			308	silithus	
+moonglade	pfeil	35.7	72.4	Felwood, Winterspring	Teufelswald, Winterspring	Timbermaw Hold	Holzschlundfeste	188	felwood	
+silithus	raid	28.6	92.4	Ahn'Qiraj	Ahn'Qiraj	Ruins of Ahn'Qiraj, Temple of Ahn'Qiraj	Ruinen von Ahn'Qiraj, Tempel von Ahn'Qiraj			60/50/60/80
+silithus	pfeil	82.4	16.0	Un'Goro Crater	Un'Goro-Krater			51	ungorocrater	
+winterspring	pfeil	27.9	34.5	Felwood, Moonglade	Teufelswald, Moonglade	Timbermaw Hold	Holzschlundfeste	320	felwood	
+ogrimmar	dungeon	52.6	49.0	Ragefire Chasm	Ragefireabgrund	Dungeon	Instanz			16/8/13/80
+ogrimmar	pfeil	52.4	83.7	Durotar	Durotar			188	durotar	
+ogrimmar	pfeil	18.1	60.6	The Barrens	Das Brachland	Southfury River	Südstrom	240	barrens	
+ogrimmar	reise	38.1	85.7	Blasted Lands	Verwüstete Lande	Portal	Portal		blastedlands	2
+thunderbluff	pfeil	35.7	62.8	Mulgore	Mulgore	South	South	245	mulgore	
+thunderbluff	pfeil	51.3	31.3	Mulgore	Mulgore	North	North	33	mulgore	
+thunderbluff	reise	23.2	13.5	Blasted Lands	Verwüstete Lande	Portal	Portal		blastedlands	2
+thunderbluff	reise	15.2	25.7	Zeppelin to Orgrimmar, Durotar	Zeppelin nach Orgrimmar, Durotar				durotar	2
+darnassis	pfeil	30.3	41.4	Teldrassil	Teldrassil	Rut'Theran Village	Dorf Rut'theran	274	teldrassil	
+darnassis	reise	40.5	81.7	Blasted Lands	Verwüstete Lande	Portal	Portal		blastedlands	1
+darnassis	pfeil	84.8	37.8	Teldrassil	Teldrassil			45	teldrassil	
+theexodar	pfeil	76.0	55.5	Azuremyst Isle	Azurmythosinsel	Seat of the Naaru	Sitz der Naaru	102	azuremystisle	
+theexodar	pfeil	35.0	74.8	Azuremyst Isle	Azurmythosinsel	The Vault of Lights	Der Lichterschrein	308	azuremystisle	
+azuremystisle	reise	20.3	54.2	Boat to Auberdine, Darkshore	Boot nach Auberdine, Dunkelküste				darkshore	1
+azuremystisle	pfeil	36.9	47.0	The Exodar	Die Exodar	Seat of the Naaru	Sitz der Naaru	274	theexodar	
+azuremystisle	pfeil	24.7	49.4	The Exodar	Die Exodar	The Vault of Lights	Der Lichterschrein	28	theexodar	
+azuremystisle	pfeil	42.5	5.4	Bloodmyst Isle	Blutmythosinsel			349	bloodmystisle	
+bloodmystisle	pfeil	65.4	92.6	Azuremyst Isle	Azurmythosinsel			188	azuremystisle	
+bladesedgemountains	raid	68.7	24.3	Gruul's Lair	Gruuls Unterschlupf	Raid	Schlachtzug			70/65/70/80
+bladesedgemountains	pfeil	37.3	80.5	Zangarmarsh	Zangarmarschen	Blade Tooth Canyon	Klingenzahnschlucht	188	zangarmarsh	
+bladesedgemountains	pfeil	51.7	74.7	Zangarmarsh	Zangarmarschen	Blades' Run	Klingenjagd	188	zangarmarsh	
+bladesedgemountains	pfeil	82.4	28.7	Netherstorm	Nethersturm			91	netherstorm	
+hellfire	raid	46.6	52.8	Magtheridon's Lair	Magtheridons Kammer	Raid	Schlachtzug			70/65/70/80
+hellfire	dungeon	47.7	53.6	Hellfire Ramparts	Höllenfeuerbollwerk	Dungeon	Instanz			62/55/58/80
+hellfire	dungeon	47.7	52.0	The Shattered Halls	Die Zerschmetterten Hallen	Dungeon	Instanz			70/55/58/80
+hellfire	dungeon	46.0	51.8	The Blood Furnace	Der Blutkessel	Dungeon	Instanz			63/55/58/80
+hellfire	pfeil	40.3	85.9	Terokkar Forest	Wälder von Terokkar	Razorthorn Trail	Dornenschlucht-Pfad	205	terokkarforest	
+hellfire	pfeil	6.7	50.4	Zangarmarsh	Zangarmarschen			268	zangarmarsh	
+hellfire	reise	88.6	52.8	Stormwind City	Sturmwind	Portal	Portal		stormwind	1
+hellfire	reise	88.6	47.7	Orgrimmar	Orgrimmar	Portal	Portal		ogrimmar	2
+hellfire	pfeil	89.8	50.2	Blasted Lands	Verwüstete Lande	The Dark Portal	Das Dunkle Portal	91	blastedlands	
+nagrand	pfeil	33.5	17.8	Zangarmarsh	Zangarmarschen			0	zangarmarsh	
+nagrand	pfeil	77.5	77.0	Terokkar Forest	Wälder von Terokkar			148	terokkarforest	
+nagrand	pfeil	72.3	36.6	Zangarmarsh	Zangarmarschen			51	zangarmarsh	
+nagrand	pfeil	77.5	55.7	Shattrath City	Shattrath Stadt	Aldor	Aldor	51	shattrathcity	
+netherstorm	raid	73.7	63.7	The Eye	Festung der Stürme	Raid	Schlachtzug			70/nil/69/80
+netherstorm	dungeon	71.7	55.0	The Botanica	Die Botanika	Dungeon	Instanz			70/68/69/80
+netherstorm	dungeon	74.4	57.7	The Arcatraz	Die Arkatraz	Dungeon	Instanz			70/68/69/80
+netherstorm	dungeon	70.6	69.7	The Mechanar	Die Mechanar	Dungeon	Instanz			70/68/69/80
+netherstorm	pfeil	22.7	55.6	Blade's Edge Mountains	Schergrat			274	bladesedgemountains	
+shadowmoonvalley	raid	71.0	46.4	Black Temple	Der Schwarze Tempel	Raid	Schlachtzug			70/70/70/80
+shadowmoonvalley	pfeil	22.7	28.6	Terokkar Forest	Wälder von Terokkar			314	terokkarforest	
+shattrathcity	reise	48.5	42.0	Isle of Quel'Danas	Insel von Quel'Danas	Portal	Portal		sunwell	0
+shattrathcity	reise	55.8	36.5	Alliance Cities	Allianz Städte	Darnassus, Stormwind, Ironforge	Darnassus, Stormwind, Ironforge			1
+shattrathcity	reise	52.2	52.9	Horde Cities	Horde Städte	Thunder Bluff, Orgrimmar, Undercity	Thunder Bluff, Orgrimmar, Undercity			2
+shattrathcity	reise	59.6	46.7	The Exodar	Die Exodar	Portal	Portal		theexodar	1
+shattrathcity	reise	59.2	48.4	Silvermoon City	Silbermond	Portal	Portal		silvermooncity	2
+shattrathcity	pfeil	62.3	7.9	Terokkar Forest	Wälder von Terokkar			10	terokkarforest	
+shattrathcity	pfeil	79.0	57.5	Terokkar Forest	Wälder von Terokkar			131	terokkarforest	
+shattrathcity	pfeil	23.0	49.5	Nagrand	Nagrand	Aldor	Aldor	251	nagrand	
+shattrathcity	pfeil	68.3	65.1	Terokkar Forest	Wälder von Terokkar			137	terokkarforest	
+shattrathcity	pfeil	71.1	21.9	Terokkar Forest	Wälder von Terokkar			28	terokkarforest	
+shattrathcity	pfeil	76.3	43.2	Terokkar Forest	Wälder von Terokkar			91	terokkarforest	
+terokkarforest	dungeon	43.2	65.6	Sethekk Halls	Sethekkhallen	Dungeon	Instanz			69/55/63/80
+terokkarforest	dungeon	36.1	65.6	Auchenai Crypts	Auchenaikrypta	Dungeon	Instanz			67/55/63/80
+terokkarforest	dungeon	39.6	71.0	Shadow Labyrinth	Schattenlabyrinth	Dungeon	Instanz			70/65/63/80
+terokkarforest	dungeon	39.7	60.2	Mana-Tombs	Managruft	Dungeon	Instanz			66/55/63/80
+terokkarforest	pfeil	70.6	49.4	Shadowmoon Valley	Schattenmondtal			137	shadowmoonvalley	
+terokkarforest	pfeil	58.3	19.3	Hellfire Peninsula	Höllenfeuerhalbinsel	Razorthorn Trail	Dornenschlucht-Pfad	74	hellfire	
+terokkarforest	pfeil	20.3	56.3	Nagrand	Nagrand			343	nagrand	
+terokkarforest	pfeil	33.1	6.2	Zangarmarsh	Zangarmarschen			326	zangarmarsh	
+terokkarforest	pfeil	34.8	13.4	Shattrath City	Shattrath Stadt			222	shattrathcity	
+terokkarforest	pfeil	38.2	26.6	Shattrath City	Shattrath Stadt			280	shattrathcity	
+zangarmarsh	dungeon	50.4	40.9	Coilfang Reservoir	Der Echsenkessel	Serpentshrine Cavern (req: 70), Slave Pens (req: 59), / Steamvault (req: 65), Underbog (req: 60)	Höhle des Schlangenschreins (Erfordert: 70), Sklavenunterkünfte (Erfordert: 59), / Dampfkammer (Erfordert: 65), Tiefensumpf (Erfordert: 60)			70/nil/61/80
+zangarmarsh	pfeil	81.2	64.4	Hellfire Peninsula	Höllenfeuerhalbinsel			51	hellfire	
+zangarmarsh	pfeil	82.0	90.8	Terokkar Forest	Wälder von Terokkar			171	terokkarforest	
+zangarmarsh	pfeil	69.6	35.3	Blade's Edge Mountains	Schergrat	Blades' Run	Klingenjagd	51	bladesedgemountains	
+zangarmarsh	pfeil	40.8	31.0	Blade's Edge Mountains	Schergrat	Blade Tooth Canyon	Klingenzahnschlucht	51	bladesedgemountains	
+zangarmarsh	pfeil	21.1	70.5	Nagrand	Nagrand			182	nagrand	
+zangarmarsh	pfeil	67.9	86.9	Nagrand	Nagrand			211	nagrand	
+boreantundra	dungeon	27.6	26.6	The Nexus	Der Nexus	The Nexus (69-73) (req: 67) (sum: 70-80) / The Oculus (79-80) req: 75) (sum: 70-80) / The Eye of Eternity (80) (req: 80)  (sum: 70-80)	Der Nexus (69-73) (Erfordert: 67) (Beschwörung: 70-80) / Das Oculus (79-80) Erfordert: 75) (Beschwörung: 70-80) / Das Auge der Ewigkeit (80) (Erfordert: 80)  (Beschwörung: 70-80)			80
+boreantundra	pfeil	52.5	7.6	Sholazar Basin	Sholazarbecken			10	sholazarbasin	
+boreantundra	pfeil	93.4	35.7	Dragonblight	Drachenöde			79	dragonblight	
+boreantundra	reise	78.9	53.7	Boat to Moa'ki Harbor, Dragonblight	Boot nach Hafen von Moa'ki, Drachenöde				dragonblight	0
+boreantundra	reise	59.7	69.4	Boat to Stormwind, Elwynn Forest	Boot nach Stormwind, Wald von Elwynn				stormwind	1
+boreantundra	reise	41.4	53.6	Zeppelin to Orgrimmar, Durotar	Zeppelin nach Orgrimmar, Durotar				durotar	2
+crystalsongforest	pfeil	47.1	68.4	Dragonblight	Drachenöde			205	dragonblight	
+crystalsongforest	pfeil	58.7	33.7	Icecrown	Eiskrone			5	icecrownglacier	
+crystalsongforest	pfeil	70.4	35.7	The Storm Peaks	Die Sturmgipfel			22	thestormpeaks	
+crystalsongforest	pfeil	93.2	58.4	Zul'Drak	Zul'Drak			96	zuldrak	
+crystalsongforest	pfeil	85.7	44.7	The Storm Peaks	Die Sturmgipfel			343	thestormpeaks	
+crystalsongforest	reise	15.7	42.5	Dalaran	Dalaran	Teleport Crystal	Teleportkristall		dalaran	0
+crystalsongforest	pfeil	36.4	37.6	Dalaran	Dalaran			274	dalaran	
+dalaran	dungeon	66.8	68.2	The Violet Hold	Die Violette Festung	Dungeon	Instanz			77/73/nil/nil
+dalaran	reise	37.8	62.2	Portals	Portale	Stormwind, Ironforge, Darnassus, Exodar, Shattrath	Stormwind, Ironforge, Darnassus, Die Exodar, Shattrath			1
+dalaran	reise	57.8	24.5	Portals	Portale	Orgrimmar, Undercity, Shattrath, Thunder Bluff, Silvermoon	Orgrimmar, Undercity, Shattrath, Thunder Bluff, Silbermond			2
+dalaran	reise	56.0	46.8	Crystalsong Forest	Kristallsangwald	Teleport Crystal	Teleportkristall		crystalsongforest	0
+dalaran	pfeil	80.9	46.6	Crystalsong Forest	Kristallsangwald			96	crystalsongforest	
+dragonblight	raid	59.6	51.1	Wyrmrest Temple	Tempel des Wyrmruh	The Ruby Sanctum (80) (req: 80) (sum: 80) / The Obsidian Sanctum (80) (req: 80) (sum: 80)	Das Rubinheiligtum (80) (Erfordert: 80) (Beschwörung: 80) / Das Obsidiansanktum (80) (Erfordert: 80) (Beschwörung: 80)			80
+dragonblight	raid	87.4	51.1	Naxxramas	Naxxramas	Raid	Schlachtzug			80/77/77/80
+dragonblight	dungeon	26.2	49.6	Azjol-Nerub	Azjol-Nerub	Azjol-Nerub (72-74) (req: 70) (sum: 70-80) / The Old Kingdom (73-75) (req: 71) (sum: 70-80)	Azjol-Nerub (72-74) (Erfordert: 70) (Beschwörung: 70-80) / Das Alte Königreich (73-75) (Erfordert: 71) (Beschwörung: 70-80)			75
+dragonblight	pfeil	92.3	64.4	Grizzly Hills	Grizzlyhügel			85	grizzlyhills	
+dragonblight	pfeil	88.8	24.4	Zul'Drak	Zul'Drak			39	zuldrak	
+dragonblight	pfeil	61.1	10.5	Crystalsong Forest	Kristallsangwald			39	crystalsongforest	
+dragonblight	pfeil	12.4	55.7	Borean Tundra	Boreanische Tundra			251	boreantundra	
+dragonblight	reise	49.6	78.4	Boat to Kamagua, Howling Fjord	Boot nach Kamagua, Heulender Fjord				howlingfjord	0
+dragonblight	reise	47.9	78.7	Boat to Unu'pe, Borean Tundra	Boot nach Unu'pe, Boreanische Tundra				boreantundra	0
+grizzlyhills	dungeon	17.5	27.0	Drak'Tharon Keep	Feste Drak'Tharon	Dungeon	Instanz			76/72/72/80
+grizzlyhills	pfeil	9.8	66.8	Dragonblight	Drachenöde			268	dragonblight	
+grizzlyhills	pfeil	9.6	31.8	Dragonblight	Drachenöde			268	dragonblight	
+grizzlyhills	pfeil	34.0	81.2	Howling Fjord	Heulender Fjord			171	howlingfjord	
+grizzlyhills	pfeil	67.2	69.5	Howling Fjord	Heulender Fjord			177	howlingfjord	
+grizzlyhills	pfeil	87.9	69.7	Howling Fjord	Heulender Fjord			137	howlingfjord	
+grizzlyhills	pfeil	60.1	17.1	Zul'Drak	Zul'Drak			326	zuldrak	
+grizzlyhills	pfeil	44.5	28.0	Zul'Drak	Zul'Drak			320	zuldrak	
+grizzlyhills	pfeil	18.1	30.1	Zul'Drak	Zul'Drak	Drak'Tharon Keep	Feste Drak'Tharon	0	zuldrak	
+howlingfjord	dungeon	58.8	48.3	Utgarde Keep	Burg Utgarde	Dungeon (req: 67) (sum: 68-80)	Instanz (Erfordert: 67) (Beschwörung: 68-80)			72/nil/nil/nil
+howlingfjord	dungeon	57.3	46.8	Utgarde Pinnacle	Spitze von Utgarde	Dungeon (req: 75) (sum: 78-80)	Instanz (Erfordert: 75) (Beschwörung: 78-80)			80/nil/nil/nil
+howlingfjord	pfeil	24.7	11.4	Grizzly Hills	Grizzlyhügel			343	grizzlyhills	
+howlingfjord	pfeil	53.7	2.7	Grizzly Hills	Grizzlyhügel			0	grizzlyhills	
+howlingfjord	pfeil	72.9	2.9	Grizzly Hills	Grizzlyhügel			320	grizzlyhills	
+howlingfjord	reise	23.5	57.8	Boat to Moa'ki Harbor, Dragonblight	Boot nach Hafen von Moa'ki, Drachenöde				dragonblight	0
+howlingfjord	reise	61.3	62.6	Boat to Menethil Harbor, Wetlands	Boot nach Der Hafen von Menethil, Sumpfland				wetlands	1
+howlingfjord	reise	77.7	28.3	Zeppelin to Undercity, Tirisfal Glades	Zeppelin nach Undercity, Tirisfal				tirisfal	2
+icecrownglacier	raid	53.3	85.5	Icecrown Citadel	Eiskronenzitadelle	Raid	Schlachtzug			80/80/nil/nil
+icecrownglacier	dungeon	52.6	89.4	The Frozen Halls	Die Eiskronenzitadelle	The Forge of Souls (80) (req: 78) / The Pit of Saron (80) (req: 78) / The Halls of Reflection (80) (req: 78)	Die Schmiede der Seelen (80) (Erfordert: 78) / Die Grube von Saron (80) (Erfordert: 78) / Die Hallen der Reflexion (80) (Erfordert: 78)			80
+icecrownglacier	dungeon	74.2	20.5	Trial of the Champion	Prüfung des Champions	Dungeon	Instanz			80/80/nil/nil
+icecrownglacier	raid	75.1	21.8	Trial of the Crusader	Prüfung des Kreuzfahrers	Raid	Schlachtzug			80/80/nil/nil
+icecrownglacier	pfeil	89.2	82.2	Crystalsong Forest	Kristallsangwald			165	crystalsongforest	
+icecrownglacier	pfeil	80.7	24.9	The Storm Peaks	Die Sturmgipfel	Head southeast from here and go up the mountain.	Gehe von hier aus nach Südosten und gehe den Berg hinauf.	91	thestormpeaks	
+sholazarbasin	pfeil	31.6	89.5	Borean Tundra	Boreanische Tundra			165	boreantundra	
+thestormpeaks	dungeon	39.6	26.9	Halls of Stone	Hallen des Steins	Dungeon	Instanz			79/73/75/80
+thestormpeaks	dungeon	45.4	21.4	Halls of Lightning	Hall der Blitze	Dungeon	Instanz			80/75/75/80
+thestormpeaks	raid	41.6	17.8	Ulduar	Ulduar	Raid	Schlachtzug			80/80/75/80
+thestormpeaks	pfeil	30.4	93.8	Crystalsong Forest	Kristallsangwald			222	crystalsongforest	
+thestormpeaks	pfeil	37.8	90.2	Crystalsong Forest	Kristallsangwald			154	crystalsongforest	
+thestormpeaks	pfeil	22.2	36.4	Icecrown	Eiskrone	Head down the mountain from here.	Gehe von hier aus den Berg hinunter.	240	icecrownglacier	
+lakewintergrasp	raid	50.5	16.4	Vault of Archavon	Archavons Kammer	Raid	Schlachtzug			80/80/80/80
+zuldrak	dungeon	29.0	83.9	Drak'Tharon Keep	Feste Drak'Tharon	Dungeon	Instanz			76/72/72/80
+zuldrak	dungeon	76.2	21.1	Gundrak	Gundrak	Dungeon	Instanz			78/73/74/80
+zuldrak	dungeon	81.2	28.9	Gundrak (rear entrance)	Gundrak (Hintereingang)	Dungeon	Instanz			78/73/74/80
+zuldrak	pfeil	71.2	78.3	Grizzly Hills	Grizzlyhügel			131	grizzlyhills	
+zuldrak	pfeil	55.2	91.0	Grizzly Hills	Grizzlyhügel			142	grizzlyhills	
+zuldrak	pfeil	29.0	87.1	Grizzly Hills	Grizzlyhügel	Drak'Tharon Keep	Feste Drak'Tharon	177	grizzlyhills	
+zuldrak	pfeil	17.6	85.3	Dragonblight	Drachenöde			222	dragonblight	
+zuldrak	pfeil	12.5	67.1	Crystalsong Forest	Kristallsangwald			268	crystalsongforest	
+zuldrak	reise	74.7	31.4	Caverns of Time	Höhlen der Zeit	Portal from Zephyr	Portal von Zephyr			0

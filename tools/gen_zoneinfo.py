@@ -12,6 +12,8 @@ Quellen (ADR-0008):
   Gatherer/GatherConstants.lua (SkillLevel).
 Liest nur Daten, keinen Programmcode. Die Ausgabe ist reproduzierbar (sortiert).
 """
+import math
+import csv
 import re
 import sys
 from pathlib import Path
@@ -105,7 +107,9 @@ def carbonite_zones(text):
         if key in zones:       # doppelte Karte (z. B. Dalaran-Untergrund)
             continue
         fis = re.search(r'Fis=(\d+)', body)
-        zones[key] = dict(fis=int(fis.group(1)) if fis else None, cit='Cit=true' in body)
+        nam = re.search(r'Nam="([^"]*)"', body)
+        zones[key] = dict(fis=int(fis.group(1)) if fis else None, cit='Cit=true' in body,
+                          nam=nam.group(1) if nam else None)
     return zones
 
 
@@ -160,6 +164,20 @@ def span(counts, mapping, sk):
     return (lo, hi)
 
 
+def german_names(carbonite_path):
+    """{englisch: deutsch} aus Carbonite/Localization.lua (deDE-Block)."""
+    text = read(Path(carbonite_path).parent / 'Localization.lua')
+    block = text[text.index('GetLocale() == "deDE"'):text.index('GetLocale() == "frFR"')]
+    out = {}
+    for en, de in re.findall(r'\["([^"]+)"\]\s*=\s*"((?:[^"\\]|\\.)*)"', block):
+        raw = re.sub(r'\\(\d{1,3})', lambda m: chr(int(m.group(1))), de)
+        try:
+            out[en] = raw.encode('latin-1').decode('utf-8')
+        except UnicodeError:
+            out[en] = raw
+    return out
+
+
 def lua_range(r):
     return '{%d,%d}' % r
 
@@ -207,6 +225,18 @@ def main():
             sys.exit('OVERRIDES nennt unbekannte Karte: %s' % key)
         info[key].update(fields)
 
+    de = german_names(carbonite)
+    for key, z in zones.items():
+        if z['nam'] and key in info:
+            info[key]['nm'] = (z['nam'], de.get(z['nam'], z['nam']))
+    # Zonenuebergaenge (R-13): Pfeile aus Leatrix Maps (tools/extract_leatrix.py, ADR-0008/0010)
+    with open(Path(__file__).parent / 'data' / 'leatrix.tsv', encoding='utf-8', newline='') as f:
+        for r in csv.DictReader(f, delimiter='\t'):
+            if r['art'] != 'pfeil' or r['zone'] not in info or r['ziel'] not in info:
+                continue
+            info[r['zone']].setdefault('exits', []).append(
+                (float(r['x']), float(r['y']), r['ziel'], int(r['drehung']), r['unterzeile'], r['unterzeile_de'] or r['unterzeile']))
+
     out = ['-- Automatisch erzeugt (tools/gen_zoneinfo.py) aus Carbonite 3.34, GatherMate_Data und Gatherer. Nicht von Hand aendern.',
            'TerraZoomInfo = {']
     for key in sorted(info):
@@ -222,6 +252,10 @@ def main():
             parts.append('herb=' + lua_range(e['herb']))
         if 'mine' in e:
             parts.append('mine=' + lua_range(e['mine']))
+        if 'nm' in e:
+            parts.append('nm={"%s","%s"}' % e['nm'])
+        if 'exits' in e:
+            parts.append('exits={%s}' % ','.join('{%s,%s,"%s",%d%s}' % (x, y, t, r, (',"%s","%s"' % (sen, sde)) if sen else '') for x, y, t, r, sen, sde in sorted(e['exits'], key=lambda v: (v[2], v[0]))))
         out.append('["%s"]={%s},' % (key, ','.join(parts)))
     out.append('}')
     Path(dst).write_text('\n'.join(out) + '\n', encoding='utf-8', newline='\n')

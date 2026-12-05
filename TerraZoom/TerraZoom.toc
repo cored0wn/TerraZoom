@@ -10,5 +10,6 @@
 TerraZoom_Data.lua
 TerraZoom_Info.lua
 TerraZoom_Zoom.lua
+TerraZoom_Pfeile.lua
 TerraZoom_Gebiet.lua
 TerraZoom.lua
