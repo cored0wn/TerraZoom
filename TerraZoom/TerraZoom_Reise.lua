@@ -245,21 +245,27 @@ function G.Command(arg)
         msg(format("Karte=%s, Fraktion=%s (%s), Eintraege=%d, Buttons=%d, sichtbar=%d, pois=%s fly=%s dun=%s boat=%s, Strata=%s",
             tostring(key), tostring(myFaction()), tostring(UnitFactionGroup("player")), list and #list or 0, #buttons, shown,
             tostring(db.pois), tostring(db.poifly), tostring(db.poidun), tostring(db.poiboat), holder:GetFrameStrata()))
-        local gp = GathererMapOverlayParent
-        msg(format("Ebenen: Kartenflaeche %s/%d, Gatherer %s/%s, TerraZoom-Halter %s/%d, erster Button %s",
-            WorldMapButton:GetFrameStrata(), WorldMapButton:GetFrameLevel(),
-            gp and gp:GetFrameStrata() or "-", gp and tostring(gp:GetFrameLevel()) or "-",
-            holder:GetFrameStrata(), holder:GetFrameLevel(),
-            buttons[1] and (buttons[1]:GetFrameStrata() .. "/" .. buttons[1]:GetFrameLevel()) or "-"))
-        for _, ch in ipairs({ WorldMapButton:GetChildren() }) do
-            local nm = ch:GetName()
-            if nm and ch:IsShown() then msg(format("  Kind von WorldMapButton: %s %s/%d", nm, ch:GetFrameStrata(), ch:GetFrameLevel())) end
-        end
         for i, b in ipairs(buttons) do
             if b:IsShown() then
                 local x, y = b.anchor:GetCenter()
                 msg(format("  %d: %s %s tex=%s unbekannt=%s Position=%.0f,%.0f Groesse=%.0f", i, tostring(b.poi[1]), tostring(b.poi[8]),
                     tostring(b.tex:GetTexture()), tostring(b.unknown), x or -1, y or -1, b:GetWidth() * b:GetScale()))
+            end
+        end
+        local gp = GathererMapOverlayParent
+        local g1 = GatherMain1
+        msg(format("EBENEN: Karte %s/%d, Gatherer-Halter %s/%s, Gatherer-Button %s/%s, TerraZoom-Halter %s/%d, Button %s",
+            WorldMapButton:GetFrameStrata(), WorldMapButton:GetFrameLevel(),
+            gp and gp:GetFrameStrata() or "-", gp and tostring(gp:GetFrameLevel()) or "-",
+            g1 and g1:GetFrameStrata() or "-", g1 and tostring(g1:GetFrameLevel()) or "-",
+            holder:GetFrameStrata(), holder:GetFrameLevel(),
+            buttons[1] and (buttons[1]:GetFrameStrata() .. "/" .. buttons[1]:GetFrameLevel()) or "-"))
+        local seen = 0
+        for _, ch in ipairs({ WorldMapButton:GetChildren() }) do
+            local nm = ch:GetName()
+            if nm and ch:IsShown() and seen < 6 and not strfind(nm, "^GatherMatePin") then
+                seen = seen + 1
+                msg(format("  Kind von WorldMapButton: %s %s/%d", nm, ch:GetFrameStrata(), ch:GetFrameLevel()))
             end
         end
         return
