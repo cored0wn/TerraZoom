@@ -101,7 +101,8 @@ end
 local function neighbors(key, z, box)
     local out = {}
     for k, n in pairs(D.zones) do
-        if k ~= key and n.set == z.set then
+        -- Stadtkarten (eigene Gemaelde mit Rahmen) passen nicht ins Gelaende: dort bleibt das Bild der umgebenden Zone
+        if k ~= key and n.set == z.set and not n.cit then
             local r = { (n.x - z.x) / z.w, (n.y - z.y) / z.h, (n.x + n.w - z.x) / z.w, (n.y + n.h - z.y) / z.h }
             if intersect(r, box) then out[#out + 1] = { k, n, r } end
         end
