@@ -23,6 +23,7 @@ local defaults = {
     dots = true,     -- QuestHelper-Wegpunkt-Punkte auf dem Gelaende aufhellen
     zoomstep = 0.1,  -- Zoomfaktor je Mausradraste (R-17)
     maxzoom = 4,     -- groesster Zoom (R-17)
+    homezoom = 0.6,  -- Grundansicht einer Zonenkarte: <1 zeigt die Nachbarzonen ringsum (R-16), 1 = nur die Zone
 }
 
 -- Weiche Raender: vergroesserte, schwaechere Kopien der erkundeten Bereiche unter der scharfen Kopie
@@ -475,6 +476,9 @@ SlashCmdList["TERRAZOOM"] = function(input)
         db.soft = min(max(num, 0), 2)
     elseif cmd == "zoomstep" and num then
         db.zoomstep = min(max(num, 0.05), 0.5)
+    elseif cmd == "home" and num then
+        db.homezoom = min(max(num, 0.4), 1)
+        if TerraZoomZoom and TerraZoomZoom.Home then TerraZoomZoom.Home() end
     elseif cmd == "maxzoom" and num then
         db.maxzoom = min(max(num, 2), 8)
     elseif cmd == "reveal" then
@@ -500,7 +504,7 @@ SlashCmdList["TERRAZOOM"] = function(input)
         msg(TerraZoomNachbarn.Debug())
         return
     else
-        msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz arrows on|off, /tz info on|off, /tz skills on|off|all, /tz pois on|off|fly|dun|boat|portal|inn|known, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz debug")
+        msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz arrows on|off, /tz info on|off, /tz skills on|off|all, /tz pois on|off|fly|dun|boat|portal|inn|known, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz home <0.4-1>, /tz debug")
     end
     lastSig, currentAlpha = nil, -1
     msg(format("Abdunklung %.2f, Weichheit %.2f, Gelaende-Helligkeit Unerkundetes %.2f, Zoom ab %.2f / voll %.2f, nichts abdunkeln: %s, Gelaende immer: %s, QH-Punkte aufhellen: %s, Zoomschritt %.2f, maximaler Zoom %.1f",

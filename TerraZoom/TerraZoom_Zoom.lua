@@ -130,15 +130,31 @@ local function checkOutside()
     if h < -0.5 or v < -0.5 or h > scroll.maxX + 0.5 or v > scroll.maxY + 0.5 then outside = true end
 end
 
+-- Grundansicht: auf Zonenkarten der Zoom aus db.homezoom (verkleinert, Nachbarzonen ringsum), sonst 1,0
+local function homeScale()
+    local zone = GetCurrentMapZone()
+    local h = db and db.homezoom or 1
+    if zone and zone > 0 and h < 1 then return max(OUT_ZOOM, h) end
+    return MIN_ZOOM
+end
+
 local function resetZoom()
     if not scroll then return end
-    setDetailFrameScale(MIN_ZOOM)
-    scroll:SetHorizontalScroll(0)
-    scroll:SetVerticalScroll(0)
-    scroll.zoomedIn = false
-    outside = false
+    local s = homeScale()
+    setDetailFrameScale(s)
     updateRange()
+    -- verkleinert: Karte in der Mitte der Kartenflaeche
+    local ex = max(0, scroll:GetWidth() / s - WorldMapDetailFrame:GetWidth()) / 2
+    local ey = max(0, scroll:GetHeight() / s - WorldMapDetailFrame:GetHeight()) / 2
+    scroll:SetHorizontalScroll(-ex)
+    scroll:SetVerticalScroll(-ey)
+    scroll.zoomedIn = false
+    outside = s < MIN_ZOOM
     afterScrollOrPan()
+end
+
+function Z.Home()
+    resetZoom()
 end
 
 local function setupWorldMapFrame()
@@ -614,10 +630,7 @@ function Z.Init(d)
         local key = mapKey()
         if key ~= lastMapKey then
             lastMapKey = key
-            if WorldMapDetailFrame:GetScale() ~= MIN_ZOOM or scroll.zoomedIn or outside
-                or scroll:GetHorizontalScroll() ~= 0 or scroll:GetVerticalScroll() ~= 0 then
-                resetZoom()
-            end
+            resetZoom()
         end
     end)
 end
