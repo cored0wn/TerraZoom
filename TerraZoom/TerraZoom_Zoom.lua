@@ -6,7 +6,8 @@ local Z = {}
 TerraZoomZoom = Z
 
 local ASSETS = "Interface\\AddOns\\TerraZoom\\assets\\"
-local MIN_ZOOM = 1.0
+local MIN_ZOOM = 1.0      -- Grundzustand: Zone füllt die Kartenfläche
+local OUT_ZOOM = 0.4     -- kleinster Zoom: Karte verkleinert, Nachbargelände ringsum sichtbar (R-16)
 local MINI_MIN_ZOOM, MINI_MAX_ZOOM, MINI_ZOOM_STEP = 1.0, 3.0, 0.1   -- Ctrl+Rad im Fenstermodus
 local PLAYER_ARROW_SIZE = 36
 Z.MARGIN = 2.0     -- R-16: so weit (Anteil der Kartengroesse) darf die Karte ueber den Zonenrand hinaus verschoben werden
@@ -202,7 +203,11 @@ end
 -- erlaubter Scrollbereich: bis zu einer halben Kartenbreite/-hoehe ueber den Rand hinaus (R-16)
 local function panLimits()
     local mx, my = WorldMapDetailFrame:GetWidth() * Z.MARGIN, WorldMapDetailFrame:GetHeight() * Z.MARGIN
-    return -mx, scroll.maxX + mx, -my, scroll.maxY + my
+    -- verkleinert (Zoom < 1) ist der sichtbare Ausschnitt größer als die Karte: zusätzlicher Spielraum nach links/oben
+    local s = WorldMapDetailFrame:GetScale()
+    local ex = max(0, scroll:GetWidth() / s - WorldMapDetailFrame:GetWidth())
+    local ey = max(0, scroll:GetHeight() / s - WorldMapDetailFrame:GetHeight())
+    return -mx - ex, scroll.maxX + mx, -my - ey, scroll.maxY + my
 end
 
 -- sichtbarer Kartenausschnitt als Bruchteile der Detailkarte: links, oben, rechts, unten
@@ -459,17 +464,21 @@ local function onMouseWheel(self, delta)
     local frameY = self:GetTop() - cursorY
 
     local oldScale = WorldMapDetailFrame:GetScale()
-    local newScale = min(db.maxzoom, max(MIN_ZOOM, oldScale * (1.0 + delta * db.zoomstep)))
+    local newScale = min(db.maxzoom, max(OUT_ZOOM, oldScale * (1.0 + delta * db.zoomstep)))
+    -- bei 1,0 einrasten, damit man den Grundzustand treffen kann; erst der nächste Schritt geht darunter
+    if (oldScale > MIN_ZOOM and newScale < MIN_ZOOM) or (oldScale < MIN_ZOOM and newScale > MIN_ZOOM) then
+        newScale = MIN_ZOOM
+    end
 
     setDetailFrameScale(newScale)
 
     updateRange()
-    self.zoomedIn = WorldMapDetailFrame:GetScale() > MIN_ZOOM
+    self.zoomedIn = WorldMapDetailFrame:GetScale() ~= MIN_ZOOM
 
     -- der Punkt unter dem Mauszeiger bleibt an seiner Stelle
     local centerX = oldScrollH + frameX / oldScale
     local centerY = oldScrollV + frameY / oldScale
-    if newScale <= MIN_ZOOM then
+    if newScale == MIN_ZOOM then
         self:SetHorizontalScroll(0)
         self:SetVerticalScroll(0)
         outside = false
@@ -477,6 +486,7 @@ local function onMouseWheel(self, delta)
         local minX, maxX, minY, maxY = panLimits()
         self:SetHorizontalScroll(max(minX, min(centerX - frameX / newScale, maxX)))
         self:SetVerticalScroll(max(minY, min(centerY - frameY / newScale, maxY)))
+        if newScale < MIN_ZOOM then outside = true end
         checkOutside()
     end
     afterScrollOrPan()
