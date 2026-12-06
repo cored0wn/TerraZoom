@@ -72,10 +72,12 @@ local function onTaxiMap()
         local hit
         for zone, list in pairs(P) do
             for _, p in ipairs(list) do
-                if poiName(p) == name then hit = { zone, p } end
+                local pn = poiName(p)
+                -- Flugknoten heissen "Ort" oder "Ort, Gebiet"
+                if p[1] == "fly" and name and (name == pn or name:sub(1, #pn + 2) == pn .. ", ") then hit = { zone, p } end
             end
         end
-        if hit then tally[hit[2][5]] = (tally[hit[2][5]] or 0) + 1 end
+        if hit and hit[2][5] ~= "out" then tally[hit[2][5]] = (tally[hit[2][5]] or 0) + 1 end
         nodes[#nodes + 1] = { name = name, x = x, y = y, known = typ ~= "NONE", hit = hit }
     end
     local cont, most = nil, 0
@@ -90,7 +92,7 @@ local function onTaxiMap()
             local best = TOLERANCE * TOLERANCE
             for zone, list in pairs(P) do
                 for _, p in ipairs(list) do
-                    if p[5] == cont then
+                    if p[1] == "fly" and (p[5] == cont or p[5] == "out") then
                         local d = (p[6] - n.x) ^ 2 + (p[7] - n.y) ^ 2
                         if d < best then best, hit = d, { zone, p } end
                     end
