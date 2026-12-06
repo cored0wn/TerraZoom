@@ -21,6 +21,6 @@ read_globals = {
   "ShowWorldMapArrowFrame", "PositionWorldMapArrowFrame", "UpdateWorldMapArrowFrames", "UpdateMapHighlight",
   "WorldMap_GetVehicleTexture", "WorldMapButton_OnClick", "WorldMapFrame_UpdateQuests", "WorldMapFrame_OnEvent",
   "WorldMapFrame_SelectQuestById", "WorldMapFrame_SelectQuestFrame",
-  "GetLocale", "NumTaxiNodes", "TaxiNodeName", "TaxiNodePosition", "TaxiNodeGetType", "UnitFactionGroup", "GetRealmName", "UnitName", "GameTooltip", "UnitLevel", "GetQuestGreenRange", "GetNumSkillLines", "GetSkillLineInfo", "GetMapZones",
+  "GetLocale", "IsInInstance", "GetRealZoneText", "GetZoneText", "AtlasMaps", "NumTaxiNodes", "TaxiNodeName", "TaxiNodePosition", "TaxiNodeGetType", "UnitFactionGroup", "GetRealmName", "UnitName", "GameTooltip", "UnitLevel", "GetQuestGreenRange", "GetNumSkillLines", "GetSkillLineInfo", "GetMapZones",
   "floor", "abs", "ceil", "min", "max", "mod", "strlower", "strmatch", "strsplit", "format", "tinsert",
 }

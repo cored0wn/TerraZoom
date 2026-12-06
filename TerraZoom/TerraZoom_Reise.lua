@@ -196,7 +196,7 @@ local function showFloor(i)
     if #list > 1 then f.prev:Show() f.next:Show() else f.prev:Hide() f.next:Hide() end
 end
 
-local function openDungeonMap(p)
+local function openDungeonMap(p, auto)
     local list = dungeonMaps(p)
     if not list then return end
     if not mapFrame then
@@ -239,7 +239,7 @@ local function openDungeonMap(p)
         mapFrame = f
     end
     if mapFrame:IsShown() and mapFrame.poi == p then
-        mapFrame:Hide()
+        if not auto then mapFrame:Hide() end
         return
     end
     mapFrame.poi = p
@@ -248,6 +248,48 @@ local function openDungeonMap(p)
     mapFrame.title:SetText(strmatch(name, "^[^,]+") or name)
     showFloor(1)
     mapFrame:Show()
+end
+
+-- Name fuer den Vergleich: klein, ohne Artikel, Klammerzusatz und Satzzeichen
+local function normName(n)
+    n = strlower(n or ""):gsub("%s*%b()", ""):gsub("^the ", ""):gsub("^die ", ""):gsub("^der ", ""):gsub("^das ", "")
+    return (n:gsub("[%s%p]", ""))
+end
+
+-- Dungeon-Symbol zur Instanz, in der der Charakter gerade ist (Zonenname gegen Namen der Symbole, sonst gegen Atlas)
+local function currentInstancePoi()
+    local inInstance, kind = IsInInstance()
+    if not inInstance or (kind ~= "party" and kind ~= "raid") then return nil end
+    local zone = normName(GetRealZoneText and GetRealZoneText() or GetZoneText())
+    if zone == "" then return nil end
+    for _, list in pairs(P) do
+        for _, p in ipairs(list) do
+            if (p[1] == "dun" or p[1] == "raid") and dungeonMaps(p) and (normName(p[8]) == zone or normName(p[9]) == zone) then
+                return p
+            end
+        end
+    end
+    -- Atlas kennt die Namen in der Spielsprache: Karte mit passendem Namen suchen, Symbol ueber die Kartendatei finden
+    if AtlasMaps then
+        for key, a in pairs(AtlasMaps) do
+            local n = a.ZoneName and a.ZoneName[1] and normName(a.ZoneName[1])
+            if n and n == zone then
+                for _, list in pairs(P) do
+                    for _, p in ipairs(list) do
+                        local files = (p[1] == "dun" or p[1] == "raid") and dungeonMaps(p)
+                        for _, f in ipairs(files or {}) do
+                            if f == key then return p end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+local function autoOpenInstanceMap()
+    local p = currentInstancePoi()
+    if p then openDungeonMap(p, true) end
 end
 
 local function getButton(i)
@@ -367,6 +409,10 @@ function G.Init(savedVars)
         local want = WorldMapButton:GetFrameLevel() + LEVEL_ABOVE
         if holder:GetFrameLevel() ~= want then holder:SetFrameLevel(want) end
         refresh()
+    end)
+    -- in einer Instanz zeigt das Oeffnen der Weltkarte gleich die Instanzkarte
+    WorldMapFrame:HookScript("OnShow", function()
+        if db.pois and db.poidun then autoOpenInstanceMap() end
     end)
     local ev = CreateFrame("Frame")
     ev:RegisterEvent("TAXIMAP_OPENED")
