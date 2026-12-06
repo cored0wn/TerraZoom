@@ -30,7 +30,7 @@ for f in files:
             r = subprocess.run(args, capture_output=True, text=True)
             if r.returncode != 0:
                 errors.append(f"Syntaxfehler in {f}: {r.stderr.strip()}")
-        if f not in ("TerraZoom_Data.lua", "TerraZoom_Info.lua", "TerraZoom_Pois.lua", "TerraZoom_Kontinente.lua"):
+        if f not in ("TerraZoom_Data.lua", "TerraZoom_Info.lua", "TerraZoom_Pois.lua"):
             src = path.read_text(encoding="utf-8")
             for pat, msg in ((r"\bgoto\b", "goto gibt es in Lua 5.1 nicht"),
                              (r"table\.unpack", "table.unpack gibt es in Lua 5.1 nicht (unpack nutzen)"),

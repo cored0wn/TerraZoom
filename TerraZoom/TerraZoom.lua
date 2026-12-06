@@ -446,7 +446,6 @@ local function init()
     else
         TerraZoomZoom.Init(db)
         TerraZoomNachbarn.Init(db)
-        TerraZoomWelt.Init(db)
     end
 
     -- Der Update-Takt laeuft auf einem eigenen, immer sichtbaren Frame
@@ -490,9 +489,6 @@ SlashCmdList["TERRAZOOM"] = function(input)
         return
     elseif cmd == "arrows" then
         TerraZoomPfeile.Command(arg)
-    elseif cmd == "welt" then
-        TerraZoomWelt.Command(arg)
-        return
     elseif cmd == "pois" then
         TerraZoomReise.Command(arg)
         return
@@ -502,10 +498,9 @@ SlashCmdList["TERRAZOOM"] = function(input)
             tostring(mapFile), tostring(z ~= nil), WorldMapDetailFrame:GetScale() or 0, currentAlpha,
             stats.overlays, tostring(darkOn), #olTex, #haloTex, #baseTex, #expTex, tostring(frameShown)))
         msg(TerraZoomNachbarn.Debug())
-        msg(TerraZoomWelt.Debug())
         return
     else
-        msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz arrows on|off, /tz info on|off, /tz skills on|off|all, /tz welt 0|1|2|3, /tz pois on|off|fly|dun|boat|portal|inn|known, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz debug")
+        msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz arrows on|off, /tz info on|off, /tz skills on|off|all, /tz pois on|off|fly|dun|boat|portal|inn|known, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz debug")
     end
     lastSig, currentAlpha = nil, -1
     msg(format("Abdunklung %.2f, Weichheit %.2f, Gelaende-Helligkeit Unerkundetes %.2f, Zoom ab %.2f / voll %.2f, nichts abdunkeln: %s, Gelaende immer: %s, QH-Punkte aufhellen: %s, Zoomschritt %.2f, maximaler Zoom %.1f",
