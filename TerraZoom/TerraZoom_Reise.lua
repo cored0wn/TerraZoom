@@ -113,6 +113,143 @@ local function onTaxiMap()
     end
 end
 
+local DUNGEON_MAPS = {   -- englischer Name (ohne "(side entrance)") -> Atlas-Kartendateien (Interface\AddOns\Atlas\Images\Maps)
+    ["Ahn'Qiraj"] = { "TheTempleofAhnQiraj", "TheRuinsofAhnQiraj" },
+    ["Auchenai Crypts"] = { "AuchindounEnt", "AuchAuchenaiCrypts" },
+    ["Azjol-Nerub"] = { "AzjolNerub", "AhnKahet" },
+    ["Black Temple"] = { "BlackTempleStart", "BlackTempleBasement", "BlackTempleTop" },
+    ["Blackfathom Deeps"] = { "BlackfathomDeepsEnt", "BlackfathomDeeps" },
+    ["Blackrock Mountain"] = { "BlackrockSpireEnt", "BlackrockDepths", "BlackrockSpireLower", "BlackrockSpireUpper", "MoltenCore", "BlackwingLair" },
+    ["Caverns of Time"] = { "CoTEnt", "CoTOldHillsbrad", "CoTBlackMorass", "CoTHyjal", "CoTOldStratholme" },
+    ["Coilfang Reservoir"] = { "CoilfangReservoirEnt", "CFRTheSlavePens", "CFRTheUnderbog", "CFRTheSteamvault", "CFRSerpentshrineCavern" },
+    ["Dire Maul (East)"] = { "DireMaulEnt", "DireMaulEast" },
+    ["Dire Maul (North)"] = { "DireMaulEnt", "DireMaulNorth" },
+    ["Dire Maul (West)"] = { "DireMaulEnt", "DireMaulWest" },
+    ["Drak'Tharon Keep"] = { "DrakTharonKeep" },
+    ["Gnomeregan"] = { "GnomereganEnt", "Gnomeregan" },
+    ["Gruul's Lair"] = { "GruulsLair" },
+    ["Gundrak"] = { "Gundrak" },
+    ["Halls of Lightning"] = { "UlduarHallsofLightning" },
+    ["Halls of Stone"] = { "UlduarHallsofStone" },
+    ["Hellfire Ramparts"] = { "HCEnt", "HCHellfireRamparts" },
+    ["The Blood Furnace"] = { "HCEnt", "HCBloodFurnace" },
+    ["The Shattered Halls"] = { "HCEnt", "HCTheShatteredHalls" },
+    ["Magtheridon's Lair"] = { "HCMagtheridonsLair" },
+    ["Icecrown Citadel"] = { "IcecrownCitadelA", "IcecrownCitadelB", "IcecrownCitadelC" },
+    ["Karazhan"] = { "KarazhanEnt", "KarazhanStart", "KarazhanEnd" },
+    ["Magisters' Terrace"] = { "MagistersTerrace" },
+    ["Mana-Tombs"] = { "AuchindounEnt", "AuchManaTombs" },
+    ["Sethekk Halls"] = { "AuchindounEnt", "AuchSethekkHalls" },
+    ["Shadow Labyrinth"] = { "AuchindounEnt", "AuchShadowLabyrinth" },
+    ["Maraudon"] = { "MaraudonEnt", "Maraudon" },
+    ["Naxxramas"] = { "Naxxramas" },
+    ["Onyxia's Lair"] = { "OnyxiasLair" },
+    ["Ragefire Chasm"] = { "RagefireChasm" },
+    ["Razorfen Downs"] = { "RazorfenDowns" },
+    ["Razorfen Kraul"] = { "RazorfenKraul" },
+    ["Scarlet Monastery"] = { "SMEnt", "SMGraveyard", "SMLibrary", "SMArmory", "SMCathedral" },
+    ["Scholomance"] = { "Scholomance" },
+    ["Shadowfang Keep"] = { "ShadowfangKeep" },
+    ["Stratholme (Main Gate)"] = { "Stratholme" },
+    ["Stratholme (Service Gate)"] = { "Stratholme" },
+    ["Sunwell Plateau"] = { "SunwellPlateau" },
+    ["Temple of Atal'Hakkar"] = { "TheSunkenTempleEnt", "TheSunkenTemple" },
+    ["The Arcatraz"] = { "TempestKeepArcatraz" },
+    ["The Botanica"] = { "TempestKeepBotanica" },
+    ["The Mechanar"] = { "TempestKeepMechanar" },
+    ["The Eye"] = { "TempestKeepTheEye" },
+    ["The Deadmines"] = { "TheDeadminesEnt", "TheDeadmines" },
+    ["The Frozen Halls"] = { "FHTheForgeOfSouls", "FHPitOfSaron", "FHHallsOfReflection" },
+    ["The Nexus"] = { "TheNexus", "TheOculus", "TheEyeOfEternity" },
+    ["The Stockade"] = { "TheStockade" },
+    ["The Violet Hold"] = { "VioletHold" },
+    ["Trial of the Champion"] = { "TrialOfTheChampion" },
+    ["Trial of the Crusader"] = { "TrialOfTheCrusader" },
+    ["Uldaman"] = { "UldamanEnt", "Uldaman" },
+    ["Ulduar"] = { "UlduarA", "UlduarB", "UlduarC", "UlduarD", "UlduarE" },
+    ["Utgarde Keep"] = { "UtgardeKeep" },
+    ["Utgarde Pinnacle"] = { "UtgardePinnacle" },
+    ["Vault of Archavon"] = { "VaultOfArchavon" },
+    ["Wailing Caverns"] = { "WailingCavernsEnt", "WailingCaverns" },
+    ["Wyrmrest Temple"] = { "ObsidianSanctum", "RubySanctum" },
+    ["Zul'Aman"] = { "ZulAman" },
+    ["Zul'Farrak"] = { "ZulFarrak" },
+    ["Zul'Gurub"] = { "ZulGurub" },
+}
+
+-- Dungeon-Karte (R-21): Klick auf ein Dungeon-/Schlachtzugsymbol zeigt die Karten aus dem Addon Atlas (optional, wird nicht mitgeliefert)
+local mapFrame
+
+local function dungeonMaps(p)
+    local en = p[8]:gsub(" %(side entrance%)$", ""):gsub(" %(rear entrance%)$", "")
+    return DUNGEON_MAPS[en]
+end
+
+local function showFloor(i)
+    local f = mapFrame
+    local list = f.list
+    f.index = ((i - 1) % #list) + 1
+    local ok = f.tex:SetTexture("Interface\\AddOns\\Atlas\\Images\\Maps\\" .. list[f.index])
+    if ok then f.missing:Hide() else f.missing:Show() end
+    if ok then f.tex:Show() else f.tex:Hide() end
+    f.count:SetText(#list > 1 and format("%d / %d", f.index, #list) or "")
+    if #list > 1 then f.prev:Show() f.next:Show() else f.prev:Hide() f.next:Hide() end
+end
+
+local function openDungeonMap(p)
+    local list = dungeonMaps(p)
+    if not list then return end
+    if not mapFrame then
+        local f = CreateFrame("Frame", "TerraZoomDungeonMap", WorldMapFrame)
+        f:SetFrameStrata("DIALOG")
+        f:SetWidth(544)
+        f:SetHeight(584)
+        f:SetPoint("CENTER", WorldMapFrame, "CENTER", 0, 0)
+        f:EnableMouse(true)
+        f:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background", edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+            tile = true, tileSize = 32, edgeSize = 32, insets = { left = 11, right = 12, top = 12, bottom = 11 } })
+        f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        f.title:SetPoint("TOP", f, "TOP", 0, -14)
+        f.tex = f:CreateTexture(nil, "ARTWORK")
+        f.tex:SetWidth(512)
+        f.tex:SetHeight(512)
+        f.tex:SetPoint("TOP", f, "TOP", 0, -36)
+        f.missing = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        f.missing:SetPoint("CENTER", f, "CENTER", 0, 0)
+        f.missing:SetWidth(400)
+        f.missing:SetText(de and "Die Dungeon-Karten stammen aus dem Addon Atlas. Es ist nicht installiert oder aktiviert."
+            or "Dungeon maps come from the Atlas addon, which is not installed or enabled.")
+        f.count = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        f.count:SetPoint("BOTTOM", f, "BOTTOM", 0, 16)
+        f.prev = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+        f.prev:SetWidth(32)
+        f.prev:SetHeight(22)
+        f.prev:SetText("<")
+        f.prev:SetPoint("RIGHT", f.count, "LEFT", -20, 0)
+        f.prev:SetScript("OnClick", function() showFloor(f.index - 1) end)
+        f.next = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+        f.next:SetWidth(32)
+        f.next:SetHeight(22)
+        f.next:SetText(">")
+        f.next:SetPoint("LEFT", f.count, "RIGHT", 20, 0)
+        f.next:SetScript("OnClick", function() showFloor(f.index + 1) end)
+        local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+        close:SetPoint("TOPRIGHT", f, "TOPRIGHT", -4, -4)
+        f:Hide()
+        mapFrame = f
+    end
+    if mapFrame:IsShown() and mapFrame.poi == p then
+        mapFrame:Hide()
+        return
+    end
+    mapFrame.poi = p
+    mapFrame.list = list
+    local name = poiName(p)
+    mapFrame.title:SetText(strmatch(name, "^[^,]+") or name)
+    showFloor(1)
+    mapFrame:Show()
+end
+
 local function getButton(i)
     local b = buttons[i]
     if b then return b end
@@ -139,12 +276,18 @@ local function getButton(i)
         end
         local lab = LABEL[self.poi[1]]
         if lab then GameTooltip:AddLine(de and lab[1] or lab[2], 0.5, 0.5, 0.5) end
+        if (self.poi[1] == "dun" or self.poi[1] == "raid") and dungeonMaps(self.poi) then
+            GameTooltip:AddLine(de and "Klick: Dungeon-Karte" or "Click: dungeon map", 0.5, 0.8, 1)
+        end
         if self.unknown then
             GameTooltip:AddLine(de and "Noch nicht entdeckt" or "Not yet discovered", 0.2, 1, 0.2)
         end
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    b:SetScript("OnClick", function(self)
+        if self.poi and (self.poi[1] == "dun" or self.poi[1] == "raid") then openDungeonMap(self.poi) end
+    end)
     buttons[i] = b
     return b
 end
