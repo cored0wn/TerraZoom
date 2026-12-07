@@ -24,6 +24,7 @@ Kontext: Ersatz für die Kartenansicht von Carbonite, ohne dessen restliche Funk
 | R-18 | Alle Einstellungen sind im Spiel-Menü (Interface → AddOns → TerraZoom) einstellbar, ohne den Chat; die `/tz`-Befehle bleiben bestehen. | geplant (0.4) |
 | R-19 | Optional (Einstellung, Standard aus) bleibt der Zoom-Level samt Verschiebung beim Schließen und erneuten Öffnen der Karte erhalten. | geplant (0.4) |
 | R-20 | Auf der Weltkarte werden Reisepunkte markiert: Flugpunkte, Gasthäuser und Zeppelin-/Schiffsanlegestellen, mit Name im Tooltip (Dungeons mit Stufenbereich, Schlachtzüge mit Stufe), je Gruppe abschaltbar. Bei Flugpunkten zeigt ein grünes Ausrufezeichen, dass der Charakter sie noch nicht entdeckt hat. | teilweise (Flugpunkte im Test, Gasthäuser und Schiffe offen) |
+| R-22 | Ist das lokal erzeugte Datenaddon `TerraZoom_Weltkarte` vorhanden, zeigen die enthaltenen Zonen (zunächst Kalimdor) eine durchgehende Karte statt Zonenbild und Nachbarzonen; Unerkundetes ist abgedunkelt, erkundete Bereiche sind hell. Abschaltbar mit `/tz welt`. Ohne das Datenaddon ändert sich nichts. ([ADR-0012](../adr/0012-durchgehende-weltkarte.md)) | in Erprobung |
 
 ## Planung 0.4
 

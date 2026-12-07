@@ -20,6 +20,7 @@ local defaults = {
     dim = 0.4,       -- Helligkeit des Gelaendes in nicht erkundeten Bereichen beim Hineinzoomen
     reveal = false,  -- true: nichts abdunkeln
     always = false,  -- true: Gelaende immer zeigen, unabhaengig vom Zoom
+    welt = true,     -- durchgehende Weltkarte, falls TerraZoom_Weltkarte vorhanden ist (R-22)
     dots = true,     -- QuestHelper-Wegpunkt-Punkte auf dem Gelaende aufhellen
     zoomstep = 0.1,  -- Zoomfaktor je Mausradraste (R-17)
     maxzoom = 4,     -- groesster Zoom (R-17)
@@ -213,7 +214,7 @@ local function signature()
     local z, mapFile = currentZone()
     if not z then return "none" end
     return table.concat({ mapFile, realOverlayCount(), floor(WorldMapDetailFrame:GetWidth()),
-        floor(WorldMapDetailFrame:GetHeight()), tostring(db.reveal), db.soft }, "|")
+        floor(WorldMapDetailFrame:GetHeight()), tostring(db.reveal), db.soft, tostring(db.welt) }, "|")
 end
 
 -- Erkundungsstand der angezeigten Zone je Charakter merken (ADR-0009, Grundlage fuer R-16).
@@ -261,7 +262,10 @@ local function rebuild()
     local allKnown = db.reveal or z.cit   -- dann gilt alles als erkundet
 
     -- Standardansicht: normale Karte abdunkeln, erkundete Bereiche darueber erneut zeichnen
-    darkOn = not allKnown
+    -- die durchgehende Weltkarte dunkelt selbst ab (R-22)
+    local welt = TerraZoomWelt.Active()
+    if welt then TerraZoomWelt.Dirty() end
+    darkOn = not (allKnown or welt)
     local no, nh = 0, 0
     if darkOn then
         if db.soft > 0 then
@@ -447,6 +451,7 @@ local function init()
     else
         TerraZoomZoom.Init(db)
         TerraZoomNachbarn.Init(db)
+        TerraZoomWelt.Init(db)
     end
 
     -- Der Update-Takt laeuft auf einem eigenen, immer sichtbaren Frame
@@ -481,6 +486,9 @@ SlashCmdList["TERRAZOOM"] = function(input)
         if TerraZoomZoom and TerraZoomZoom.Home then TerraZoomZoom.Home() end
     elseif cmd == "maxzoom" and num then
         db.maxzoom = min(max(num, 2), 8)
+    elseif cmd == "welt" then
+        db.welt = not db.welt
+        msg("Durchgehende Weltkarte: " .. (db.welt and "an" or "aus"))
     elseif cmd == "reveal" then
         db.reveal = not db.reveal
     elseif cmd == "always" then
@@ -502,9 +510,10 @@ SlashCmdList["TERRAZOOM"] = function(input)
             tostring(mapFile), tostring(z ~= nil), WorldMapDetailFrame:GetScale() or 0, currentAlpha,
             stats.overlays, tostring(darkOn), #olTex, #haloTex, #baseTex, #expTex, tostring(frameShown)))
         msg(TerraZoomNachbarn.Debug())
+        msg(TerraZoomWelt.Debug())
         return
     else
-        msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz arrows on|off, /tz info on|off, /tz skills on|off|all, /tz pois on|off|fly|dun|boat|portal|inn|known, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz home <0.4-1>, /tz debug")
+        msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz arrows on|off, /tz info on|off, /tz skills on|off|all, /tz pois on|off|fly|dun|boat|portal|inn|known, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz home <0.4-1>, /tz welt, /tz debug")
     end
     lastSig, currentAlpha = nil, -1
     msg(format("Abdunklung %.2f, Weichheit %.2f, Gelaende-Helligkeit Unerkundetes %.2f, Zoom ab %.2f / voll %.2f, nichts abdunkeln: %s, Gelaende immer: %s, QH-Punkte aufhellen: %s, Zoomschritt %.2f, maximaler Zoom %.1f",

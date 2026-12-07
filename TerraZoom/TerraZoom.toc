@@ -4,7 +4,7 @@
 ## Notes-deDE: Blendet beim Hineinzoomen in die Weltkarte das Minimap-Gelaende ein (wie Carbonite), ohne die Marker anderer Addons anzufassen.
 ## Author: Chris
 ## Version: 0.3.0
-## OptionalDeps: Magnify-WotLK, Gatherer, QuestHelper, Mapster
+## OptionalDeps: Magnify-WotLK, Gatherer, QuestHelper, Mapster, TerraZoom_Weltkarte
 ## SavedVariables: TerraZoomDB
 
 TerraZoom_Data.lua
@@ -15,4 +15,5 @@ TerraZoom_Pfeile.lua
 TerraZoom_Gebiet.lua
 TerraZoom_Reise.lua
 TerraZoom_Nachbarn.lua
+TerraZoom_Welt.lua
 TerraZoom.lua
