@@ -89,6 +89,7 @@ local function applyAlphas()
     local a = min(max(currentAlpha, 0), 1)
     fadeFrame:SetAlpha(1 - a)
     terrFrame:SetAlpha(a)
+    TerraZoomWelt.SetTerrain(a)
     if a <= 0.01 then terrFrame:Hide() else terrFrame:Show() end
     if a >= 0.99 then fadeFrame:Hide() else fadeFrame:Show() end
     darkTex:SetAlpha(darkOn and db.shade or 0)
@@ -408,44 +409,6 @@ local function keepLevels()
     if terrFrame:GetFrameLevel() ~= base + 2 then terrFrame:SetFrameLevel(base + 2) end
 end
 
--- Voruebergehend, zur Fehlersuche "Minimap fehlt": haelt beim Hineinzoomen die Ebenen in TerraZoomDB.diag fest.
-local diagScale
-local function snapshot()
-    local scale = WorldMapDetailFrame:GetScale() or 1
-    if scale < db.full or scale == diagScale then return end
-    diagScale = scale
-    local out = { format("Zoom=%.2f Alpha=%.2f welt=%s", scale, currentAlpha, tostring(db.welt)) }
-    local function add(label, f)
-        if not f then
-            out[#out + 1] = label .. ": fehlt"
-            return
-        end
-        out[#out + 1] = format("%s: Ebene=%d Strata=%s gezeigt=%s sichtbar=%s Alpha=%.2f", label, f:GetFrameLevel(),
-            f:GetFrameStrata(), tostring(f:IsShown()), tostring(f:IsVisible()), f:GetAlpha())
-    end
-    add("Detail", WorldMapDetailFrame)
-    add("Button", WorldMapButton)
-    add("TerraZoom", frame)
-    add("Welt", TerraZoomWeltFrame)
-    add("Abdunklung", fadeFrame)
-    add("Gelaende", terrFrame)
-    add("Pfeile", TerraZoomArrowFrame)
-    local n, sample = 0, nil
-    for _, pool in ipairs({ baseTex, expTex }) do
-        for _, t in ipairs(pool) do
-            if t:IsShown() then
-                n, sample = n + 1, sample or t
-            end
-        end
-    end
-    out[#out + 1] = format("Gelaende-Texturen gezeigt=%d", n)
-    if sample then
-        out[#out + 1] = format("Beispiel: %s sichtbar=%s Breite=%.1f", tostring(sample:GetTexture()),
-            tostring(sample:IsVisible()), sample:GetWidth())
-    end
-    db.diag = out
-end
-
 local function update()
     if not WorldMapFrame:IsVisible() then return end
     keepLevels()
@@ -467,7 +430,6 @@ local function update()
         frameShown = want
         if want then frame:Show() else frame:Hide() end
     end
-    snapshot()
 end
 
 local scanIn           -- Sekunden bis zum naechsten Einlesen; nil = nichts zu tun
