@@ -84,7 +84,15 @@ local function buildLit(z, FW, FH)
     shownLit = n
 end
 
+-- Die Weltkarte liegt auf der untersten TerraZoom-Ebene: Abdunklung, Minimap-Gelaende, Pfeile und Reisepunkte
+-- bleiben darueber. Die Ebenen koennen sich beim Umbau des Kartenfensters verschieben, daher je Takt nachziehen.
+local function keepLevel()
+    local want = TerraZoomFrame:GetFrameLevel()
+    if root:GetFrameLevel() ~= want then root:SetFrameLevel(want) end
+end
+
 local function update()
+    keepLevel()
     if not W.Active() then
         clear()
         return
@@ -139,9 +147,9 @@ function W.Init(savedVars)
     db = savedVars
     data = TerraZoomWeltData
     if not data then return end
-    root = CreateFrame("Frame", "TerraZoomWeltFrame", WorldMapDetailFrame)
+    root = CreateFrame("Frame", "TerraZoomWeltFrame", TerraZoomFrame)
     root:SetAllPoints(WorldMapDetailFrame)
-    root:SetFrameLevel(WorldMapDetailFrame:GetFrameLevel() + 2)   -- unter dem Minimap-Gelaende
+    keepLevel()
     root:EnableMouse(false)
     root:Hide()
     darkTex = root:CreateTexture(nil, "BORDER")
@@ -159,6 +167,10 @@ end
 
 function W.Debug()
     if not data then return "Weltkarte: kein Datenaddon TerraZoom_Weltkarte geladen" end
-    return format("Weltkarte: an=%s, aktiv=%s, Kacheln=%d, erkundete Stuecke=%d",
-        tostring(db.welt), tostring(W.Active()), shownTiles, shownLit)
+    local function level(frame)
+        return frame and frame:GetFrameLevel() or -1
+    end
+    return format("Weltkarte: an=%s, aktiv=%s, Kacheln=%d, erkundete Stuecke=%d; Ebenen: Karte=%d, TerraZoom=%d, Pfeile=%d, Reisepunkte=%d",
+        tostring(db.welt), tostring(W.Active()), shownTiles, shownLit,
+        level(root), level(TerraZoomFrame), level(TerraZoomArrowFrame), level(TerraZoomPoiFrame))
 end

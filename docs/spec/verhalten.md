@@ -62,6 +62,7 @@ Die folgenden Abschnitte beschreiben das Zielverhalten der Anforderungen R-13 bi
 - **Zonenübergänge (R-13)** bleiben am Rand der aktuellen Zone sichtbar und sind der Weg, die Nachbarzone tatsächlich zu öffnen.
 
 ## Erkundungs-Zwischenspeicher (ADR-0009)
+- Zusätzlich zum Öffnen einer Karte liest TerraZoom nach dem Einloggen und beim Wechsel in ein neues Gebiet den Stand aller Zonen ein (kurz `SetMapZoom` je Zone, nur bei geschlossener Weltkarte, danach zurück auf die aktuelle Zone).
 - Beim Anzeigen einer Zone (nach dem Neuaufbau) werden deren erkundete Overlays (`name, w, h, x, y`) in `TerraZoomDB.explored[<mapFile>]` gespeichert, pro Charakter (Schlüssel `Realm-Name`). Städte werden nicht gespeichert (immer erkundet).
 - Der Eintrag wird bei jedem Anzeigen überschrieben (neu erkundete Bereiche kommen dazu).
 - `/tz reveal` wirkt auch auf Nachbarzonen (alles hell).
@@ -108,6 +109,6 @@ Neue Schlüssel in `TerraZoomDB`: `zoomstep` (0.1), `maxzoom` (4), `info` (true)
 ## Durchgehende Weltkarte (R-22)
 - Gilt für Zonen, die in `TerraZoomWeltData.zones` stehen, und nur mit dem eingebauten Zoom (nicht mit Magnify).
 - Ebene unter dem Minimap-Gelände: Kartenkacheln, darüber eine Abdunklung (`shade`) über die ganze Karte, darüber die erkundeten Ausschnitte. `reveal` hebt die Abdunklung auf.
-- Erkundet ist, was im Zwischenspeicher `db.explored` steht (eine Zone muss einmal geöffnet worden sein).
+- Erkundet ist, was im Zwischenspeicher `db.explored` steht.
 - Zonenbild-Abdunklung und Nachbarzonen (R-16) sind dann aus. Hineingezoomt blendet das Minimap-Gelände der angezeigten Zone wie bisher ein.
 - Einstellung `welt` (Standard an), Befehl `/tz welt`.

@@ -231,6 +231,41 @@ local function saveExplored(z, mapFile, ovs)
     all[char][strlower(mapFile)] = copy
 end
 
+-- erkundete Overlays (echte Formen) der gerade gewaehlten Karte
+local function readOverlays()
+    local ovs = {}
+    local nOver = realOverlayCount()
+    for i = 1, nOver do
+        local name, tw, th, ox, oy = GetMapOverlayInfo(i)
+        if name and name ~= "" and tw and th and tw > 0 and th > 0 then
+            ovs[#ovs + 1] = { name, tw, th, ox, oy }
+        end
+    end
+    return ovs, nOver
+end
+
+-- Erkundungsstand aller Zonen einlesen, ohne dass sie einzeln geoeffnet werden muessen (R-16, R-22).
+-- Waehlt dafuer jede Karte kurz aus, deshalb nur bei geschlossener Weltkarte.
+local function scanExplored()
+    local char = (GetRealmName() or "?") .. "-" .. (UnitName("player") or "?")
+    for c = 1, select("#", GetMapContinents()) do
+        for i = 1, select("#", GetMapZones(c)) do
+            SetMapZoom(c, i)
+            local mapFile = GetMapInfo()
+            local z = mapFile and D.zones[strlower(mapFile)]
+            if z then
+                local ovs = readOverlays()
+                -- Erkundetes verschwindet nie: eine leere Antwort ueberschreibt keinen vorhandenen Stand
+                if #ovs > 0 or not (db.explored[char] and db.explored[char][strlower(mapFile)]) then
+                    saveExplored(z, mapFile, ovs)
+                end
+            end
+        end
+    end
+    SetMapToCurrentZone()
+    TerraZoomWelt.Dirty()
+end
+
 local function rebuild()
     local z, mapFile = currentZone()
     if not z then
@@ -247,15 +282,7 @@ local function rebuild()
     local FW, FH = WorldMapDetailFrame:GetWidth(), WorldMapDetailFrame:GetHeight()
     local size = TILE * ts.sc
 
-    -- erkundete Overlays (echte Formen)
-    local ovs = {}
-    local nOver = realOverlayCount()
-    for i = 1, nOver do
-        local name, tw, th, ox, oy = GetMapOverlayInfo(i)
-        if name and name ~= "" and tw and th and tw > 0 and th > 0 then
-            ovs[#ovs + 1] = { name, tw, th, ox, oy }
-        end
-    end
+    local ovs, nOver = readOverlays()
 
     saveExplored(z, mapFile, ovs)
 
@@ -388,7 +415,16 @@ local function update()
     end
 end
 
+local scanIn   -- Sekunden bis zum naechsten Einlesen aller Zonen; nil = nichts zu tun
+
 local function onUpdate(_, dt)
+    if scanIn then
+        scanIn = scanIn - dt
+        if scanIn <= 0 and not WorldMapFrame:IsShown() then
+            scanIn = nil
+            scanExplored()
+        end
+    end
     elapsed = elapsed + dt
     if elapsed < 0.1 then return end
     elapsed = 0
@@ -458,7 +494,15 @@ local function init()
     local driver = CreateFrame("Frame", nil, UIParent)
     driver:SetScript("OnUpdate", onUpdate)
     driver:RegisterEvent("WORLD_MAP_UPDATE")
-    driver:SetScript("OnEvent", function() lastSig = nil end)
+    driver:RegisterEvent("PLAYER_ENTERING_WORLD")
+    driver:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+    driver:SetScript("OnEvent", function(_, event)
+        if event == "WORLD_MAP_UPDATE" then
+            lastSig = nil
+        else
+            scanIn = 3
+        end
+    end)
 end
 
 -- Slash-Befehle
