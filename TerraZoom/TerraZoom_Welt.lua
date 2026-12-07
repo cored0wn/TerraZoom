@@ -2,22 +2,26 @@
 -- Liegt das Datenaddon TerraZoom_Weltkarte vor (lokal erzeugt mit tools/worldbake/), ersetzt dessen Karte auf
 -- den enthaltenen Zonen das Zonenbild und die Nachbarzonen. Unerkundetes wird als Ganzes abgedunkelt; erkundete
 -- Bereiche (db.explored, ADR-0009) werden mit passgenauen Ausschnitten derselben Karte wieder aufgehellt.
+-- Der Teil innerhalb der angezeigten Zone liegt auf einem eigenen Frame, der beim Hineinzoomen ausgeblendet wird:
+-- Die Weltkarte verdeckt im Spiel sonst das Minimap-Gelaende, auch wenn dessen Ebene hoeher gemeldet wird.
 
 local W = {}
 TerraZoomWelt = W
 
 local PATH = "Interface\\AddOns\\TerraZoom_Weltkarte\\"
 local MAPW, MAPH = 1002, 668     -- Koordinatensystem der Blizzard-Karte
+local BIG = 100000               -- "unendlich" in Pixeln der Weltkarte
 
 local db, data
-local root, darkTex
-local tiles, lit = {}, {}
+local root, inner                -- ausserhalb bzw. innerhalb der angezeigten Zone
+local pools = {}
 local builtSig
 local dirty = true
 local elapsed = 0
+local terrain = 0                -- Einblendung des Minimap-Gelaendes (0..1)
 local shownTiles, shownLit = 0, 0
 
-local pairs, ipairs, strlower, strmatch, floor = pairs, ipairs, strlower, strmatch, floor
+local pairs, ipairs, strlower, strmatch, floor, max, min = pairs, ipairs, strlower, strmatch, floor, max, min
 
 local function currentKey()
     local zone = GetCurrentMapZone()
@@ -44,17 +48,65 @@ local function clear()
     end
 end
 
--- Setzt t auf das Rechteck (Pixel der Weltkarte), umgerechnet in die angezeigte Zone z
-local function put(t, z, x, y, w, h, FW, FH)
-    t:ClearAllPoints()
-    t:SetPoint("TOPLEFT", root, "TOPLEFT", (x - z.x) / z.w * FW, -(y - z.y) / z.h * FH)
-    t:SetWidth(w / z.w * FW)
-    t:SetHeight(h / z.h * FH)
+-- naechste freie Textur eines Frames in der Ebene layer (wiederverwendet)
+local function take(frame, layer)
+    local key = (frame == inner and "i" or "o") .. layer
+    local pool = pools[key]
+    if not pool then
+        pool = { frame = frame, layer = layer, n = 0 }
+        pools[key] = pool
+    end
+    pool.n = pool.n + 1
+    local t = pool[pool.n]
+    if not t then
+        t = frame:CreateTexture(nil, layer)
+        pool[pool.n] = t
+    end
+    return t
 end
 
-local function buildLit(z, FW, FH)
-    local n = 0
+-- Zeichnet ein Rechteck (x, y, w, h in Pixeln der Weltkarte), zerteilt am Rand der angezeigten Zone z.
+-- path = nil ergibt die schwarze Abdunklung; um, vm = genutzter Teil der Textur.
+local function emit(z, FW, FH, layer, path, x, y, w, h, um, vm)
+    local zr, zb = z.x + z.w, z.y + z.h
+    local parts = {
+        { inner, z.x, z.y, zr, zb },
+        { root, -BIG, -BIG, BIG, z.y }, { root, -BIG, zb, BIG, BIG },
+        { root, -BIG, z.y, z.x, zb }, { root, zr, z.y, BIG, zb },
+    }
+    for _, part in ipairs(parts) do
+        local l, t = max(x, part[2]), max(y, part[3])
+        local r, b = min(x + w, part[4]), min(y + h, part[5])
+        if r - l > 0.01 and b - t > 0.01 then
+            local tex = take(part[1], layer)
+            if path then
+                tex:SetTexture(path)
+                tex:SetTexCoord((l - x) / w * um, (r - x) / w * um, (t - y) / h * vm, (b - y) / h * vm)
+            else
+                tex:SetTexture(0, 0, 0, 1)
+                tex:SetAlpha(db.shade)
+            end
+            tex:ClearAllPoints()
+            tex:SetPoint("TOPLEFT", root, "TOPLEFT", (l - z.x) / z.w * FW, -(t - z.y) / z.h * FH)
+            tex:SetWidth((r - l) / z.w * FW)
+            tex:SetHeight((b - t) / z.h * FH)
+            tex:Show()
+        end
+    end
+end
+
+local function build(z, FW, FH, i0, i1, j0, j1)
+    for _, pool in pairs(pools) do pool.n = 0 end
+    local count, lit = 0, 0
+    for j = j0, j1 do
+        for i = i0, i1 do
+            emit(z, FW, FH, "BACKGROUND", PATH .. "k_" .. i .. "_" .. j,
+                i * data.tile, j * data.tile, data.tile, data.tile, 1, 1)
+            count = count + 1
+        end
+    end
     if not db.reveal then
+        emit(z, FW, FH, "BORDER", nil, 0, 0, data.width, data.height)
         local cache = db.explored[(GetRealmName() or "?") .. "-" .. (UnitName("player") or "?")] or {}
         for key, list in pairs(cache) do
             local owner = data.zones[key]
@@ -63,32 +115,31 @@ local function buildLit(z, FW, FH)
                     local piece = strmatch(o[1], "([^\\]+)$")
                     local p = piece and data.pieces[key .. "/" .. strlower(piece)]
                     if p then
-                        n = n + 1
-                        local t = lit[n]
-                        if not t then
-                            t = root:CreateTexture(nil, "ARTWORK")
-                            lit[n] = t
-                        end
                         local kx, ky = owner.w / MAPW, owner.h / MAPH
-                        t:SetTexture(PATH .. p[1])
-                        t:SetTexCoord(0, p[4], 0, p[5])
-                        put(t, z, owner.x + (o[4] - data.pad) * kx, owner.y + (o[5] - data.pad) * ky,
-                            p[2] * kx, p[3] * ky, FW, FH)
-                        t:Show()
+                        emit(z, FW, FH, "ARTWORK", PATH .. p[1], owner.x + (o[4] - data.pad) * kx,
+                            owner.y + (o[5] - data.pad) * ky, p[2] * kx, p[3] * ky, p[4], p[5])
+                        lit = lit + 1
                     end
                 end
             end
         end
     end
-    for i = n + 1, #lit do lit[i]:Hide() end
-    shownLit = n
+    for _, pool in pairs(pools) do
+        for i = pool.n + 1, #pool do pool[i]:Hide() end
+    end
+    shownTiles, shownLit = count, lit
 end
 
--- Die Weltkarte liegt auf der untersten TerraZoom-Ebene: Abdunklung, Minimap-Gelaende, Pfeile und Reisepunkte
--- bleiben darueber. Die Ebenen koennen sich beim Umbau des Kartenfensters verschieben, daher je Takt nachziehen.
 local function keepLevel()
     local want = TerraZoomFrame:GetFrameLevel()
     if root:GetFrameLevel() ~= want then root:SetFrameLevel(want) end
+    if inner:GetFrameLevel() ~= want then inner:SetFrameLevel(want) end
+end
+
+-- vom Kern bei jeder Aenderung der Gelaende-Einblendung aufgerufen
+function W.SetTerrain(a)
+    terrain = a
+    if inner then inner:SetAlpha(1 - a) end
 end
 
 local function update()
@@ -100,46 +151,19 @@ local function update()
     local key = currentKey()
     local z = data.zones[key]
     local FW, FH = WorldMapDetailFrame:GetWidth(), WorldMapDetailFrame:GetHeight()
-    local sig = key .. "|" .. floor(FW) .. "|" .. tostring(db.reveal) .. "|" .. db.shade
-    if sig ~= builtSig or dirty then
-        builtSig, dirty = sig, false
-        put(darkTex, z, 0, 0, data.width, data.height, FW, FH)
-        darkTex:SetAlpha(db.reveal and 0 or db.shade)
-        for _, t in pairs(tiles) do
-            put(t, z, t.col * data.tile, t.row * data.tile, data.tile, data.tile, FW, FH)
-        end
-        buildLit(z, FW, FH)
-        root:Show()
-    end
-
-    -- nur Kacheln zeigen (und damit laden), die den sichtbaren Ausschnitt beruehren
+    -- nur Kacheln zeichnen (und damit laden), die den sichtbaren Ausschnitt plus Rand beruehren
     local l, t, r, b = TerraZoomZoom.ViewBox()
     local mx, my = (r - l) / 2, (b - t) / 2
-    local x0, x1 = z.x + (l - mx) * z.w, z.x + (r + mx) * z.w
-    local y0, y1 = z.y + (t - my) * z.h, z.y + (b + my) * z.h
-    local count = 0
-    for j = 0, data.rows - 1 do
-        for i = 0, data.cols - 1 do
-            local id = j * data.cols + i
-            local tile = tiles[id]
-            local visible = (i + 1) * data.tile > x0 and i * data.tile < x1
-                and (j + 1) * data.tile > y0 and j * data.tile < y1
-            if visible then
-                if not tile then
-                    tile = root:CreateTexture(nil, "BACKGROUND")
-                    tile.col, tile.row = i, j
-                    tile:SetTexture(PATH .. "k_" .. i .. "_" .. j)
-                    put(tile, z, i * data.tile, j * data.tile, data.tile, data.tile, FW, FH)
-                    tiles[id] = tile
-                end
-                tile:Show()
-                count = count + 1
-            elseif tile then
-                tile:Hide()
-            end
-        end
+    local i0 = max(0, floor((z.x + (l - mx) * z.w) / data.tile))
+    local i1 = min(data.cols - 1, floor((z.x + (r + mx) * z.w) / data.tile))
+    local j0 = max(0, floor((z.y + (t - my) * z.h) / data.tile))
+    local j1 = min(data.rows - 1, floor((z.y + (b + my) * z.h) / data.tile))
+    local sig = table.concat({ key, floor(FW), tostring(db.reveal), db.shade, i0, i1, j0, j1 }, "|")
+    if sig ~= builtSig or dirty then
+        builtSig, dirty = sig, false
+        build(z, FW, FH, i0, i1, j0, j1)
+        root:Show()
     end
-    shownTiles = count
 end
 
 -- nur zusammen mit dem eingebauten Zoom aufrufen: dessen Kartenrahmen schneidet alles ausserhalb ab
@@ -149,11 +173,13 @@ function W.Init(savedVars)
     if not data then return end
     root = CreateFrame("Frame", "TerraZoomWeltFrame", TerraZoomFrame)
     root:SetAllPoints(WorldMapDetailFrame)
-    keepLevel()
     root:EnableMouse(false)
     root:Hide()
-    darkTex = root:CreateTexture(nil, "BORDER")
-    darkTex:SetTexture(0, 0, 0, 1)
+    inner = CreateFrame("Frame", nil, root)
+    inner:SetAllPoints(root)
+    inner:EnableMouse(false)
+    inner:SetAlpha(1 - terrain)
+    keepLevel()
 
     -- eigener Takt, damit der Frame auch aus dem ausgeblendeten Zustand wieder erscheint
     local driver = CreateFrame("Frame", nil, WorldMapDetailFrame)

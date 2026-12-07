@@ -110,5 +110,5 @@ Neue Schlüssel in `TerraZoomDB`: `zoomstep` (0.1), `maxzoom` (4), `info` (true)
 - Gilt für Zonen, die in `TerraZoomWeltData.zones` stehen, und nur mit dem eingebauten Zoom (nicht mit Magnify).
 - Ebene unter dem Minimap-Gelände: Kartenkacheln, darüber eine Abdunklung (`shade`) über die ganze Karte, darüber die erkundeten Ausschnitte. `reveal` hebt die Abdunklung auf.
 - Erkundet ist, was im Zwischenspeicher `db.explored` steht.
-- Zonenbild-Abdunklung und Nachbarzonen (R-16) sind dann aus. Hineingezoomt blendet das Minimap-Gelände der angezeigten Zone wie bisher ein.
+- Zonenbild-Abdunklung und Nachbarzonen (R-16) sind dann aus. Hineingezoomt blendet das Minimap-Gelände der angezeigten Zone wie bisher ein; die Weltkarte wird innerhalb dieser Zone im selben Maß ausgeblendet (eigener Frame, Frame-Alpha), außerhalb bleibt sie stehen.
 - Einstellung `welt` (Standard an), Befehl `/tz welt`.
