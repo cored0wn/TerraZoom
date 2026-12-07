@@ -95,3 +95,9 @@ Die folgenden Abschnitte beschreiben das Zielverhalten der Anforderungen R-13 bi
 ## Datei und Einstellungen 0.4
 Neue Schlüssel in `TerraZoomDB`: `zoomstep` (0.1), `maxzoom` (4), `info` (true), `skills` ("own"), `arrows` (true), `keepzoom` (false), `explored` (Tabelle, je Charakter `Realm-Name`, dann Kartendatei). `version` 7 (6 belegt der eingebaute Zoom).
 
+## Durchgehende Weltkarte (R-22)
+- Gilt für Zonen, die in `TerraZoomWeltData.zones` stehen, und nur mit dem eingebauten Zoom (nicht mit Magnify).
+- Ebene unter dem Minimap-Gelände: Kartenkacheln, darüber eine Abdunklung (`shade`) über die ganze Karte, darüber die erkundeten Ausschnitte. `reveal` hebt die Abdunklung auf.
+- Erkundet ist, was im Zwischenspeicher `db.explored` steht (eine Zone muss einmal geöffnet worden sein).
+- Zonenbild-Abdunklung und Nachbarzonen (R-16) sind dann aus. Hineingezoomt blendet das Minimap-Gelände der angezeigten Zone wie bisher ein.
+- Einstellung `welt` (Standard an), Befehl `/tz welt`.
