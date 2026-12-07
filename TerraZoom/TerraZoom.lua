@@ -244,25 +244,32 @@ local function readOverlays()
     return ovs, nOver
 end
 
--- Erkundungsstand aller Zonen einlesen, ohne dass sie einzeln geoeffnet werden muessen (R-16, R-22).
--- Waehlt dafuer jede Karte kurz aus, deshalb nur bei geschlossener Weltkarte.
-local function scanExplored()
+-- Merkt den Stand der gerade gewaehlten Karte. Erkundetes verschwindet nie: eine leere Antwort ueberschreibt
+-- keinen vorhandenen Stand.
+local function rememberSelected()
+    local z, mapFile = currentZone()
+    if not z then return end
     local char = (GetRealmName() or "?") .. "-" .. (UnitName("player") or "?")
-    for c = 1, select("#", GetMapContinents()) do
-        for i = 1, select("#", GetMapZones(c)) do
-            SetMapZoom(c, i)
-            local mapFile = GetMapInfo()
-            local z = mapFile and D.zones[strlower(mapFile)]
-            if z then
-                local ovs = readOverlays()
-                -- Erkundetes verschwindet nie: eine leere Antwort ueberschreibt keinen vorhandenen Stand
-                if #ovs > 0 or not (db.explored[char] and db.explored[char][strlower(mapFile)]) then
-                    saveExplored(z, mapFile, ovs)
-                end
+    local ovs = readOverlays()
+    if #ovs > 0 or not (db.explored[char] and db.explored[char][strlower(mapFile)]) then
+        saveExplored(z, mapFile, ovs)
+    end
+end
+
+-- Erkundungsstand einlesen, ohne dass Zonen geoeffnet werden muessen (R-16, R-22); nur bei geschlossener Karte.
+-- all = jede Zone kurz auswaehlen (ruckelt, daher nur einmal nach dem Einloggen); sonst nur die aktuelle,
+-- denn neu aufgedeckt wird nur dort, wo der Charakter ist.
+local function scanExplored(all)
+    if all then
+        for c = 1, select("#", GetMapContinents()) do
+            for i = 1, select("#", GetMapZones(c)) do
+                SetMapZoom(c, i)
+                rememberSelected()
             end
         end
     end
     SetMapToCurrentZone()
+    rememberSelected()
     TerraZoomWelt.Dirty()
 end
 
@@ -393,8 +400,17 @@ local function hookQuestHelper()
     end
 end
 
+-- Beim Umbau des Kartenfensters verschieben sich nicht alle Ebenen mit: Abdunklung und Gelaende muessen ueber
+-- der Grundebene (dort liegt auch die Weltkarte, R-22) bleiben.
+local function keepLevels()
+    local base = frame:GetFrameLevel()
+    if fadeFrame:GetFrameLevel() ~= base + 1 then fadeFrame:SetFrameLevel(base + 1) end
+    if terrFrame:GetFrameLevel() ~= base + 2 then terrFrame:SetFrameLevel(base + 2) end
+end
+
 local function update()
     if not WorldMapFrame:IsVisible() then return end
+    keepLevels()
     local sig = signature()
     if sig ~= lastSig then
         lastSig = sig
@@ -415,14 +431,16 @@ local function update()
     end
 end
 
-local scanIn   -- Sekunden bis zum naechsten Einlesen aller Zonen; nil = nichts zu tun
+local scanIn           -- Sekunden bis zum naechsten Einlesen; nil = nichts zu tun
+local scanAll = true   -- erstes Einlesen dieser Sitzung: alle Zonen
 
 local function onUpdate(_, dt)
     if scanIn then
         scanIn = scanIn - dt
         if scanIn <= 0 and not WorldMapFrame:IsShown() then
             scanIn = nil
-            scanExplored()
+            scanExplored(scanAll)
+            scanAll = false
         end
     end
     elapsed = elapsed + dt
@@ -496,6 +514,7 @@ local function init()
     driver:RegisterEvent("WORLD_MAP_UPDATE")
     driver:RegisterEvent("PLAYER_ENTERING_WORLD")
     driver:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+    driver:RegisterEvent("ZONE_CHANGED")
     driver:SetScript("OnEvent", function(_, event)
         if event == "WORLD_MAP_UPDATE" then
             lastSig = nil
@@ -555,6 +574,8 @@ SlashCmdList["TERRAZOOM"] = function(input)
             stats.overlays, tostring(darkOn), #olTex, #haloTex, #baseTex, #expTex, tostring(frameShown)))
         msg(TerraZoomNachbarn.Debug())
         msg(TerraZoomWelt.Debug())
+        msg(format("Ebenen: Abdunklung=%d, Gelaende=%d (sichtbar=%s, Alpha=%.2f)", fadeFrame:GetFrameLevel(),
+            terrFrame:GetFrameLevel(), tostring(terrFrame:IsShown() and true or false), terrFrame:GetAlpha()))
         return
     else
         msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz arrows on|off, /tz info on|off, /tz skills on|off|all, /tz pois on|off|fly|dun|boat|portal|inn|known, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz home <0.4-1>, /tz welt, /tz debug")
