@@ -62,7 +62,7 @@ Die folgenden Abschnitte beschreiben das Zielverhalten der Anforderungen R-13 bi
 - **Zonenübergänge (R-13)** bleiben am Rand der aktuellen Zone sichtbar und sind der Weg, die Nachbarzone tatsächlich zu öffnen.
 
 ## Erkundungs-Zwischenspeicher (ADR-0009)
-- Zusätzlich zum Öffnen einer Karte liest TerraZoom nach dem Einloggen und beim Wechsel in ein neues Gebiet den Stand aller Zonen ein (kurz `SetMapZoom` je Zone, nur bei geschlossener Weltkarte, danach zurück auf die aktuelle Zone).
+- Zusätzlich zum Öffnen einer Karte liest TerraZoom einmal nach dem Einloggen den Stand aller Zonen ein (kurz `SetMapZoom` je Zone), danach bei Gebietswechseln nur noch die aktuelle Zone. Beides nur bei geschlossener Weltkarte.
 - Beim Anzeigen einer Zone (nach dem Neuaufbau) werden deren erkundete Overlays (`name, w, h, x, y`) in `TerraZoomDB.explored[<mapFile>]` gespeichert, pro Charakter (Schlüssel `Realm-Name`). Städte werden nicht gespeichert (immer erkundet).
 - Der Eintrag wird bei jedem Anzeigen überschrieben (neu erkundete Bereiche kommen dazu).
 - `/tz reveal` wirkt auch auf Nachbarzonen (alles hell).
