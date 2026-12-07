@@ -20,3 +20,5 @@ python3 tools/worldbake/pack.py --data "<WoW>/Data" --addons "<WoW>/Interface/Ad
   verschiebt das. Speichern schreibt `corrections.json`, Export schreibt `kalimdor.png`.
 
 Offen: Azurmythos- und Blutmythosinsel (liegen nur im Kontinentbild), Städte, Hyjal, das Meer.
+
+`pack.py` schreibt die Kartenkacheln, das Muster `schatten.tga` und je Aufdeckstück die Rasterpunkte, die es aufhellt.
