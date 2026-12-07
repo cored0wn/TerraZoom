@@ -298,9 +298,19 @@ local function rebuild()
 
     -- Standardansicht: normale Karte abdunkeln, erkundete Bereiche darueber erneut zeichnen
     -- die durchgehende Weltkarte dunkelt selbst ab (R-22)
-    local welt = TerraZoomWelt.Active()
-    if welt then TerraZoomWelt.Dirty() end
-    darkOn = not (allKnown or welt)
+    if TerraZoomWelt.Active() then
+        -- Weltkarte, Gelaende und Abdunklung kommen dann aus TerraZoom_Welt.lua (R-22)
+        darkOn = false
+        hideFrom(baseTex, 1)
+        hideFrom(expTex, 1)
+        hideFrom(olTex, 1)
+        hideFrom(haloTex, 1)
+        stats.overlays = nOver
+        TerraZoomWelt.Dirty()
+        applyAlphas()
+        return
+    end
+    darkOn = not allKnown
     local no, nh = 0, 0
     if darkOn then
         if db.soft > 0 then
@@ -401,17 +411,8 @@ local function hookQuestHelper()
     end
 end
 
--- Beim Umbau des Kartenfensters verschieben sich nicht alle Ebenen mit: Abdunklung und Gelaende muessen ueber
--- der Grundebene (dort liegt auch die Weltkarte, R-22) bleiben.
-local function keepLevels()
-    local base = frame:GetFrameLevel()
-    if fadeFrame:GetFrameLevel() ~= base + 1 then fadeFrame:SetFrameLevel(base + 1) end
-    if terrFrame:GetFrameLevel() ~= base + 2 then terrFrame:SetFrameLevel(base + 2) end
-end
-
 local function update()
     if not WorldMapFrame:IsVisible() then return end
-    keepLevels()
     local sig = signature()
     if sig ~= lastSig then
         lastSig = sig
@@ -576,8 +577,6 @@ SlashCmdList["TERRAZOOM"] = function(input)
             stats.overlays, tostring(darkOn), #olTex, #haloTex, #baseTex, #expTex, tostring(frameShown)))
         msg(TerraZoomNachbarn.Debug())
         msg(TerraZoomWelt.Debug())
-        msg(format("Ebenen: Abdunklung=%d, Gelaende=%d (sichtbar=%s, Alpha=%.2f)", fadeFrame:GetFrameLevel(),
-            terrFrame:GetFrameLevel(), tostring(terrFrame:IsShown() and true or false), terrFrame:GetAlpha()))
         return
     else
         msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz arrows on|off, /tz info on|off, /tz skills on|off|all, /tz pois on|off|fly|dun|boat|portal|inn|known, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz home <0.4-1>, /tz welt, /tz debug")

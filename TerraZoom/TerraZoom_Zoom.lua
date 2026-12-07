@@ -218,6 +218,12 @@ end
 
 -- erlaubter Scrollbereich: bis zu einer halben Kartenbreite/-hoehe ueber den Rand hinaus (R-16)
 local function panLimits()
+    -- durchgehende Weltkarte (R-22): bis an ihren Rand
+    local l, t, r, b = TerraZoomWelt.Bounds()
+    if l then
+        local fw, fh, s = WorldMapDetailFrame:GetWidth(), WorldMapDetailFrame:GetHeight(), WorldMapDetailFrame:GetScale()
+        return l * fw, max(l * fw, r * fw - scroll:GetWidth() / s), t * fh, max(t * fh, b * fh - scroll:GetHeight() / s)
+    end
     local mx, my = WorldMapDetailFrame:GetWidth() * Z.MARGIN, WorldMapDetailFrame:GetHeight() * Z.MARGIN
     -- verkleinert (Zoom < 1) ist der sichtbare Ausschnitt größer als die Karte: zusätzlicher Spielraum nach links/oben
     local s = WorldMapDetailFrame:GetScale()
@@ -494,7 +500,8 @@ local function onMouseWheel(self, delta)
     -- der Punkt unter dem Mauszeiger bleibt an seiner Stelle
     local centerX = oldScrollH + frameX / oldScale
     local centerY = oldScrollV + frameY / oldScale
-    if newScale == MIN_ZOOM then
+    -- auf der durchgehenden Weltkarte bleibt auch bei 1,0 der Ausschnitt stehen, statt auf die Zone zu springen
+    if newScale == MIN_ZOOM and not TerraZoomWelt.Bounds() then
         self:SetHorizontalScroll(0)
         self:SetVerticalScroll(0)
         outside = false

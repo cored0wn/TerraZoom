@@ -13,18 +13,66 @@ import os
 import shutil
 import sys
 
-from PIL import Image, ImageChops, ImageFilter
+import numpy as np
+from PIL import Image, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from client import Client  # noqa: E402
-from layers import CSV, ROOT, ZH, ZW, grid  # noqa: E402
+from layers import CSV, PPU, ROOT, ZH, ZW, distance, grid  # noqa: E402
 
 TILE = 512
-PAD = 16  # Rand um die Aufdeck-Stuecke fuer die weiche Kante (Zonenpixel)
+CELL = 24   # Rasterweite der Abdunklung in Pixeln der Weltkarte (rund 120 Yard)
+SHADE = 32  # Kantenlaenge eines Musters im Atlas der Abdunklung
 
 
-def pot(n):
-    return max(16, 1 << (n - 1).bit_length())
+def shade_atlas():
+    """81 Muster fuer eine Rasterzelle: je Ecke hell (0), halb (1) oder dunkel (2), dazwischen weich verlaufend."""
+    atlas = np.zeros((512, 512), np.float32)
+    f = np.linspace(0, 1, SHADE)
+    fx, fy = np.meshgrid(f, f)
+    for code in range(81):
+        tl, tr, bl, br = (code // 3 ** i % 3 / 2 for i in range(4))
+        cell = (tl * (1 - fx) + tr * fx) * (1 - fy) + (bl * (1 - fx) + br * fx) * fy
+        x, y = code % 9 * SHADE, code // 9 * SHADE
+        atlas[y:y + SHADE, x:x + SHADE] = cell
+    rgba = np.zeros((512, 512, 4), np.uint8)
+    rgba[..., 3] = np.round(atlas * 255)
+    return Image.fromarray(rgba, "RGBA")
+
+
+def runs(mask, x0, y0):
+    """Rasterpunkte als Folge zeile, spalte_von, spalte_bis."""
+    out = []
+    for j, row in enumerate(mask):
+        i = 0
+        while i < len(row):
+            if row[i]:
+                k = i
+                while k + 1 < len(row) and row[k + 1]:
+                    k += 1
+                out += [y0 + j, x0 + i, x0 + k]
+                i = k + 1
+            else:
+                i += 1
+    return out
+
+
+def coverage(z, alpha, ox, oy):
+    """Rasterpunkte der Weltkarte, die ein Aufdeck-Stueck ganz (hell) bzw. am Rand (halb) aufhellt."""
+    kx, ky = z["w"] / ZW, z["h"] / ZH  # Kartenpixel je Zonenpixel
+    pad = int(CELL * 1.5 / min(kx, ky)) + 2
+    core = np.zeros((alpha.shape[0] + 2 * pad, alpha.shape[1] + 2 * pad), bool)
+    core[pad:-pad, pad:-pad] = alpha > 60
+    dist = distance(core, pad)
+    left, top = z["x"] + (ox - pad) * kx, z["y"] + (oy - pad) * ky
+    gx = np.arange(int(np.ceil(left / CELL)), int((left + core.shape[1] * kx) / CELL) + 1)
+    gy = np.arange(int(np.ceil(top / CELL)), int((top + core.shape[0] * ky) / CELL) + 1)
+    u = np.clip(((gx * CELL - left) / kx).astype(int), 0, core.shape[1] - 1)
+    v = np.clip(((gy * CELL - top) / ky).astype(int), 0, core.shape[0] - 1)
+    d = dist[np.ix_(v, u)] * min(kx, ky)  # Abstand zum Stueck in Kartenpixeln
+    lit = d <= CELL * 0.35
+    half = (d <= CELL * 1.25) & ~lit
+    return runs(lit, int(gx[0]), int(gy[0])), runs(half, int(gx[0]), int(gy[0]))
 
 
 def main():
@@ -51,9 +99,11 @@ def main():
             tile = world.crop((i * TILE, j * TILE, (i + 1) * TILE, (j + 1) * TILE))
             tile.save(os.path.join(out, "k_%d_%d.tga" % (i, j)))
 
+    shade_atlas().save(os.path.join(out, "schatten.tga"))
     cl = Client(a.data)
     recs, strs = cl.dbc("WorldMapOverlay")
-    ids = {r["AreaName"]: int(r["ID"]) for r in csv.DictReader(open(CSV, encoding="utf-8"))}
+    areas = list(csv.DictReader(open(CSV, encoding="utf-8")))
+    ids = {r["AreaName"]: int(r["ID"]) for r in areas}
     lines, count = [], 0
     for z in meta["zones"]:
         name = z["name"]
@@ -68,37 +118,42 @@ def main():
             if piece is None:
                 continue
             done.add(key)
-            pw, ph = w + 2 * PAD, h + 2 * PAD
-            alpha = Image.new("L", (pw, ph))
-            alpha.paste(piece.getchannel("A"), (PAD, PAD))
-            soft = alpha.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(5))
-            alpha = ImageChops.lighter(alpha, soft)
-            # derselbe Ausschnitt aus der fertigen Weltkarte
-            kx, ky = z["w"] / ZW, z["h"] / ZH
-            box = (z["x"] + (ox - PAD) * kx, z["y"] + (oy - PAD) * ky,
-                   z["x"] + (ox - PAD + pw) * kx, z["y"] + (oy - PAD + ph) * ky)
-            rgb = world.resize((pw, ph), Image.BICUBIC, box=box)
-            rgb.putalpha(alpha)
-            full = Image.new("RGBA", (pot(pw), pot(ph)))
-            full.paste(rgb, (0, 0))
+            alpha = np.asarray(piece.getchannel("A").filter(ImageFilter.MaxFilter(5)))
+            lit, half = coverage(z, alpha, ox, oy)
             count += 1
-            file = "p%d" % count
-            full.save(os.path.join(out, file + ".tga"))
-            lines.append('["%s"]={"%s",%d,%d,%.4f,%.4f},' % (key, file, pw, ph, pw / full.width, ph / full.height))
+            lines.append('["%s"]={{%s},{%s}},' % (key, ",".join(map(str, lit)), ",".join(map(str, half))))
+
+    # Hauptstaedte gelten immer als erkundet (R-10): Ellipse in ihrem Kartenrechteck
+    dur = next(z for z in meta["zones"] if z["name"] == "Durotar")
+    row = next(r for r in areas if r["AreaName"] == "Durotar")
+    left = float(row["LocLeft"]) + dur["x"] / PPU
+    top = float(row["LocTop"]) + dur["y"] / PPU
+    cities = []
+    for r in areas:
+        if r["AreaName"] not in ("Ogrimmar", "ThunderBluff", "Darnassis"):
+            continue
+        x = (left - float(r["LocLeft"])) * PPU
+        y = (top - float(r["LocTop"])) * PPU
+        w = (float(r["LocLeft"]) - float(r["LocRight"])) * PPU
+        h = (float(r["LocTop"]) - float(r["LocBottom"])) * PPU
+        yy, xx = np.mgrid[0:ZH, 0:ZW]
+        ellipse = (((xx - ZW / 2) / (ZW * 0.42)) ** 2 + ((yy - ZH / 2) / (ZH * 0.42)) ** 2 <= 1)
+        lit, half = coverage(dict(x=x, y=y, w=w, h=h), ellipse * 255, 0, 0)
+        cities.append("{{%s},{%s}}," % (",".join(map(str, lit)), ",".join(map(str, half))))
 
     with open(os.path.join(out, "index.lua"), "w", encoding="utf-8") as f:
         f.write("-- Automatisch erzeugt von tools/worldbake/pack.py. Nicht von Hand aendern.\n")
-        f.write("TerraZoomWeltData = { tile=%d, cols=%d, rows=%d, width=%d, height=%d, pad=%d,\n"
-                % (TILE, cols, rows, meta["width"], meta["height"], PAD))
+        f.write("TerraZoomWeltData = { version=2, tile=%d, cols=%d, rows=%d, width=%d, height=%d, cell=%d,\n"
+                % (TILE, cols, rows, meta["width"], meta["height"], CELL))
         f.write("zones = {\n")
         for z in meta["zones"]:
             f.write('["%s"]={x=%.2f,y=%.2f,w=%.2f,h=%.2f},\n' % (z["name"].lower(), z["x"], z["y"], z["w"], z["h"]))
-        f.write("},\npieces = {\n%s\n} }\n" % "\n".join(lines))
+        f.write("},\ncities = {\n%s\n},\npieces = {\n%s\n} }\n" % ("\n".join(cities), "\n".join(lines)))
     with open(os.path.join(out, "TerraZoom_Weltkarte.toc"), "w", encoding="utf-8") as f:
         f.write("## Interface: 30300\n## Title: TerraZoom Weltkarte\n"
                 "## Notes: Lokal erzeugte Kartenbilder fuer TerraZoom. Nicht weitergeben.\n\nindex.lua\n")
     size = sum(os.path.getsize(os.path.join(out, f)) for f in os.listdir(out))
-    print("%d Kacheln, %d Aufdeck-Stuecke, %.0f MB -> %s" % (cols * rows, count, size / 1e6, out))
+    print("%d Kacheln, %d Aufdeck-Formen, %.0f MB -> %s" % (cols * rows, count, size / 1e6, out))
 
 
 if __name__ == "__main__":

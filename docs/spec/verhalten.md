@@ -108,7 +108,9 @@ Neue Schlüssel in `TerraZoomDB`: `zoomstep` (0.1), `maxzoom` (4), `info` (true)
 
 ## Durchgehende Weltkarte (R-22)
 - Gilt für Zonen, die in `TerraZoomWeltData.zones` stehen, und nur mit dem eingebauten Zoom (nicht mit Magnify).
-- Ebene unter dem Minimap-Gelände: Kartenkacheln, darüber eine Abdunklung (`shade`) über die ganze Karte, darüber die erkundeten Ausschnitte. `reveal` hebt die Abdunklung auf.
+- Ein Frame, von unten nach oben: Kartenkacheln, Minimap-Gelände (blendet mit dem Zoom ein), Abdunklung. Gelände und Abdunklung gelten für den ganzen sichtbaren Ausschnitt, nicht nur für die geöffnete Zone.
+- Abdunklung als weiches Raster (rund 120 Yard) aus den Formen der Aufdeckstücke; Stärke `shade` auf der Karte, `1 - dim` auf dem Gelände. Hauptstädte sind immer hell, `reveal` hebt alles auf.
 - Erkundet ist, was im Zwischenspeicher `db.explored` steht.
-- Zonenbild-Abdunklung und Nachbarzonen (R-16) sind dann aus. Hineingezoomt blendet das Minimap-Gelände der angezeigten Zone wie bisher ein; die Weltkarte wird innerhalb dieser Zone im selben Maß ausgeblendet (eigener Frame, Frame-Alpha), außerhalb bleibt sie stehen.
+- Verschieben bis zum Rand der Weltkarte; beim Zoomen durch 1,0 springt der Ausschnitt nicht zurück.
+- Zonenbild-Abdunklung, Nachbarzonen (R-16) und das zonengebundene Gelände sind dann aus.
 - Einstellung `welt` (Standard an), Befehl `/tz welt`.
