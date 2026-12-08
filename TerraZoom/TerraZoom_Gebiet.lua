@@ -133,8 +133,9 @@ local anchored
 local function anchor()
     if anchored or not (TerraZoomZoom and TerraZoomZoom.Active and TerraZoomZoom.Active()) then return end
     anchored = true
-    text:SetParent(topText:GetParent())
-    text:ClearAllPoints()
+    text:SetText("")
+    text = topText:GetParent():CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    text:SetJustifyH("CENTER")
     text:SetPoint("BOTTOM", WorldMapScrollFrame, "BOTTOM", 0, 6)
     topText:ClearAllPoints()
     topText:SetPoint("TOP", WorldMapScrollFrame, "TOP", 0, -8)
