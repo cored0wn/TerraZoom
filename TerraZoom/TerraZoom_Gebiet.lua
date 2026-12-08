@@ -127,15 +127,24 @@ local function neighborKey(key)
     return best
 end
 
+-- Mit eingebautem Zoom haengen die Zeilen am sichtbaren Kartenausschnitt, damit sie beim Zoomen und
+-- Verschieben stehen bleiben; ohne ihn (Magnify) bleibt die untere Zeile auf der Karte.
+local anchored
+local function anchor()
+    if anchored or not (TerraZoomZoom and TerraZoomZoom.Active and TerraZoomZoom.Active()) then return end
+    anchored = true
+    text:SetParent(topText:GetParent())
+    text:ClearAllPoints()
+    text:SetPoint("BOTTOM", WorldMapScrollFrame, "BOTTOM", 0, 6)
+    topText:ClearAllPoints()
+    topText:SetPoint("TOP", WorldMapScrollFrame, "TOP", 0, -8)
+end
+
 local function refresh()
+    anchor()
     local key = currentKey()
     text:SetText(key and lines(key) or "")
     local nk = neighborKey(key)
-    if nk and not topText.anchored then   -- am oberen Rand der Kartenflaeche verankern, sobald sie existiert
-        topText.anchored = true
-        topText:ClearAllPoints()
-        topText:SetPoint("TOP", WorldMapScrollFrame, "TOP", 0, -8)
-    end
     topText:SetText(nk and lines(nk) or "")
 end
 
@@ -153,7 +162,7 @@ function G.Init(savedVars)
     text = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     text:SetPoint("BOTTOM", f, "BOTTOM", 0, 6)
     text:SetJustifyH("CENTER")
-    -- obere Zeile fuer Nachbarzonen: am Kartenrahmen (nicht skaliert), ueber der Karte
+    -- Frame ueber der Karte, nicht mitskaliert: obere Zeile (Nachbarzonen) und, mit eingebautem Zoom, die untere
     local top = CreateFrame("Frame", "TerraZoomTopInfoFrame", WorldMapFrame)
     top:SetFrameLevel(WorldMapFrame:GetFrameLevel() + 20)
     top:SetAllPoints(WorldMapFrame)
