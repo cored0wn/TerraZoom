@@ -23,7 +23,7 @@ Kontext: Ersatz für die Kartenansicht von Carbonite, ohne dessen restliche Funk
 | R-17 | Zoom (Mausrad) und Verschieben (Ziehen) sind in TerraZoom eingebaut; Magnify-WotLK wird nicht mehr benötigt. Ist Magnify geladen, schaltet TerraZoom die eigene Zoom-/Verschiebe-Mechanik ab. | umgesetzt |
 | R-18 | Alle Einstellungen sind im Spiel-Menü (Interface → AddOns → TerraZoom) einstellbar, ohne den Chat; die `/tz`-Befehle bleiben bestehen. | geplant (0.4) |
 | R-19 | Optional (Einstellung, Standard aus) bleibt der Zoom-Level samt Verschiebung beim Schließen und erneuten Öffnen der Karte erhalten. | geplant (0.4) |
-| R-22 | Ist das lokal erzeugte Datenaddon `TerraZoom_Weltkarte` vorhanden, zeigen die enthaltenen Zonen (zunächst Kalimdor) eine durchgehende Karte statt Zonenbild und Nachbarzonen; Unerkundetes ist abgedunkelt, erkundete Bereiche sind hell. Abschaltbar mit `/tz welt`. Ohne das Datenaddon ändert sich nichts. ([ADR-0012](../adr/0012-durchgehende-weltkarte.md)) | in Erprobung |
+| R-22 | Ist das lokal erzeugte Datenaddon `TerraZoom_Weltkarte` vorhanden, zeigen die enthaltenen Zonen (Kalimdor, Östliche Königreiche, Scherbenwelt, Nordend) eine durchgehende Karte statt Zonenbild und Nachbarzonen; Unerkundetes ist abgedunkelt, erkundete Bereiche sind hell. Abschaltbar mit `/tz welt`. Ohne das Datenaddon ändert sich nichts. ([ADR-0012](../adr/0012-durchgehende-weltkarte.md)) | in Erprobung |
 
 ## Planung 0.4
 

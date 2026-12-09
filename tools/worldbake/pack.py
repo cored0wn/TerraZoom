@@ -3,7 +3,7 @@
 
     python3 tools/worldbake/pack.py --data "<WoW>/Data" --addons "<WoW>/Interface/AddOns"
 
-Erwartet build/world/kalimdor.png (Export aus dem Editor). Das Ergebnis enthaelt Blizzard-Material
+Erwartet je Kontinent build/world/<name>/<name>.png (Export aus dem Editor). Das Ergebnis enthaelt Blizzard-Material
 und gehoert weder ins Repo noch in ein Release.
 """
 import argparse
@@ -18,7 +18,7 @@ from PIL import Image, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from client import Client  # noqa: E402
-from layers import CSV, PPU, ROOT, ZH, ZW, distance, grid  # noqa: E402
+from layers import CSV, ROOT, ZH, ZW, distance, grid  # noqa: E402
 
 TILE = 512
 CELL = 24   # Rasterweite der Abdunklung in Pixeln der Weltkarte (rund 120 Yard)
@@ -75,85 +75,85 @@ def coverage(z, alpha, ox, oy):
     return runs(lit, int(gx[0]), int(gy[0])), runs(half, int(gx[0]), int(gy[0]))
 
 
+PREFIX = {"kalimdor": "k", "azeroth": "e", "scherbenwelt": "s", "nordend": "n"}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
     ap.add_argument("--addons", required=True)
     ap.add_argument("--world", default=os.path.join(ROOT, "build", "world"))
+    ap.add_argument("--only", help="Kontinente, mit Komma getrennt (Standard: alle mit Export)")
     a = ap.parse_args()
 
-    meta = json.load(open(os.path.join(a.world, "meta.json")))
     Image.MAX_IMAGE_PIXELS = None
-    world = Image.open(os.path.join(a.world, "kalimdor.png")).convert("RGB")
-    if world.size != (meta["width"], meta["height"]):
-        raise SystemExit("kalimdor.png passt nicht zu meta.json: im Editor neu exportieren")
+    names = [n for n in (a.only.split(",") if a.only else PREFIX)
+             if os.path.exists(os.path.join(a.world, n, n + ".png"))]
+    if not names:
+        raise SystemExit("keine Exporte gefunden: im Editor je Kontinent \"Als PNG exportieren\"")
 
     out = os.path.join(a.addons, "TerraZoom_Weltkarte")
     if os.path.isdir(out):
         shutil.rmtree(out)
     os.makedirs(out)
-
-    cols, rows = -(-world.width // TILE), -(-world.height // TILE)
-    for j in range(rows):
-        for i in range(cols):
-            tile = world.crop((i * TILE, j * TILE, (i + 1) * TILE, (j + 1) * TILE))
-            tile.save(os.path.join(out, "k_%d_%d.tga" % (i, j)))
-
     shade_atlas().save(os.path.join(out, "schatten.tga"))
     cl = Client(a.data)
     recs, strs = cl.dbc("WorldMapOverlay")
     areas = list(csv.DictReader(open(CSV, encoding="utf-8")))
     ids = {r["AreaName"]: int(r["ID"]) for r in areas}
-    lines, count = [], 0
-    for z in meta["zones"]:
-        name = z["name"]
-        done = set()
-        for r in recs:
-            tex = cl.string(strs, r[8])
-            w, h, ox, oy = r[9], r[10], r[11], r[12]
-            key = "%s/%s" % (name.lower(), tex.lower())
-            if r[1] != ids[name] or not tex or not w or not h or key in done:
-                continue
-            piece = grid(cl, name, tex, w, h)
-            if piece is None:
-                continue
-            done.add(key)
-            alpha = np.asarray(piece.getchannel("A").filter(ImageFilter.MaxFilter(5)))
-            lit, half = coverage(z, alpha, ox, oy)
-            count += 1
-            lines.append('["%s"]={{%s},{%s}},' % (key, ",".join(map(str, lit)), ",".join(map(str, half))))
+    lines, blocks, count, ntiles = [], [], 0, 0
 
-    # Hauptstaedte gelten immer als erkundet (R-10): Ellipse in ihrem Kartenrechteck
-    dur = next(z for z in meta["zones"] if z["name"] == "Durotar")
-    row = next(r for r in areas if r["AreaName"] == "Durotar")
-    left = float(row["LocLeft"]) + dur["x"] / PPU
-    top = float(row["LocTop"]) + dur["y"] / PPU
-    cities = []
-    for r in areas:
-        if r["AreaName"] not in ("Ogrimmar", "ThunderBluff", "Darnassis"):
-            continue
-        x = (left - float(r["LocLeft"])) * PPU
-        y = (top - float(r["LocTop"])) * PPU
-        w = (float(r["LocLeft"]) - float(r["LocRight"])) * PPU
-        h = (float(r["LocTop"]) - float(r["LocBottom"])) * PPU
+    for name in names:
+        meta = json.load(open(os.path.join(a.world, name, "meta.json")))
+        world = Image.open(os.path.join(a.world, name, name + ".png")).convert("RGB")
+        if world.size != (meta["width"], meta["height"]):
+            raise SystemExit("%s.png passt nicht zu meta.json: im Editor neu exportieren" % name)
+        cols, rows = -(-world.width // TILE), -(-world.height // TILE)
+        for j in range(rows):
+            for i in range(cols):
+                tile = world.crop((i * TILE, j * TILE, (i + 1) * TILE, (j + 1) * TILE))
+                tile.save(os.path.join(out, "%s_%d_%d.tga" % (PREFIX[name], i, j)))
+        ntiles += cols * rows
+
+        for z in meta["zones"]:
+            zname = z["name"]
+            done = set()
+            for r in recs:
+                tex = cl.string(strs, r[8])
+                w, h, ox, oy = r[9], r[10], r[11], r[12]
+                key = "%s/%s" % (zname.lower(), tex.lower())
+                if r[1] != ids[zname] or not tex or not w or not h or key in done:
+                    continue
+                piece = grid(cl, zname, tex, w, h)
+                if piece is None:
+                    continue
+                done.add(key)
+                alpha = np.asarray(piece.getchannel("A").filter(ImageFilter.MaxFilter(5)))
+                lit, half = coverage(z, alpha, ox, oy)
+                count += 1
+                lines.append('["%s"]={{%s},{%s}},' % (key, ",".join(map(str, lit)), ",".join(map(str, half))))
+
+        # Hauptstaedte gelten immer als erkundet (R-10): Ellipse in ihrem Kartenrechteck
         yy, xx = np.mgrid[0:ZH, 0:ZW]
         ellipse = (((xx - ZW / 2) / (ZW * 0.42)) ** 2 + ((yy - ZH / 2) / (ZH * 0.42)) ** 2 <= 1)
-        lit, half = coverage(dict(x=x, y=y, w=w, h=h), ellipse * 255, 0, 0)
-        cities.append("{{%s},{%s}}," % (",".join(map(str, lit)), ",".join(map(str, half))))
+        cities = []
+        for c in meta["cities"]:
+            lit, half = coverage(c, ellipse * 255, 0, 0)
+            cities.append("{{%s},{%s}}," % (",".join(map(str, lit)), ",".join(map(str, half))))
+        zones = "\n".join('["%s"]={x=%.2f,y=%.2f,w=%.2f,h=%.2f},' % (z["name"].lower(), z["x"], z["y"], z["w"], z["h"])
+                          for z in meta["zones"])
+        blocks.append('["%s"]={ prefix="%s", cols=%d, rows=%d, width=%d, height=%d,\nzones={\n%s\n},\ncities={\n%s\n} },'
+                      % (name, PREFIX[name], cols, rows, meta["width"], meta["height"], zones, "\n".join(cities)))
 
     with open(os.path.join(out, "index.lua"), "w", encoding="utf-8") as f:
         f.write("-- Automatisch erzeugt von tools/worldbake/pack.py. Nicht von Hand aendern.\n")
-        f.write("TerraZoomWeltData = { version=2, tile=%d, cols=%d, rows=%d, width=%d, height=%d, cell=%d,\n"
-                % (TILE, cols, rows, meta["width"], meta["height"], CELL))
-        f.write("zones = {\n")
-        for z in meta["zones"]:
-            f.write('["%s"]={x=%.2f,y=%.2f,w=%.2f,h=%.2f},\n' % (z["name"].lower(), z["x"], z["y"], z["w"], z["h"]))
-        f.write("},\ncities = {\n%s\n},\npieces = {\n%s\n} }\n" % ("\n".join(cities), "\n".join(lines)))
+        f.write("TerraZoomWeltData = { version=3, tile=%d, cell=%d,\ncontinents = {\n%s\n},\npieces = {\n%s\n} }\n"
+                % (TILE, CELL, "\n".join(blocks), "\n".join(lines)))
     with open(os.path.join(out, "TerraZoom_Weltkarte.toc"), "w", encoding="utf-8") as f:
         f.write("## Interface: 30300\n## Title: TerraZoom Weltkarte\n"
                 "## Notes: Lokal erzeugte Kartenbilder fuer TerraZoom. Nicht weitergeben.\n\nindex.lua\n")
     size = sum(os.path.getsize(os.path.join(out, f)) for f in os.listdir(out))
-    print("%d Kacheln, %d Aufdeck-Formen, %.0f MB -> %s" % (cols * rows, count, size / 1e6, out))
+    print("%s: %d Kacheln, %d Aufdeck-Formen, %.0f MB -> %s" % (",".join(names), ntiles, count, size / 1e6, out))
 
 
 if __name__ == "__main__":

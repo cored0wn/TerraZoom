@@ -3,6 +3,9 @@
 // mit weichem Uebergang. Der Pinsel verschiebt diese Bewertung je Zone.
 "use strict";
 
+const K = new URLSearchParams(location.search).get("k") || "kalimdor";   // Kontinent: kalimdor, azeroth, scherbenwelt, nordend
+document.title = "Weltkarte: " + K;
+
 const ZW = 1002, ZH = 668, PS = 4;               // Zonenbild; Pinselebene ist 4x groeber
 const PW = Math.ceil(ZW / PS), PH = Math.ceil(ZH / PS);
 const PAINT_YD = 600;                            // staerkste Pinselwirkung in Yard Gebietstiefe
@@ -26,8 +29,8 @@ const status = t => { $("status").textContent = t; };
 const params = () => ({ soft: +$("soft").value, reach: +$("reach").value });
 
 async function load() {
-  meta = await (await fetch("/data/meta.json")).json();
-  const cont = await img("/data/kontinent.jpg");
+  meta = await (await fetch(`/data/${K}/meta.json`)).json();
+  const cont = await img(`/data/${K}/kontinent.jpg`);
   map.width = meta.width; map.height = meta.height;
   mctx = map.getContext("2d");
   // Kontinentbild einmal in Kartengroesse als Untergrund
@@ -38,14 +41,14 @@ async function load() {
   bg = bx.getImageData(0, 0, meta.width, meta.height).data;
 
   for (const z of meta.zones) {
-    const [art, sd] = await Promise.all([img(`/data/${z.name}.jpg`), img(`/data/${z.name}_sd.png`)]);
+    const [art, sd] = await Promise.all([img(`/data/${K}/${z.name}.jpg`), img(`/data/${K}/${z.name}_sd.png`)]);
     const raw = pixels(sd, ZW, ZH), d = new Uint8Array(ZW * ZH);
     for (let i = 0; i < d.length; i++) d[i] = raw[i * 4];
     zones.push({ ...z, art: pixels(art, ZW, ZH), sd: d, paint: new Float32Array(PW * PH) });
   }
   zones.forEach((z, i) => $("zone").add(new Option(z.name, i)));
 
-  const saved = await fetch("/data/corrections.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  const saved = await fetch(`/data/${K}/corrections.json`).then(r => r.ok ? r.json() : null).catch(() => null);
   if (saved) {
     $("soft").value = saved.soft; $("reach").value = saved.reach;
     for (const z of zones) {
@@ -287,12 +290,12 @@ $("save").onclick = async () => {
     z.paint.forEach((v, i) => { if (Math.abs(v) > 0.005) cells.push([i, Math.round(v * 100)]); });
     if (cells.length) paint[z.name] = cells;
   }
-  const r = await fetch("/corrections", { method: "POST", headers: { "X-Editor": "1" }, body: JSON.stringify({ ...params(), paint }) });
-  status(r.ok ? "Gespeichert in build/world/corrections.json" : "Speichern fehlgeschlagen");
+  const r = await fetch(`/corrections?k=${K}`, { method: "POST", headers: { "X-Editor": "1" }, body: JSON.stringify({ ...params(), paint }) });
+  status(r.ok ? `Gespeichert in build/world/${K}/corrections.json` : "Speichern fehlgeschlagen");
 };
 $("export").onclick = () => map.toBlob(async blob => {
-  const r = await fetch("/export", { method: "POST", headers: { "X-Editor": "1" }, body: blob });
-  status(r.ok ? "Exportiert nach build/world/kalimdor.png" : "Export fehlgeschlagen");
+  const r = await fetch(`/export?k=${K}`, { method: "POST", headers: { "X-Editor": "1" }, body: blob });
+  status(r.ok ? `Exportiert nach build/world/${K}/${K}.png` : "Export fehlgeschlagen");
 });
 
 addEventListener("resize", fit);
