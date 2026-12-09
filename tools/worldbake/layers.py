@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Schreibt je Zone ein voll aufgedecktes Kartenbild und seine Gebietsmaske fuer den Editor.
 
-    python3 tools/worldbake/layers.py --data "<WoW>/Data"
+    python3 tools/worldbake/layers.py --data "<WoW>/Data" --name kalimdor
 
-Ausgabe nach build/world/ (Blizzard-Material, nicht einchecken).
+Kontinente: kalimdor, azeroth (Oestliche Koenigreiche), scherbenwelt, nordend.
+Ausgabe nach build/world/<name>/ (Blizzard-Material, nicht einchecken).
 """
 import argparse
 import csv
 import json
 import os
+import re
+import statistics
 import sys
 
 import numpy as np
@@ -19,10 +22,29 @@ from client import Client  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CSV = os.path.join(ROOT, "tools", "data", "worldmaparea.csv")
+DATA_LUA = os.path.join(ROOT, "TerraZoom", "TerraZoom_Data.lua")
 ZW, ZH = 1002, 668
 REACH = 120  # Maskenbereich in Zonenpixeln um die Gebietsgrenze
 PPU = 0.2    # Pixel je Yard auf der Gesamtkarte
 MARGIN = 3000  # Yard Meer rund um die Zonen, damit beim Herauszoomen kein leerer Rand entsteht
+
+# displaced: Zonen, die zu einer anderen Karte gehoeren, aber hier dargestellt werden (Immersangwald auf den Oestl. Koenigreichen)
+CONTINENTS = {
+    "kalimdor": dict(map=1, displaced=False),
+    "azeroth": dict(map=0, displaced=True),
+    "scherbenwelt": dict(map=530, displaced=False),
+    "nordend": dict(map=571, displaced=False),
+}
+
+
+def carbonite():
+    """Zonenrechtecke und Staedte aus TerraZoom_Data.lua (Carbonite-Einheiten, gleicher Massstab wie die Weltkarte)."""
+    s = open(DATA_LUA, encoding="utf-8").read()
+    out = {}
+    for m in re.finditer(r'\["(\w+)"\]=\{set=(\d+),x=([-\d.]+),y=([-\d.]+),w=([\d.]+),h=([\d.]+)([^}]*)\}', s):
+        out[m.group(1)] = dict(set=int(m.group(2)), x=float(m.group(3)), y=float(m.group(4)),
+                               w=float(m.group(5)), h=float(m.group(6)), cit="cit=1" in m.group(7))
+    return out
 
 
 def grid(cl, folder, name, w, h):
@@ -62,33 +84,82 @@ def distance(mask, limit):
     return d
 
 
+def placement(rows, cfg, carb):
+    """Zonen des Kontinents mit Lage auf der Gesamtkarte (Pixel): (Zonen, Staedte, Kontinentzeile, Breite, Hoehe)."""
+    big = lambda r: float(r["LocLeft"]) - float(r["LocRight"]) > 1500  # Staedte sind eigene Gemaelde
+    normal = [r for r in rows if r["MapID"] == str(cfg["map"]) and r["AreaID"] != "0" and r["DisplayMapID"] == "-1" and big(r)]
+    extra = [r for r in rows if cfg["displaced"] and r["DisplayMapID"] == str(cfg["map"]) and r["MapID"] != str(cfg["map"]) and big(r)]
+    cont = next(r for r in rows if r["MapID"] == str(cfg["map"]) and r["AreaID"] == "0")
+
+    raw = {}   # Name -> (x, y, w, h) im Rohsystem (Ursprung beliebig)
+    for r in normal:
+        raw[r["AreaName"]] = [-float(r["LocLeft"]) * PPU, -float(r["LocTop"]) * PPU,
+                              (float(r["LocLeft"]) - float(r["LocRight"])) * PPU, (float(r["LocTop"]) - float(r["LocBottom"])) * PPU]
+    # Versatz Rohsystem - Carbonite-Daten (je Kontinent konstant); damit lassen sich auch versetzte Zonen setzen
+    dxs = [raw[r["AreaName"]][0] - carb[r["AreaName"].lower()]["x"] for r in normal if r["AreaName"].lower() in carb]
+    dys = [raw[r["AreaName"]][1] - carb[r["AreaName"].lower()]["y"] for r in normal if r["AreaName"].lower() in carb]
+    ox, oy = statistics.median(dxs), statistics.median(dys)
+    for r in extra:
+        c = carb.get(r["AreaName"].lower())
+        if c is None:
+            print("keine Daten fuer", r["AreaName"])
+            continue
+        raw[r["AreaName"]] = [c["x"] + ox, c["y"] + oy, (float(r["LocLeft"]) - float(r["LocRight"])) * PPU,
+                              (float(r["LocTop"]) - float(r["LocBottom"])) * PPU]
+    zones = normal + [r for r in extra if r["AreaName"] in raw]
+
+    m = MARGIN * PPU
+    minx, miny = min(v[0] for v in raw.values()), min(v[1] for v in raw.values())
+    width = round(max(v[0] + v[2] for v in raw.values()) - minx + 2 * m)
+    height = round(max(v[1] + v[3] for v in raw.values()) - miny + 2 * m)
+    shift = lambda x, y: (x - minx + m, y - miny + m)
+
+    placed = []
+    for r in zones:
+        x, y = shift(raw[r["AreaName"]][0], raw[r["AreaName"]][1])
+        placed.append(dict(name=r["AreaName"], id=int(r["ID"]), x=x, y=y, w=raw[r["AreaName"]][2], h=raw[r["AreaName"]][3]))
+    sets = {carb[p["name"].lower()]["set"] for p in placed if p["name"].lower() in carb}
+    cities = []
+    for k, c in carb.items():
+        if c["cit"] and c["set"] in sets and k != "scarletenclave":
+            x, y = shift(c["x"] + ox, c["y"] + oy)
+            cities.append(dict(name=k, x=x, y=y, w=c["w"], h=c["h"]))
+    cx, cy = shift(-float(cont["LocLeft"]) * PPU, -float(cont["LocTop"]) * PPU)
+    contrect = dict(name=cont["AreaName"], x=cx, y=cy, w=(float(cont["LocLeft"]) - float(cont["LocRight"])) * PPU,
+                    h=(float(cont["LocTop"]) - float(cont["LocBottom"])) * PPU)
+    return placed, cities, contrect, width, height
+
+
+def background(cl, cont, width, height):
+    """Untergrund in Kartengroesse: Kontinentbild ohne Pergamentrand, ausserhalb das Meer gespiegelt."""
+    bg = grid(cl, cont["name"], cont["name"], ZW, ZH).convert("RGB")
+    kx, ky = cont["w"] / ZW, cont["h"] / ZH
+    ix, iy = 0.05 * ZW, 0.05 * ZH
+    l, t = max(0, round(cont["x"] + ix * kx)), max(0, round(cont["y"] + iy * ky))
+    r, b = min(width, round(cont["x"] + (ZW - ix) * kx)), min(height, round(cont["y"] + (ZH - iy) * ky))
+    inner = bg.resize((r - l, b - t), Image.BICUBIC, box=((l - cont["x"]) / kx, (t - cont["y"]) / ky,
+                                                          (r - cont["x"]) / kx, (b - cont["y"]) / ky))
+    full = np.pad(np.asarray(inner), ((t, height - b), (l, width - r), (0, 0)), mode="reflect")
+    return Image.fromarray(full)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
-    ap.add_argument("--map", type=int, default=1)
+    ap.add_argument("--name", default="kalimdor", choices=sorted(CONTINENTS))
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "world"))
     a = ap.parse_args()
-    os.makedirs(a.out, exist_ok=True)
+    out = os.path.join(a.out, a.name)
+    os.makedirs(out, exist_ok=True)
     cl = Client(a.data)
 
-    rows = [r for r in csv.DictReader(open(CSV, encoding="utf-8")) if r["MapID"] == str(a.map)]
-    rect = lambda r: dict(l=float(r["LocLeft"]), r=float(r["LocRight"]), t=float(r["LocTop"]), b=float(r["LocBottom"]))
-    cont = next(r for r in rows if r["AreaID"] == "0")
-    # Staedte (unter 1500 Yards breit) sind eigene Gemaelde und passen nicht ins Gelaende
-    zones = [r for r in rows if r["AreaID"] != "0" and r["DisplayMapID"] == "-1"
-             and float(r["LocLeft"]) - float(r["LocRight"]) > 1500]
-
-    L = max(float(z["LocLeft"]) for z in zones)
-    R = min(float(z["LocRight"]) for z in zones)
-    T = max(float(z["LocTop"]) for z in zones)
-    B = min(float(z["LocBottom"]) for z in zones)
-    L, R, T, B = L + MARGIN, R - MARGIN, T + MARGIN, B - MARGIN
-
+    rows = list(csv.DictReader(open(CSV, encoding="utf-8")))
+    placed, cities, cont, width, height = placement(rows, CONTINENTS[a.name], carbonite())
     recs, strs = cl.dbc("WorldMapOverlay")
-    meta = dict(width=round((L - R) * PPU), height=round((T - B) * PPU), ppu=PPU, zones=[])
+    meta = dict(name=a.name, width=width, height=height, ppu=PPU, zones=[], cities=cities)
 
-    for z in zones:
-        name = z["AreaName"]
+    for z in placed:
+        name = z["name"]
         base = grid(cl, name, name, ZW, ZH)
         if base is None:
             print("kein Bild:", name)
@@ -98,7 +169,7 @@ def main():
         for r in recs:
             tex = cl.string(strs, r[8])
             w, h, ox, oy = r[9], r[10], r[11], r[12]
-            if r[1] != int(z["ID"]) or not tex or not w or not h:
+            if r[1] != z["id"] or not tex or not w or not h:
                 continue
             o = grid(cl, name, tex, w, h)
             if o is None:
@@ -109,6 +180,9 @@ def main():
             base.alpha_composite(full)
             land |= np.asarray(full)[..., 3] > 60
             n += 1
+        if not n:  # Schlachtfelder, Instanzen und Staedte ohne Aufdeck-Stuecke haben keine Karte zum Einbauen
+            print("%-22s uebersprungen (keine Aufdeck-Stuecke)" % name)
+            continue
         # Luecken zwischen den Aufdeck-Stuecken schliessen (aufweiten, wieder schrumpfen)
         grown = distance(land, 15) <= 14
         land |= distance(~grown, 15) >= 14
@@ -117,28 +191,15 @@ def main():
         yy, xx = np.mgrid[0:ZH, 0:ZW]
         frame = np.minimum(np.minimum(xx, ZW - 1 - xx), np.minimum(yy, ZH - 1 - yy)) - 24
         sd = np.minimum(sd, frame * 2)
-        base.convert("RGB").save(os.path.join(a.out, name + ".jpg"), quality=93)
-        Image.fromarray(np.clip(sd + 128, 0, 255).astype(np.uint8)).save(os.path.join(a.out, name + "_sd.png"))
-        zr = rect(z)
-        meta["zones"].append(dict(name=name, x=(L - zr["l"]) * PPU, y=(T - zr["t"]) * PPU,
-                                  w=(zr["l"] - zr["r"]) * PPU, h=(zr["t"] - zr["b"]) * PPU))
+        base.convert("RGB").save(os.path.join(out, name + ".jpg"), quality=93)
+        Image.fromarray(np.clip(sd + 128, 0, 255).astype(np.uint8)).save(os.path.join(out, name + "_sd.png"))
+        meta["zones"].append(dict(name=name, x=z["x"], y=z["y"], w=z["w"], h=z["h"]))
         print("%-22s %2d Stuecke%s" % (name, n, ", %d fehlen" % missing if missing else ""))
 
-    cname = cont["AreaName"]
-    bg = grid(cl, cname, cname, ZW, ZH)
-    # Untergrund in Kartengroesse: Kontinentbild ohne Pergamentrand oben/unten, dort Meer gespiegelt
-    c = rect(cont)
-    k = PPU * (c["l"] - c["r"]) / ZW  # Kartenpixel je Pixel des Kontinentbilds
-    cx, cy = (L - c["l"]) * PPU, (T - c["t"]) * PPU
-    w, h, inset = meta["width"], meta["height"], 0.05 * ZH
-    top, bottom = max(0, round(cy + inset * k)), min(h, round(cy + (ZH - inset) * k))
-    inner = bg.convert("RGB").resize((w, bottom - top), Image.BICUBIC,
-                                     box=(-cx / k, (top - cy) / k, (w - cx) / k, (bottom - cy) / k))
-    full = np.pad(np.asarray(inner), ((top, h - bottom), (0, 0), (0, 0)), mode="reflect")
-    Image.fromarray(full).save(os.path.join(a.out, "kontinent.jpg"), quality=93)
-    meta["continent"] = dict(x=0, y=0, w=w, h=h)
-    json.dump(meta, open(os.path.join(a.out, "meta.json"), "w"), indent=1)
-    print("Gesamtkarte:", meta["width"], "x", meta["height"])
+    background(cl, cont, width, height).save(os.path.join(out, "kontinent.jpg"), quality=93)
+    meta["continent"] = dict(x=0, y=0, w=width, h=height)
+    json.dump(meta, open(os.path.join(out, "meta.json"), "w"), indent=1)
+    print("Gesamtkarte:", width, "x", height)
 
 
 if __name__ == "__main__":

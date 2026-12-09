@@ -13,11 +13,12 @@ local BLOCK = 8                             -- Abdunklung wird in Bloecken von 8
 local STRIDE = 4096                         -- Schluessel eines Rasterpunkts: zeile * STRIDE + spalte
 
 local db, data, D
+local zoneOf                                -- Zonenschluessel -> Lage auf der Weltkarte (mit z.cont = Kontinent)
 local root
 local map = { layer = "BACKGROUND", n = 0 }
 local terr = { layer = "BORDER", n = 0 }
 local dark = { layer = "ARTWORK", n = 0 }
-local light                                 -- Rasterpunkt -> 0 (hell) oder 1 (halb); fehlt = dunkel
+local lights = {}                           -- je Kontinent: Rasterpunkt -> 0 (hell) oder 1 (halb); fehlt = dunkel
 local mapSig, terrSig, darkSig
 local terrain = 0                           -- Einblendung des Minimap-Gelaendes (0..1)
 local elapsed = 0
@@ -35,19 +36,19 @@ end
 function W.Active()
     if not (root and db.welt) then return false end
     local key = currentKey()
-    return key ~= nil and data.zones[key] ~= nil
+    return key ~= nil and zoneOf[key] ~= nil
 end
 
 -- Rand der Weltkarte als Bruchteile der angezeigten Zone (links, oben, rechts, unten); nil, wenn nicht aktiv
 function W.Bounds()
     if not W.Active() then return nil end
-    local z = data.zones[currentKey()]
-    return -z.x / z.w, -z.y / z.h, (data.width - z.x) / z.w, (data.height - z.y) / z.h
+    local z = zoneOf[currentKey()]
+    return -z.x / z.w, -z.y / z.h, (z.cont.width - z.x) / z.w, (z.cont.height - z.y) / z.h
 end
 
 -- der Erkundungsstand hat sich geaendert
 function W.Dirty()
-    light, darkSig = nil, nil
+    lights, darkSig = {}, nil
 end
 
 local function take(pool)
@@ -91,12 +92,12 @@ function W.SetTerrain(a)
     if root then applyAlphas() end
 end
 
-local function buildMap(view, i0, i1, j0, j1)
+local function buildMap(view, cont, i0, i1, j0, j1)
     map.n = 0
     for j = j0, j1 do
         for i = i0, i1 do
             local t = take(map)
-            t:SetTexture(PATH .. "k_" .. i .. "_" .. j)
+            t:SetTexture(PATH .. cont.prefix .. "_" .. i .. "_" .. j)
             put(t, view, i * data.tile, j * data.tile, data.tile, data.tile)
         end
     end
@@ -122,7 +123,7 @@ local function buildTerrain(view, ts, dx, dy, i0, i1, j0, j1)
     finish(terr)
 end
 
-local function mark(shape, value)
+local function mark(shape, light, value)
     for i = 1, #shape, 3 do
         local base = shape[i] * STRIDE
         for gx = shape[i + 1], shape[i + 2] do
@@ -132,26 +133,28 @@ local function mark(shape, value)
     end
 end
 
--- Erkundetes aller Zonen (db.explored, ADR-0009) und die Hauptstaedte ins Raster eintragen
-local function buildLight()
-    light = {}
-    for _, city in ipairs(data.cities) do
-        mark(city[1], 0)
-        mark(city[2], 1)
+-- Erkundetes aller Zonen des Kontinents (db.explored, ADR-0009) und seine Hauptstaedte ins Raster eintragen
+local function buildLight(cont)
+    local light = {}
+    lights[cont] = light
+    for _, city in ipairs(cont.cities) do
+        mark(city[1], light, 0)
+        mark(city[2], light, 1)
     end
     local cache = db.explored[(GetRealmName() or "?") .. "-" .. (UnitName("player") or "?")] or {}
     for key, list in pairs(cache) do
-        if data.zones[key] then
+        if zoneOf[key] and zoneOf[key].cont == cont then
             for _, o in ipairs(list) do
                 local piece = strmatch(o[1], "([^\\]+)$")
                 local p = piece and data.pieces[key .. "/" .. strlower(piece)]
                 if p then
-                    mark(p[1], 0)
-                    mark(p[2], 1)
+                    mark(p[1], light, 0)
+                    mark(p[2], light, 1)
                 end
             end
         end
     end
+    return light
 end
 
 local function solid(view, g0, g1, row0, row1)
@@ -163,10 +166,10 @@ local function solid(view, g0, g1, row0, row1)
 end
 
 -- Rasterzellen [i0, i1) x [j0, j1): ganz dunkle Flaechen zu Rechtecken zusammenfassen, Raender als Muster
-local function buildDark(view, i0, i1, j0, j1)
+local function buildDark(view, cont, i0, i1, j0, j1)
     dark.n = 0
     if not db.reveal then
-        if not light then buildLight() end
+        local light = lights[cont] or buildLight(cont)
         local c = data.cell
         local open = {}   -- noch wachsende dunkle Rechtecke: Schluessel aus Spaltenbereich -> Startzeile
         for j = j0, j1 do
@@ -231,22 +234,23 @@ local function update()
         return
     end
     local key = currentKey()
-    local z = data.zones[key]
+    local z = zoneOf[key]
+    local cont = z.cont
     local view = { zone = z, fw = WorldMapDetailFrame:GetWidth(), fh = WorldMapDetailFrame:GetHeight() }
     local base = key .. "|" .. floor(view.fw)
 
     -- sichtbarer Ausschnitt plus Rand, in Pixeln der Weltkarte
     local l, t, r, b = TerraZoomZoom.ViewBox()
     local mx, my = (r - l) / 4, (b - t) / 4
-    local x0, x1 = max(0, z.x + (l - mx) * z.w), min(data.width, z.x + (r + mx) * z.w)
-    local y0, y1 = max(0, z.y + (t - my) * z.h), min(data.height, z.y + (b + my) * z.h)
+    local x0, x1 = max(0, z.x + (l - mx) * z.w), min(cont.width, z.x + (r + mx) * z.w)
+    local y0, y1 = max(0, z.y + (t - my) * z.h), min(cont.height, z.y + (b + my) * z.h)
 
-    local i0, i1 = floor(x0 / data.tile), min(data.cols - 1, floor(x1 / data.tile))
-    local j0, j1 = floor(y0 / data.tile), min(data.rows - 1, floor(y1 / data.tile))
+    local i0, i1 = floor(x0 / data.tile), min(cont.cols - 1, floor(x1 / data.tile))
+    local j0, j1 = floor(y0 / data.tile), min(cont.rows - 1, floor(y1 / data.tile))
     local sig = base .. "|" .. i0 .. "," .. i1 .. "," .. j0 .. "," .. j1
     if sig ~= mapSig then
         mapSig = sig
-        buildMap(view, i0, i1, j0, j1)
+        buildMap(view, cont, i0, i1, j0, j1)
     end
 
     -- Gelaende nur, wenn es eingeblendet ist
@@ -273,7 +277,7 @@ local function update()
     sig = table.concat({ base, g0, g1, h0, h1, tostring(db.reveal), db.shade, db.dim }, "|")
     if sig ~= darkSig then
         darkSig = sig
-        buildDark(view, g0, g1, h0, h1)
+        buildDark(view, cont, g0, g1, h0, h1)
     end
     root:Show()
 end
@@ -283,9 +287,16 @@ function W.Init(savedVars)
     db = savedVars
     data = TerraZoomWeltData
     D = TerraZoomData
-    if not (data and data.version == 2) then
+    if not (data and data.version == 3) then
         data = nil
         return
+    end
+    zoneOf = {}
+    for _, cont in pairs(data.continents) do
+        for key, z in pairs(cont.zones) do
+            z.cont = cont
+            zoneOf[key] = z
+        end
     end
     root = CreateFrame("Frame", "TerraZoomWeltFrame", TerraZoomFrame)
     root:SetAllPoints(WorldMapDetailFrame)
