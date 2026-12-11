@@ -526,7 +526,18 @@ local function onMouseUp(_, button)
     if not scroll.moved and inside then
         -- ein Klick ohne Ziehen wirkt wie gewohnt (Zone oeffnen, Herauszoomen);
         -- bei Zonenwechsel setzt WORLD_MAP_UPDATE den Zoom zurueck
-        WorldMapButton_OnClick(WorldMapButton, button)
+        -- Rechtsklick auf einer Zonenkarte soll nicht auf die Kontinentkarte zurueckschalten (der stufenlose Zoom ersetzt das):
+        -- Blizzards Herauszoomen fuer diesen Klick stilllegen, damit TomTom & Co. den Rechtsklick auswerten koennen
+        local zone = GetCurrentMapZone()
+        if button == "RightButton" and zone and zone > 0 then
+            local zoomOut = WorldMapZoomOutButton_OnClick
+            WorldMapZoomOutButton_OnClick = function() end
+            local ok, err = pcall(WorldMapButton_OnClick, WorldMapButton, button)
+            WorldMapZoomOutButton_OnClick = zoomOut
+            if not ok then error(err, 0) end
+        else
+            WorldMapButton_OnClick(WorldMapButton, button)
+        end
     end
     scroll.moved = false
 end
