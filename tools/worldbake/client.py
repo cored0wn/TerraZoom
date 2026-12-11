@@ -7,6 +7,7 @@ import io
 import os
 import struct
 
+import numpy as np
 from PIL import Image
 
 from mpq import Archive
@@ -50,4 +51,21 @@ class Client:
 
     def blp(self, path):
         d = self.read(path)
-        return None if d is None else Image.open(io.BytesIO(d)).convert("RGBA")
+        if d is None:
+            return None
+        if d[:4] == b"BLP2" and d[8] == 1 and d[9] == 8:
+            return self._palette(d)   # PIL liest die 8-Bit-Alpha-Ebene dieser Paletten-Bilder nicht
+        return Image.open(io.BytesIO(d)).convert("RGBA")
+
+    @staticmethod
+    def _palette(d):
+        """BLP2 mit Palette (BGRA) und 8-Bit-Alpha: Indizes, danach Alpha je Pixel."""
+        w, h = struct.unpack_from("<II", d, 12)
+        off = struct.unpack_from("<I", d, 20)[0]
+        pal = np.frombuffer(d, np.uint8, 1024, 148).reshape(256, 4)
+        idx = np.frombuffer(d, np.uint8, w * h, off)
+        alpha = np.frombuffer(d, np.uint8, w * h, off + w * h)
+        rgba = np.empty((w * h, 4), np.uint8)
+        rgba[:, 0], rgba[:, 1], rgba[:, 2] = pal[idx, 2], pal[idx, 1], pal[idx, 0]
+        rgba[:, 3] = alpha
+        return Image.fromarray(rgba.reshape(h, w, 4), "RGBA")
