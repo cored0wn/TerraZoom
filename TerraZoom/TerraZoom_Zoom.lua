@@ -117,7 +117,7 @@ function Z.Outside()
     return outside
 end
 
--- Stadtkarte: dort blendet TerraZoom nichts ein, es bleibt Blizzards Stadtplan mit seinen Symbolen (R-10).
+-- Stadtkarte: keine Nachbarzonen und kein Herauszoomen; Hineinzoomen samt Gelaende bleibt (R-10).
 -- Die Scharlachrote Enklave traegt das Stadt-Kennzeichen (immer erkundet), ist aber eine Zone.
 function Z.CityMap()
     local zone = GetCurrentMapZone()

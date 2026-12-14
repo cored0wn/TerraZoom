@@ -206,7 +206,6 @@ local function currentZone()
     if not GetMapInfo then return nil end
     local zoneIndex = GetCurrentMapZone()
     if not zoneIndex or zoneIndex <= 0 then return nil end
-    if TerraZoomZoom.CityMap() then return nil end   -- auf Stadtplaenen nichts zeichnen (R-10)
     local mapFile = GetMapInfo()
     if not mapFile then return nil end
     return D.zones[strlower(mapFile)], mapFile
