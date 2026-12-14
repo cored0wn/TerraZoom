@@ -117,6 +117,17 @@ function Z.Outside()
     return outside
 end
 
+-- Stadtkarte: dort blendet TerraZoom nichts ein, es bleibt Blizzards Stadtplan mit seinen Symbolen (R-10).
+-- Die Scharlachrote Enklave traegt das Stadt-Kennzeichen (immer erkundet), ist aber eine Zone.
+function Z.CityMap()
+    local zone = GetCurrentMapZone()
+    if not zone or zone <= 0 then return false end
+    local mapFile = GetMapInfo()
+    local key = mapFile and strlower(mapFile)
+    local z = key and TerraZoomData.zones[key]
+    return (z and z.cit and key ~= "scarletenclave") and true or false
+end
+
 -- Scrollbereich der Karte bei der aktuellen Skalierung
 local function updateRange()
     local s = WorldMapDetailFrame:GetScale()
@@ -134,7 +145,7 @@ end
 local function homeScale()
     local zone = GetCurrentMapZone()
     local h = db and db.homezoom or 1
-    if zone and zone > 0 and h < 1 then return max(OUT_ZOOM, h) end
+    if zone and zone > 0 and h < 1 and not Z.CityMap() then return max(OUT_ZOOM, h) end
     return MIN_ZOOM
 end
 
@@ -218,6 +229,8 @@ end
 
 -- erlaubter Scrollbereich: bis zu einer halben Kartenbreite/-hoehe ueber den Rand hinaus (R-16)
 local function panLimits()
+    -- Stadtplan: nicht ueber den Rand hinaus
+    if Z.CityMap() then return 0, scroll.maxX, 0, scroll.maxY end
     -- durchgehende Weltkarte (R-22): bis an ihren Rand
     local l, t, r, b = TerraZoomWelt.Bounds()
     if l then
@@ -486,7 +499,7 @@ local function onMouseWheel(self, delta)
     local frameY = self:GetTop() - cursorY
 
     local oldScale = WorldMapDetailFrame:GetScale()
-    local newScale = min(db.maxzoom, max(OUT_ZOOM, oldScale * (1.0 + delta * db.zoomstep)))
+    local newScale = min(db.maxzoom, max(Z.CityMap() and MIN_ZOOM or OUT_ZOOM, oldScale * (1.0 + delta * db.zoomstep)))
     -- bei 1,0 einrasten, damit man den Grundzustand treffen kann; erst der nächste Schritt geht darunter
     if (oldScale > MIN_ZOOM and newScale < MIN_ZOOM) or (oldScale < MIN_ZOOM and newScale > MIN_ZOOM) then
         newScale = MIN_ZOOM

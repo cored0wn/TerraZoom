@@ -176,7 +176,7 @@ end
 local function update()
     local key = currentKey()
     local z = key and D.zones[key]
-    if not z or not TerraZoomZoom.Outside() or TerraZoomWelt.Active() then
+    if not z or TerraZoomZoom.CityMap() or not TerraZoomZoom.Outside() or TerraZoomWelt.Active() then
         clear()
         return
     end
