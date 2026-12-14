@@ -13,7 +13,7 @@ Kontext: Ersatz für die Kartenansicht von Carbonite, ohne dessen restliche Funk
 | R-07 | Gatherer- und QuestHelper-Marker bleiben unverändert sichtbar und bedienbar (liegen über TerraZoom, TerraZoom fängt keine Mausereignisse ab). | umgesetzt |
 | R-08 | Funktioniert ohne Carbonite; Kartendaten sind im Addon enthalten. | umgesetzt |
 | R-09 | Einstellungen per `/tz`-Befehle, gespeichert in `TerraZoomDB`. | umgesetzt |
-| R-10 | Städte gelten als vollständig erkundet (kein Abdunkeln). Auf einer Stadtkarte blendet TerraZoom nichts ein: nur der Stadtplan mit seinen Symbolen, ohne Gelände und Nachbarzonen. | umgesetzt |
+| R-10 | Städte gelten als vollständig erkundet (kein Abdunkeln). Eine Stadtkarte zeigt nur den Stadtplan mit seinen Symbolen, ohne Nachbarzonen und ohne Herauszoomen; Hineinzoomen mit Gelände-Einblendung bleibt. | umgesetzt |
 | R-11 | Hineingezoomt folgt die Grenze erkundet/unerkundet der echten Overlay-Form statt Rechtecken. | offen |
 | R-12 | Alle Zonen mit Kartendaten in Carbonite sind abgedeckt, auch Quel'Thalas (Immersangwald, Geisterlande, Silbermond, Insel von Quel'Danas). | umgesetzt |
 | R-13 | Zonenübergänge/Eingänge (POI) werden als kleine grüne Pfeile am Zonenrand angezeigt, mit Name der Zielzone (Vorbild: Leatrix Maps); ein Klick öffnet die Zielzone; abschaltbar. | geplant (0.4) |
