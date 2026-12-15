@@ -21,4 +21,6 @@ python3 tools/worldbake/pack.py --data "<WoW>/Data" --addons "<WoW>/Interface/Ad
 
 Offen: Azurmythos- und Blutmythosinsel (liegen nur im Kontinentbild), Städte, Hyjal, das Meer.
 
+`corrections/<name>.json` enthält die mitgelieferten Nachbesserungen der Nähte (nur Pinselstriche und Einstellungen, kein Blizzard-Material). Der Editor lädt sie, solange unter `build/world/<name>/` keine eigene `corrections.json` liegt. Sie wirken erst im Bild, wenn je Kontinent einmal **Exportieren** geklickt wurde. Eigene Änderungen für alle übernehmen: die gespeicherte Datei hierher kopieren.
+
 `pack.py` nimmt alle Kontinente mit Export (`--only kalimdor,nordend` schränkt ein) und schreibt die Kartenkacheln, das Muster `schatten.tga` und je Aufdeckstück die Rasterpunkte, die es aufhellt.
