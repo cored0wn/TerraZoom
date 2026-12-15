@@ -1,11 +1,11 @@
 std = "lua51"
 max_line_length = false
 globals = {
-  "TerraZoomDB", "TerraZoomData", "TerraZoomInfo", "TerraZoomPfeile", "TerraZoomGebiet", "TerraZoomNachbarn", "TerraZoomWelt", "TerraZoomFrame", "TerraZoomArrowFrame", "TerraZoomPoiFrame", "TerraZoomWeltData", "TerraZoomReise", "TerraZoomPois", "QuestHelper", "TerraZoomZoom", "WorldMapPlayer", "WorldMapPing", "WorldMapScreenAnchor", "WorldMapFrame",
+  "TerraZoomDB", "TerraZoomData", "TerraZoomInfo", "TerraZoomPfeile", "TerraZoomGebiet", "TerraZoomNachbarn", "TerraZoomWelt", "TerraZoomFrame", "TerraZoomArrowFrame", "TerraZoomPoiFrame", "TerraZoomWeltData", "TerraZoomReise", "TerraZoomPois", "QuestHelper", "TerraZoomZoom", "TerraZoomCore", "TerraZoomOptionen", "WorldMapPlayer", "WorldMapPing", "WorldMapScreenAnchor", "WorldMapFrame",
   "MAP_VEHICLES", "WorldMapZoomOutButton_OnClick", "SLASH_TERRAZOOM1", "SLASH_TERRAZOOM2", "SlashCmdList",
 }
 read_globals = {
-  "CreateFrame", "UIParent", "WorldMapDetailFrame", "WorldMapButton",
+  "CreateFrame", "UIParent", "InterfaceOptions_AddCategory", "InterfaceOptionsFrame_OpenToCategory", "WorldMapDetailFrame", "WorldMapButton",
   "GetMapInfo", "GetCurrentMapZone", "GetNumMapOverlays", "GetMapOverlayInfo",
   "LibStub", "DEFAULT_CHAT_FRAME",
   "IsAddOnLoaded", "hooksecurefunc", "WorldMapScrollFrame", "GetCursorPosition", "IsControlKeyDown", "WorldFrame",

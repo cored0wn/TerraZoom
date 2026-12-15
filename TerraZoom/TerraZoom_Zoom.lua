@@ -575,6 +575,29 @@ local function mapKey()
     return GetCurrentMapContinent() .. ":" .. GetCurrentMapZone()
 end
 
+-- Zoom beibehalten (R-19): beim Schliessen der Karte Skalierung und Position merken, beim Oeffnen derselben Zone wiederherstellen
+local kept
+
+local function keepView()
+    kept = db.keepzoom and { key = mapKey(), scale = WorldMapDetailFrame:GetScale(),
+        h = scroll:GetHorizontalScroll(), v = scroll:GetVerticalScroll() } or nil
+end
+
+local function restoreView()
+    if not (kept and db.keepzoom and kept.key == mapKey()) then return false end
+    setDetailFrameScale(kept.scale)
+    updateRange()
+    local minX, maxX, minY, maxY = panLimits()
+    scroll:SetHorizontalScroll(max(minX, min(kept.h, maxX)))
+    scroll:SetVerticalScroll(max(minY, min(kept.v, maxY)))
+    scroll.zoomedIn = kept.scale ~= MIN_ZOOM
+    outside = false
+    checkOutside()
+    if kept.scale < MIN_ZOOM then outside = true end
+    afterScrollOrPan()
+    return true
+end
+
 -- Richtet Zoom und Verschieben ein. d = TerraZoomDB (zoomstep, maxzoom).
 function Z.Init(d)
     db = d
@@ -647,7 +670,10 @@ function Z.Init(d)
     WorldMapFrame:SetScript("OnShow", function(self)
         if originalOnShow then originalOnShow(self) end
         setupWorldMapFrame()
+        -- setupWorldMapFrame setzt auf 1,0 zurueck: gemerkte Ansicht oder Grundansicht der Zone herstellen
+        if not restoreView() then resetZoom() end
     end)
+    WorldMapFrame:HookScript("OnHide", keepView)
 
     for i = 1, MAX_RAID_MEMBERS do
         createClassColorIcon(_G["WorldMapParty" .. i])

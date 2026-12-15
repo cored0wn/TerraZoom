@@ -24,6 +24,7 @@ local defaults = {
     dots = true,     -- QuestHelper-Wegpunkt-Punkte auf dem Gelaende aufhellen
     zoomstep = 0.1,  -- Zoomfaktor je Mausradraste (R-17)
     maxzoom = 4,     -- groesster Zoom (R-17)
+    keepzoom = false, -- Zoom und Position beim Schliessen der Karte merken (R-19)
     homezoom = 0.6,  -- Grundansicht einer Zonenkarte: <1 zeigt die Nachbarzonen ringsum (R-16), 1 = nur die Zone
 }
 
@@ -510,6 +511,7 @@ local function init()
         TerraZoomNachbarn.Init(db)
         TerraZoomWelt.Init(db)
     end
+    TerraZoomOptionen.Init(db)
 
     -- Der Update-Takt laeuft auf einem eigenen, immer sichtbaren Frame
     local driver = CreateFrame("Frame", nil, UIParent)
@@ -526,6 +528,15 @@ local function init()
         end
     end)
 end
+
+-- fuer das Optionsfenster (TerraZoom_Optionen.lua): Standardwerte und Neuzeichnen nach einer Aenderung
+TerraZoomCore = {
+    defaults = defaults,
+    Refresh = function()
+        lastSig, currentAlpha = nil, -1
+        refreshDots()
+    end,
+}
 
 -- Slash-Befehle
 SLASH_TERRAZOOM1 = "/tz"
@@ -570,6 +581,9 @@ SlashCmdList["TERRAZOOM"] = function(input)
     elseif cmd == "pois" then
         TerraZoomReise.Command(arg)
         return
+    elseif cmd == "options" or cmd == "optionen" then
+        TerraZoomOptionen.Open()
+        return
     elseif cmd == "debug" then
         local z, mapFile = currentZone()
         msg(format("Karte=%s, Zone gefunden=%s, Zoom=%.2f, Alpha=%.2f, erkundete Overlays=%d, Abdunklung an=%s, Overlay-Texturen=%d/%d, Gelaende-Kacheln=%d/%d, Frame sichtbar=%s",
@@ -579,7 +593,7 @@ SlashCmdList["TERRAZOOM"] = function(input)
         msg(TerraZoomWelt.Debug())
         return
     else
-        msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz arrows on|off, /tz info on|off, /tz skills on|off|all, /tz pois on|off|fly|dun|boat|portal|inn|known, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz home <0.4-1>, /tz welt, /tz debug")
+        msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz arrows on|off, /tz info on|off, /tz skills on|off|all, /tz pois on|off|fly|dun|boat|portal|inn|known, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz home <0.4-1>, /tz welt, /tz options, /tz debug")
     end
     lastSig, currentAlpha = nil, -1
     msg(format("Abdunklung %.2f, Weichheit %.2f, Gelaende-Helligkeit Unerkundetes %.2f, Zoom ab %.2f / voll %.2f, nichts abdunkeln: %s, Gelaende immer: %s, QH-Punkte aufhellen: %s, Zoomschritt %.2f, maximaler Zoom %.1f",

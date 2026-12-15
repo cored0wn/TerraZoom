@@ -85,14 +85,15 @@ Die folgenden Abschnitte beschreiben das Zielverhalten der Anforderungen R-13 bi
 
 ## Optionsfenster (R-18)
 - Eigene Kategorie „TerraZoom“ unter Interface → AddOns (`InterfaceOptions_AddCategory`), per `/tz options` auch direkt zu öffnen.
-- Enthält jede Einstellung, die es auch als Chatbefehl gibt, als Schalter oder Regler: Abdunklung (`shade`), Weichheit (`soft`), Geländehelligkeit (`dim`), Zoomschwellen (`start`, `full`), Zoomschritt (`zoomstep`), Maximalzoom (`maxzoom`), nichts abdunkeln (`reveal`), Gelände immer (`always`), QH-Punkte (`dots`), Level-Anzeige (`info`), Berufs-Skills (`skills`: aus / eigene / alle), Zonenpfeile (`arrows`) und **Zoom beibehalten** (`keepzoom`).
+- Aufbau: zwei Spalten, links Regler und Darstellungs-Schalter, rechts die Reisepunkte (Hauptschalter, darunter die Arten; sie sind ausgegraut, solange die Reisepunkte aus sind). Zusätzlich Start-Ansicht der Zonenkarte (`homezoom`) und durchgehende Weltkarte (`welt`).
+- Enthält jede Einstellung, die es auch als Chatbefehl gibt, als Schalter oder Regler: Abdunklung (`shade`), Weichheit (`soft`), Geländehelligkeit (`dim`), Zoomschwellen (`start`, `full`), Zoomschritt (`zoomstep`), Maximalzoom (`maxzoom`), nichts abdunkeln (`reveal`), Gelände immer (`always`), QH-Punkte (`dots`), Level-Anzeige (`info`), Berufs-Skills (`skills`: aus / eigene / alle), Zonenpfeile (`arrows`), Reisepunkte (`pois`, `poifly`, `poidun`, `poiboat`, `poiportal`, `poiinn`, `poiknown`) und **Zoom beibehalten** (`keepzoom`).
 - Änderungen wirken sofort und werden in `TerraZoomDB` gespeichert; Chatbefehl und Fenster zeigen immer denselben Stand. „Standard“-Schaltfläche setzt alle Werte auf die Vorgaben zurück.
 - Einstellungen für noch nicht vorhandene Funktionen erscheinen erst, wenn die Funktion im Release steckt.
 - Bei geladenem Magnify-WotLK sind die Zoom-Einstellungen (`zoomstep`, `maxzoom`, `keepzoom`) ausgegraut.
 
 ## Zoom beibehalten (R-19)
 - Einstellung `keepzoom` (Standard `false`). Ist sie an, merkt sich TerraZoom beim Schließen der Karte Skalierung und Verschiebung und stellt sie beim nächsten Öffnen derselben Zone wieder her. Betrifft nur die Sitzung, nicht den Neustart des Spiels.
-- Zonenwechsel (auch über Zonenpfeile) setzt auf 1.0 zurück.
+- Zonenwechsel (auch über Zonenpfeile) setzt auf die Grundansicht der Zone zurück. Ohne `keepzoom` zeigt auch das erneute Öffnen der Karte die Grundansicht (`homezoom`).
 
 ## Reisepunkte (R-20)
 - **Gruppen:** `fly` (Flugpunkte/Flugmeister), `inn` (Gasthäuser), `boat` (Zeppeline und Schiffe, jeweils Anlegestelle), `portal` (Portale und Teleporter). Jede Gruppe ist einzeln abschaltbar; Standard: alle an.

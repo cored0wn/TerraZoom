@@ -16,4 +16,5 @@ TerraZoom_Gebiet.lua
 TerraZoom_Reise.lua
 TerraZoom_Nachbarn.lua
 TerraZoom_Welt.lua
+TerraZoom_Optionen.lua
 TerraZoom.lua

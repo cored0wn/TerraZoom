@@ -142,6 +142,11 @@ function G.Init(savedVars)
     end)
 end
 
+-- Pfeile neu aufbauen (nach einer Aenderung im Optionsfenster)
+function G.Refresh()
+    shownKey = nil
+end
+
 -- /tz arrows on|off
 function G.Command(arg)
     arg = strlower(arg or "")
