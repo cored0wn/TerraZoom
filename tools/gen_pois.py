@@ -17,7 +17,7 @@ from pathlib import Path
 
 DATA = Path(__file__).parent / 'data'
 CONT = {'0': 'ek', '1': 'kal', '530': 'out', '571': 'nrd'}
-SKIP = re.compile(r'Transport|Quest|Generic|Programmer|PvP|Target|Test| - |Filming|Naxxramas|Dun Baldar|Frostwolf')
+SKIP = re.compile(r'Transport|Quest|Generic|Programmer|PvP|Target|Test| - |Filming|Naxxramas|Dun Baldar|Frostwolf|Northshire Abbey')
 
 
 # Leatrix' deutsche Instanznamen weichen teils von den offiziellen ab (halb englisch oder frei uebersetzt).
@@ -124,6 +124,9 @@ def main():
         if t['ContinentID'] not in CONT or not en.strip() or SKIP.search(en):
             continue
         x, y = float(t['Pos_0']), float(t['Pos_1'])
+        # Skript- und Questknoten: ohne Position oder ohne Reittier beider Fraktionen steht dort kein Flugmeister
+        if (x == 0 and y == 0) or (t['MountCreatureID_0'] == '0' and t['MountCreatureID_1'] == '0'):
+            continue
         hint = norm(en.split(',')[-1]) if ',' in en else None
         best = None
         for r in zones:
@@ -146,8 +149,20 @@ def main():
         if ident in seen:           # doppelte Eintraege je Fraktion
             continue
         seen.add(ident)
-        out.setdefault(best[1], []).append(
-            ('fly', ident[1], ident[2], fac, CONT[t['ContinentID']], round(cx, 4), round(cy, 4), en, de.get(t['ID'], en), '', ''))
+        # Flugmeister in einer Stadt stehen auf dem Stadtplan und auf der Karte der umgebenden Zone
+        places = [(best[1], best[2], best[3])]
+        for r in zones:
+            key = r['AreaName'].lower()
+            if r['MapID'] != t['ContinentID'] or key == best[1]:
+                continue
+            px, py = frac(r, x, y)
+            area = abs((float(r['LocLeft']) - float(r['LocRight'])) * (float(r['LocTop']) - float(r['LocBottom'])))
+            if area < CITY_AREA and min(px, 1 - px, py, 1 - py) > 0:
+                places.append((key, px, py))
+        for key, px, py in places:
+            out.setdefault(key, []).append(
+                ('fly', round(px * 100, 1), round(py * 100, 1), fac, CONT[t['ContinentID']], round(cx, 4), round(cy, 4),
+                 en, de.get(t['ID'], en), '', ''))
 
     STUFEN = instanz_stufen()
     # Instanzeingaenge und Reiseverbindungen (Leatrix Maps, tools/extract_leatrix.py)
