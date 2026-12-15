@@ -24,6 +24,7 @@ Befehle (/tz):
   /tz pois on|off    Reisepunkte (Flugpunkte, Dungeons, Schiffe, Portale, Gasthaeuser)
   /tz pois fly|dun|boat|portal|inn|known  einzelne Gruppen umschalten; known = Zeichen fuer unbekannte Flugpunkte
   /tz pois debug     Zuordnung der Flugkarte im Chat
+  /tz rightclick     Herauszoomen per Rechtsklick auf Zonenkarten sperren/erlauben (Standard: gesperrt)
   /tz options        Optionsfenster oeffnen (auch: Interface -> AddOns -> TerraZoom)
   /tz debug          Statuszeile im Chat
 

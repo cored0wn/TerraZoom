@@ -35,6 +35,7 @@ local LEFT = {
     { key = "info", label = "Level-Anzeige", def = true },
     { key = "arrows", label = "Pfeile an den Zonenübergängen", def = true, arrows = true },
     { key = "keepzoom", label = "Zoom beim Schließen der Karte merken", def = false, zoom = true },
+    { key = "rclicklock", label = "Rechtsklick-Herauszoomen sperren", zoom = true },
 }
 
 local RIGHT = {
@@ -181,7 +182,7 @@ function O.Init(savedVars)
     for i, e in ipairs(RIGHT) do makeCheck(e, e.sub and 332 or 312, y0 - 14 - (i - 1) * 22) end
 
     skillsButton = CreateFrame("Button", "TerraZoomOpt_skills", panel, "UIPanelButtonTemplate")
-    skillsButton:SetPoint("TOPLEFT", 20, y0 - 14 - 7 * 22 - 6)
+    skillsButton:SetPoint("TOPLEFT", 20, y0 - 14 - #LEFT * 22 - 6)
     skillsButton:SetWidth(240)
     skillsButton:SetHeight(22)
     skillsButton:SetScript("OnClick", function()

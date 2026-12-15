@@ -27,6 +27,7 @@ Kontext: Ersatz für die Kartenansicht von Carbonite, ohne dessen restliche Funk
 | R-22 | Ist das lokal erzeugte Datenaddon `TerraZoom_Weltkarte` vorhanden, zeigen die enthaltenen Zonen (Kalimdor, Östliche Königreiche, Scherbenwelt, Nordend) eine durchgehende Karte statt Zonenbild und Nachbarzonen; Unerkundetes ist abgedunkelt, erkundete Bereiche sind hell. Abschaltbar mit `/tz welt`. Ohne das Datenaddon ändert sich nichts. ([ADR-0012](../adr/0012-durchgehende-weltkarte.md)) | umgesetzt |
 | R-21 | Für Dungeons und Schlachtzüge gibt es Karten (Etagen umschaltbar), per Klick auf den Eingang auf der Weltkarte; befindet sich der Charakter in einer Instanz, öffnet die Weltkarte die passende Dungeon-Karte selbst. Wo der Client kein Kartenbild hat, stammen die Bilder aus dem optional installierten Addon Atlas ([ADR-0014](../adr/0014-dungeon-karten-aus-atlas.md)); ohne Atlas erscheint ein Hinweis. | teilweise (nicht alle Instanzen geprüft) |
 | R-23 | Zonenkarten öffnen verkleinert (Start-Ansicht `homezoom`, Standard 0,6) mit den Nachbarzonen ringsum; das Mausrad zoomt bis 0,4 heraus und rastet bei 1,0 ein. Stadtkarten bleiben bei 1,0 und zeigen nur den Stadtplan (R-10). | umgesetzt |
+| R-24 | Auf Zonenkarten ist das Herauszoomen per Rechtsklick (Blizzard) standardmäßig gesperrt, damit andere Addons den Rechtsklick auswerten können; im Optionsfenster oder mit `/tz rightclick` lässt sich das Standardverhalten wiederherstellen. | umgesetzt |
 
 ## Planung 0.4
 

@@ -549,7 +549,7 @@ local function onMouseUp(_, button)
         -- Rechtsklick auf einer Zonenkarte soll nicht auf die Kontinentkarte zurueckschalten (der stufenlose Zoom ersetzt das):
         -- Blizzards Herauszoomen fuer diesen Klick stilllegen, damit TomTom & Co. den Rechtsklick auswerten koennen
         local zone = GetCurrentMapZone()
-        if button == "RightButton" and zone and zone > 0 then
+        if button == "RightButton" and db.rclicklock and zone and zone > 0 then
             local zoomOut = WorldMapZoomOutButton_OnClick
             WorldMapZoomOutButton_OnClick = function() end
             local ok, err = pcall(WorldMapButton_OnClick, WorldMapButton, button)
