@@ -92,6 +92,7 @@ Die folgenden Abschnitte beschreiben das Zielverhalten der Anforderungen R-13 bi
 - Zonenwechsel (auch über Zonenpfeile) setzt auf 1.0 zurück.
 
 ## Reisepunkte (R-20)
+- **Flugmeister in Städten** stehen auf dem Stadtplan und auf der Karte der umgebenden Zone; beide gelten gemeinsam als entdeckt. Skript- und Questknoten ohne Position oder ohne Reittier beider Fraktionen (sowie die Abtei von Nordhain) sind keine Flugpunkte und werden nicht gezeigt.
 - **Gruppen:** `fly` (Flugpunkte/Flugmeister), `inn` (Gasthäuser), `boat` (Zeppeline und Schiffe, jeweils Anlegestelle), `portal` (Portale und Teleporter). Jede Gruppe ist einzeln abschaltbar; Standard: alle an.
 - **Darstellung:** Kleines Icon je Gruppe auf der Zonenkarte an der Position aus den Daten; Tooltip mit Name und, wo bekannt, Ziel (Zeppeline/Schiffe: „nach <Zielort>“). Die Icons behalten ihre Bildschirmgröße (Gegenskalierung wie R-17), liegen über dem Gelände und unter den Markern von Gatherer/QuestHelper und fangen Mausereignisse nur auf der eigenen Fläche ab (R-07).
 - **Fraktion:** Es werden nur Punkte der eigenen Fraktion und neutrale Punkte gezeigt (`UnitFactionGroup`).

@@ -100,11 +100,17 @@ local function onTaxiMap()
             end
         end
         if hit and n.known then
-            local id = poiId(hit[1], hit[2])
-            if not mine[id] then
-                mine[id] = true
-                added = added + 1
+            -- derselbe Flugmeister steht auf dem Stadtplan und auf der Zonenkarte: alle Eintraege merken
+            local at, new = hit[2], false
+            for zone, list in pairs(P) do
+                for _, p in ipairs(list) do
+                    if p[1] == "fly" and p[5] == at[5] and p[6] == at[6] and p[7] == at[7] then
+                        local id = poiId(zone, p)
+                        if not mine[id] then mine[id], new = true, true end
+                    end
+                end
             end
+            if new then added = added + 1 end
         end
     end
     shownKey = nil
