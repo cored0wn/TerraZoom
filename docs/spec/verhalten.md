@@ -133,3 +133,8 @@ Neue Schlüssel in `TerraZoomDB`: `zoomstep` (0.1), `maxzoom` (4), `info` (true)
 - **Automatisch:** Ist die Weltkarte offen und der Charakter in einer Instanz (`IsInInstance`), öffnet sich die Karte der Instanz selbst, wenn `pois` und `poidun` an sind. Die Instanz wird über `GetRealZoneText` mit den englischen und deutschen Namen der Eingänge verglichen, ersatzweise mit den Zonennamen aus Atlas.
 - **Bildquelle:** `Interface\AddOns\Atlas\Images\Maps\<Karte>` des installierten Addons Atlas, zugeordnet über die Tabelle `DUNGEON_MAPS` in `TerraZoom_Reise.lua` (ADR-0014). Ohne Atlas zeigt der Rahmen einen Hinweis.
 - **Nicht enthalten:** Eine Spielerposition in der Instanz. 3.3.5a bietet dafür keine Abfrage (`GetPlayerMapPosition` liefert in alten Dungeons 0, `UnitPosition` gibt es nicht).
+
+## Rechtsklick auf Zonenkarten (R-24)
+- Einstellung `rclicklock` (Standard `true`): Ein Rechtsklick auf einer Zonenkarte löst Blizzards Herauszoomen auf die Kontinentkarte nicht aus; der Klick erreicht weiterhin andere Addons (z. B. TomTom). Mit `false` wirkt der Rechtsklick wie ohne TerraZoom.
+- Umschalten: Schalter „Rechtsklick-Herauszoomen sperren“ im Optionsfenster oder `/tz rightclick`. Mit Magnify-WotLK hat die Einstellung keine Wirkung (ausgegraut).
+

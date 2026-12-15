@@ -21,7 +21,7 @@ Addon für **WoW 3.3.5a** (getestet auf Rising Gods): Die normale Weltkarte blei
 
 ## Befehle
 
-Siehe [docs/BEFEHLE.txt](docs/BEFEHLE.txt). Kurz: `/tz options` öffnet das Optionsfenster, `/tz` zeigt die Einstellungen, dazu `/tz shade`, `/tz soft`, `/tz dim`, `/tz start`, `/tz full`, `/tz reveal`, `/tz always`, `/tz dots`, `/tz zoomstep`, `/tz maxzoom`, `/tz home`, `/tz welt`, `/tz arrows`, `/tz info`, `/tz skills`, `/tz pois`, `/tz debug`.
+Siehe [docs/BEFEHLE.txt](docs/BEFEHLE.txt). Kurz: `/tz options` öffnet das Optionsfenster, `/tz` zeigt die Einstellungen, dazu `/tz shade`, `/tz soft`, `/tz dim`, `/tz start`, `/tz full`, `/tz reveal`, `/tz always`, `/tz dots`, `/tz zoomstep`, `/tz maxzoom`, `/tz home`, `/tz welt`, `/tz rightclick`, `/tz arrows`, `/tz info`, `/tz skills`, `/tz pois`, `/tz debug`.
 
 ## Entwicklung
 
