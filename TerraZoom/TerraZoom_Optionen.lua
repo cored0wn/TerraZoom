@@ -18,13 +18,13 @@ local SKILL_TEXT = { own = "eigene Berufe", all = "alle Berufe", off = "aus" }
 -- kind: slider | check; zoom = Zoom-Einstellung (bei geladenem Magnify-WotLK ausgegraut); core = Kern neu zeichnen
 local SLIDERS = {
     { key = "shade", label = "Abdunklung", min = 0, max = 1, step = 0.05, fmt = "%.2f", core = true },
-    { key = "soft", label = "Weichheit des Übergangs", min = 0, max = 2, step = 0.1, fmt = "%.1f", core = true },
-    { key = "dim", label = "Geländehelligkeit (unerkundet)", min = 0, max = 1, step = 0.05, fmt = "%.2f", core = true },
+    { key = "soft", label = "Weichheit", min = 0, max = 2, step = 0.1, fmt = "%.1f", core = true },
+    { key = "dim", label = "Gelände-Helligkeit", min = 0, max = 1, step = 0.05, fmt = "%.2f", core = true },
     { key = "start", label = "Gelände ab Zoom", min = 1, max = 3, step = 0.05, fmt = "%.2f", core = true },
-    { key = "full", label = "Gelände voll ab Zoom", min = 1, max = 4, step = 0.05, fmt = "%.2f", core = true },
+    { key = "full", label = "Gelände voll ab", min = 1, max = 4, step = 0.05, fmt = "%.2f", core = true },
     { key = "zoomstep", label = "Zoomschritt", min = 0.05, max = 0.5, step = 0.05, fmt = "%.2f", zoom = true },
     { key = "maxzoom", label = "Maximaler Zoom", min = 2, max = 8, step = 0.5, fmt = "%.1f", zoom = true },
-    { key = "homezoom", label = "Start-Ansicht der Zonenkarte", min = 0.4, max = 1, step = 0.05, fmt = "%.2f", zoom = true, home = true },
+    { key = "homezoom", label = "Start-Zoom der Zone", min = 0.4, max = 1, step = 0.05, fmt = "%.2f", zoom = true, home = true },
 }
 
 local LEFT = {
@@ -71,7 +71,7 @@ local function makeSlider(e, x, y)
     local name = "TerraZoomOpt_" .. e.key
     local s = CreateFrame("Slider", name, panel, "OptionsSliderTemplate")
     s:SetPoint("TOPLEFT", panel, "TOPLEFT", x, y)
-    s:SetWidth(250)
+    s:SetWidth(180)
     s:SetMinMaxValues(e.min, e.max)
     s:SetValueStep(e.step)
     _G[name .. "Low"]:SetText(format(e.fmt, e.min))
@@ -166,22 +166,22 @@ function O.Init(savedVars)
         or "Änderungen wirken sofort. Dieselben Einstellungen gibt es als /tz-Befehle.")
 
     for i, e in ipairs(SLIDERS) do
-        local col, row = (i - 1) % 2, floor((i - 1) / 2)
-        makeSlider(e, 24 + col * 300, -84 - row * 50)
+        local col, row = (i - 1) % 3, floor((i - 1) / 3)
+        makeSlider(e, 24 + col * 200, -76 - row * 44)
     end
 
-    local y0 = -300
+    local y0 = -214
     local h1 = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     h1:SetPoint("TOPLEFT", 16, y0)
     h1:SetText("Darstellung")
     local h2 = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     h2:SetPoint("TOPLEFT", 316, y0)
     h2:SetText("Reisepunkte")
-    for i, e in ipairs(LEFT) do makeCheck(e, 12, y0 - 14 - i * 24 + 24) end
-    for i, e in ipairs(RIGHT) do makeCheck(e, e.sub and 332 or 312, y0 - 14 - i * 24 + 24) end
+    for i, e in ipairs(LEFT) do makeCheck(e, 12, y0 - 14 - (i - 1) * 22) end
+    for i, e in ipairs(RIGHT) do makeCheck(e, e.sub and 332 or 312, y0 - 14 - (i - 1) * 22) end
 
     skillsButton = CreateFrame("Button", "TerraZoomOpt_skills", panel, "UIPanelButtonTemplate")
-    skillsButton:SetPoint("TOPLEFT", 20, y0 - 14 - 8 * 24)
+    skillsButton:SetPoint("TOPLEFT", 20, y0 - 14 - 7 * 22 - 6)
     skillsButton:SetWidth(240)
     skillsButton:SetHeight(22)
     skillsButton:SetScript("OnClick", function()
