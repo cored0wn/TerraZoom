@@ -6,6 +6,8 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.abspath(os.path.join(HERE, "..", "..", "build", "world"))
+# mitgelieferte Nachbesserungen der Naehte; gelten, solange nichts Eigenes gespeichert ist
+VORGABE = os.path.join(HERE, "corrections")
 KONTINENTE = ("kalimdor", "azeroth", "scherbenwelt", "nordend")
 PORT = 8765
 
@@ -16,7 +18,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path.startswith("/data/"):
             teile = path.split("/")[2:]
             if len(teile) == 2 and teile[0] in KONTINENTE:
-                return os.path.join(DATA, teile[0], os.path.basename(teile[1]))
+                datei = os.path.join(DATA, teile[0], os.path.basename(teile[1]))
+                if teile[1] == "corrections.json" and not os.path.exists(datei):
+                    return os.path.join(VORGABE, teile[0] + ".json")
+                return datei
             return os.path.join(DATA, "_gibt_es_nicht")
         return super().translate_path(path)
 
