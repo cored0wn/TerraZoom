@@ -38,11 +38,14 @@ Die Texturen werden neu aufgebaut, wenn sich die Signatur ändert (Karte, Overla
 | `dots` | true | QH-Punkte aufhellen |
 | `zoomstep` | 0.1 | Zoomfaktor je Mausradraste (0.05 bis 0.5) |
 | `maxzoom` | 4 | größter Zoom (2 bis 8) |
+| `homezoom` | 0.6 | Start-Ansicht einer Zonenkarte (0.4 bis 1; R-23) |
+| `welt` | true | durchgehende Weltkarte, falls das Datenaddon vorhanden ist (R-22) |
+| `keepzoom` | false | Zoom und Position beim Schließen der Karte merken (R-19) |
 | `version` | 7 | Migrationsstand der Standardwerte |
 
-# Geplant für 0.4
+# Verhalten in 0.4
 
-Die folgenden Abschnitte beschreiben das Zielverhalten der Anforderungen R-13 bis R-17. Werte mit „Vorschlag“ sind Startwerte, die bei der Umsetzung ingame abgestimmt werden. Die Aufteilung in Umsetzungspakete steht in [umsetzung-0.4.md](umsetzung-0.4.md).
+Die folgenden Abschnitte beschreiben das Verhalten von 0.4 (R-13 bis R-23). Wo ein späterer Abschnitt einen früheren ändert, gilt der spätere (R-23 ersetzt die Untergrenze 1.0 des Zooms). Die Aufteilung in Umsetzungspakete steht in [umsetzung-0.4.md](umsetzung-0.4.md).
 
 ## Zoom und Verschieben (R-17)
 - **Zoomen:** Mausrad über der Karte. Neue Skalierung = alte × `(1 + Rad × zoomstep)`, begrenzt auf `1.0 .. maxzoom`. Der Punkt unter dem Mauszeiger bleibt dabei an derselben Bildschirmstelle. Standard `zoomstep` 0.1, `maxzoom` 4 (Vorschlag, orientiert an Magnify-WotLK).
@@ -116,3 +119,16 @@ Neue Schlüssel in `TerraZoomDB`: `zoomstep` (0.1), `maxzoom` (4), `info` (true)
 - Verschieben bis zum Rand der Weltkarte; beim Zoomen durch 1,0 springt der Ausschnitt nicht zurück.
 - Zonenbild-Abdunklung, Nachbarzonen (R-16) und das zonengebundene Gelände sind dann aus.
 - Einstellung `welt` (Standard an), Befehl `/tz welt`.
+
+## Start-Ansicht und Herauszoomen (R-23)
+- Das Mausrad zoomt von `maxzoom` bis herunter auf 0,4. Beim Überqueren von 1,0 rastet der Zoom ein; erst der nächste Schritt geht darunter. Bei Skalierung unter 1,0 ist die Karte in der Mitte der Kartenfläche, die Nachbarzonen (R-16 beziehungsweise R-22) füllen den Rest.
+- Eine Zonenkarte öffnet mit der Skalierung `homezoom` (Standard 0,6), jeder Zonenwechsel und, ohne `keepzoom`, auch das erneute Öffnen der Karte stellen sie wieder her. Kontinent- und Weltkarte bleiben bei 1,0. `/tz home <0.4-1>` setzt den Wert und wendet ihn sofort an; 1 zeigt nur die Zone.
+
+## Stadtkarten (R-10)
+- Eine Stadtkarte (Zonen mit `cit=1` in den Daten, außer der Scharlachroten Enklave) zeigt Blizzards Stadtplan mit den Symbolen. Nachbarzonen, Herauszoomen unter 1,0 und Verschieben über den Rand sind aus; Start-Ansicht ist 1,0. Hineinzoomen blendet wie sonst das Minimap-Gelände ein.
+
+## Dungeon-Karten (R-21)
+- **Eingang:** Ein Klick auf einen Dungeon- oder Schlachtzugseingang (Reisepunkt `dun`) öffnet einen schwebenden Rahmen mit der Dungeon-Karte, Tooltip „Klick: Dungeon-Karte“. Hat die Instanz mehrere Etagen, schalten zwei Knöpfe um.
+- **Automatisch:** Ist die Weltkarte offen und der Charakter in einer Instanz (`IsInInstance`), öffnet sich die Karte der Instanz selbst, wenn `pois` und `poidun` an sind. Die Instanz wird über `GetRealZoneText` mit den englischen und deutschen Namen der Eingänge verglichen, ersatzweise mit den Zonennamen aus Atlas.
+- **Bildquelle:** `Interface\AddOns\Atlas\Images\Maps\<Karte>` des installierten Addons Atlas, zugeordnet über die Tabelle `DUNGEON_MAPS` in `TerraZoom_Reise.lua` (ADR-0014). Ohne Atlas zeigt der Rahmen einen Hinweis.
+- **Nicht enthalten:** Eine Spielerposition in der Instanz. 3.3.5a bietet dafür keine Abfrage (`GetPlayerMapPosition` liefert in alten Dungeons 0, `UnitPosition` gibt es nicht).
