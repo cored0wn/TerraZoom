@@ -20,9 +20,12 @@ local defaults = {
     dim = 0.4,       -- Helligkeit des Gelaendes in nicht erkundeten Bereichen beim Hineinzoomen
     reveal = false,  -- true: nichts abdunkeln
     always = false,  -- true: Gelaende immer zeigen, unabhaengig vom Zoom
+    welt = true,     -- durchgehende Weltkarte, falls TerraZoom_Weltkarte vorhanden ist (R-22)
     dots = true,     -- QuestHelper-Wegpunkt-Punkte auf dem Gelaende aufhellen
     zoomstep = 0.1,  -- Zoomfaktor je Mausradraste (R-17)
     maxzoom = 4,     -- groesster Zoom (R-17)
+    keepzoom = false, -- Zoom und Position beim Schliessen der Karte merken (R-19)
+    homezoom = 0.6,  -- Grundansicht einer Zonenkarte: <1 zeigt die Nachbarzonen ringsum (R-16), 1 = nur die Zone
 }
 
 -- Weiche Raender: vergroesserte, schwaechere Kopien der erkundeten Bereiche unter der scharfen Kopie
@@ -87,6 +90,7 @@ local function applyAlphas()
     local a = min(max(currentAlpha, 0), 1)
     fadeFrame:SetAlpha(1 - a)
     terrFrame:SetAlpha(a)
+    TerraZoomWelt.SetTerrain(a)
     if a <= 0.01 then terrFrame:Hide() else terrFrame:Show() end
     if a >= 0.99 then fadeFrame:Hide() else fadeFrame:Show() end
     darkTex:SetAlpha(darkOn and db.shade or 0)
@@ -212,11 +216,67 @@ local function signature()
     local z, mapFile = currentZone()
     if not z then return "none" end
     return table.concat({ mapFile, realOverlayCount(), floor(WorldMapDetailFrame:GetWidth()),
-        floor(WorldMapDetailFrame:GetHeight()), tostring(db.reveal), db.soft }, "|")
+        floor(WorldMapDetailFrame:GetHeight()), tostring(db.reveal), db.soft, tostring(db.welt) }, "|")
+end
+
+-- Erkundungsstand der angezeigten Zone je Charakter merken (ADR-0009, Grundlage fuer R-16).
+-- Staedte gelten immer als erkundet und werden nicht gespeichert.
+local function saveExplored(z, mapFile, ovs)
+    if z.cit or not mapFile then return end
+    local char = (GetRealmName() or "?") .. "-" .. (UnitName("player") or "?")
+    local all = db.explored
+    all[char] = all[char] or {}
+    local copy = {}
+    for i, o in ipairs(ovs) do
+        copy[i] = { o[1], o[2], o[3], o[4], o[5] }
+    end
+    all[char][strlower(mapFile)] = copy
+end
+
+-- erkundete Overlays (echte Formen) der gerade gewaehlten Karte
+local function readOverlays()
+    local ovs = {}
+    local nOver = realOverlayCount()
+    for i = 1, nOver do
+        local name, tw, th, ox, oy = GetMapOverlayInfo(i)
+        if name and name ~= "" and tw and th and tw > 0 and th > 0 then
+            ovs[#ovs + 1] = { name, tw, th, ox, oy }
+        end
+    end
+    return ovs, nOver
+end
+
+-- Merkt den Stand der gerade gewaehlten Karte. Erkundetes verschwindet nie: eine leere Antwort ueberschreibt
+-- keinen vorhandenen Stand.
+local function rememberSelected()
+    local z, mapFile = currentZone()
+    if not z then return end
+    local char = (GetRealmName() or "?") .. "-" .. (UnitName("player") or "?")
+    local ovs = readOverlays()
+    if #ovs > 0 or not (db.explored[char] and db.explored[char][strlower(mapFile)]) then
+        saveExplored(z, mapFile, ovs)
+    end
+end
+
+-- Erkundungsstand einlesen, ohne dass Zonen geoeffnet werden muessen (R-16, R-22); nur bei geschlossener Karte.
+-- all = jede Zone kurz auswaehlen (ruckelt, daher nur einmal nach dem Einloggen); sonst nur die aktuelle,
+-- denn neu aufgedeckt wird nur dort, wo der Charakter ist.
+local function scanExplored(all)
+    if all then
+        for c = 1, select("#", GetMapContinents()) do
+            for i = 1, select("#", GetMapZones(c)) do
+                SetMapZoom(c, i)
+                rememberSelected()
+            end
+        end
+    end
+    SetMapToCurrentZone()
+    rememberSelected()
+    TerraZoomWelt.Dirty()
 end
 
 local function rebuild()
-    local z = currentZone()
+    local z, mapFile = currentZone()
     if not z then
         darkOn = false
         hideFrom(baseTex, 1)
@@ -231,19 +291,26 @@ local function rebuild()
     local FW, FH = WorldMapDetailFrame:GetWidth(), WorldMapDetailFrame:GetHeight()
     local size = TILE * ts.sc
 
-    -- erkundete Overlays (echte Formen)
-    local ovs = {}
-    local nOver = realOverlayCount()
-    for i = 1, nOver do
-        local name, tw, th, ox, oy = GetMapOverlayInfo(i)
-        if name and name ~= "" and tw and th and tw > 0 and th > 0 then
-            ovs[#ovs + 1] = { name, tw, th, ox, oy }
-        end
-    end
+    local ovs, nOver = readOverlays()
+
+    saveExplored(z, mapFile, ovs)
 
     local allKnown = db.reveal or z.cit   -- dann gilt alles als erkundet
 
     -- Standardansicht: normale Karte abdunkeln, erkundete Bereiche darueber erneut zeichnen
+    -- die durchgehende Weltkarte dunkelt selbst ab (R-22)
+    if TerraZoomWelt.Active() then
+        -- Weltkarte, Gelaende und Abdunklung kommen dann aus TerraZoom_Welt.lua (R-22)
+        darkOn = false
+        hideFrom(baseTex, 1)
+        hideFrom(expTex, 1)
+        hideFrom(olTex, 1)
+        hideFrom(haloTex, 1)
+        stats.overlays = nOver
+        TerraZoomWelt.Dirty()
+        applyAlphas()
+        return
+    end
     darkOn = not allKnown
     local no, nh = 0, 0
     if darkOn then
@@ -367,7 +434,18 @@ local function update()
     end
 end
 
+local scanIn           -- Sekunden bis zum naechsten Einlesen; nil = nichts zu tun
+local scanAll = true   -- erstes Einlesen dieser Sitzung: alle Zonen
+
 local function onUpdate(_, dt)
+    if scanIn then
+        scanIn = scanIn - dt
+        if scanIn <= 0 and not WorldMapFrame:IsShown() then
+            scanIn = nil
+            scanExplored(scanAll)
+            scanAll = false
+        end
+    end
     elapsed = elapsed + dt
     if elapsed < 0.1 then return end
     elapsed = 0
@@ -390,6 +468,12 @@ local function init()
     if (db.version or 1) < 6 then
         db.version = 6
     end
+    -- Version 7: Erkundungs-Zwischenspeicher je Charakter (explored); andere Werte bleiben
+    if (db.version or 1) < 7 then
+        db.version = 7
+    end
+    db.explored = db.explored or {}
+    if type(db.welt) ~= "boolean" then db.welt = true end
 
     frame = CreateFrame("Frame", "TerraZoomFrame", WorldMapDetailFrame)
     frame:SetAllPoints(WorldMapDetailFrame)
@@ -415,21 +499,44 @@ local function init()
     darkTex:SetAlpha(0)
 
     hookQuestHelper()
+    TerraZoomPfeile.Init(db)
     TerraZoomGebiet.Init(db)
+    TerraZoomReise.Init(db)
 
     -- Zoom und Verschieben: eingebaut, ausser Magnify-WotLK ist geladen (ADR-0007)
     if IsAddOnLoaded("Magnify-WotLK") then
         msg("Magnify-WotLK erkannt: Zoom und Verschieben uebernimmt Magnify, die eigene Mechanik ist aus.")
     else
         TerraZoomZoom.Init(db)
+        TerraZoomNachbarn.Init(db)
+        TerraZoomWelt.Init(db)
     end
+    TerraZoomOptionen.Init(db)
 
     -- Der Update-Takt laeuft auf einem eigenen, immer sichtbaren Frame
     local driver = CreateFrame("Frame", nil, UIParent)
     driver:SetScript("OnUpdate", onUpdate)
     driver:RegisterEvent("WORLD_MAP_UPDATE")
-    driver:SetScript("OnEvent", function() lastSig = nil end)
+    driver:RegisterEvent("PLAYER_ENTERING_WORLD")
+    driver:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+    driver:RegisterEvent("ZONE_CHANGED")
+    driver:SetScript("OnEvent", function(_, event)
+        if event == "WORLD_MAP_UPDATE" then
+            lastSig = nil
+        else
+            scanIn = 3
+        end
+    end)
 end
+
+-- fuer das Optionsfenster (TerraZoom_Optionen.lua): Standardwerte und Neuzeichnen nach einer Aenderung
+TerraZoomCore = {
+    defaults = defaults,
+    Refresh = function()
+        lastSig, currentAlpha = nil, -1
+        refreshDots()
+    end,
+}
 
 -- Slash-Befehle
 SLASH_TERRAZOOM1 = "/tz"
@@ -451,8 +558,14 @@ SlashCmdList["TERRAZOOM"] = function(input)
         db.soft = min(max(num, 0), 2)
     elseif cmd == "zoomstep" and num then
         db.zoomstep = min(max(num, 0.05), 0.5)
+    elseif cmd == "home" and num then
+        db.homezoom = min(max(num, 0.4), 1)
+        if TerraZoomZoom and TerraZoomZoom.Home then TerraZoomZoom.Home() end
     elseif cmd == "maxzoom" and num then
         db.maxzoom = min(max(num, 2), 8)
+    elseif cmd == "welt" then
+        db.welt = not db.welt
+        msg("Durchgehende Weltkarte: " .. (db.welt and "an" or "aus"))
     elseif cmd == "reveal" then
         db.reveal = not db.reveal
     elseif cmd == "always" then
@@ -463,14 +576,24 @@ SlashCmdList["TERRAZOOM"] = function(input)
     elseif cmd == "info" or cmd == "skills" then
         TerraZoomGebiet.Command(cmd, arg)
         return
+    elseif cmd == "arrows" then
+        TerraZoomPfeile.Command(arg)
+    elseif cmd == "pois" then
+        TerraZoomReise.Command(arg)
+        return
+    elseif cmd == "options" or cmd == "optionen" then
+        TerraZoomOptionen.Open()
+        return
     elseif cmd == "debug" then
         local z, mapFile = currentZone()
         msg(format("Karte=%s, Zone gefunden=%s, Zoom=%.2f, Alpha=%.2f, erkundete Overlays=%d, Abdunklung an=%s, Overlay-Texturen=%d/%d, Gelaende-Kacheln=%d/%d, Frame sichtbar=%s",
             tostring(mapFile), tostring(z ~= nil), WorldMapDetailFrame:GetScale() or 0, currentAlpha,
             stats.overlays, tostring(darkOn), #olTex, #haloTex, #baseTex, #expTex, tostring(frameShown)))
+        msg(TerraZoomNachbarn.Debug())
+        msg(TerraZoomWelt.Debug())
         return
     else
-        msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz info on|off, /tz skills on|off|all, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz debug")
+        msg("Befehle: /tz shade <0-1>, /tz soft <0-2>, /tz dim <0-1>, /tz start <zoom>, /tz full <zoom>, /tz reveal, /tz always, /tz dots, /tz arrows on|off, /tz info on|off, /tz skills on|off|all, /tz pois on|off|fly|dun|boat|portal|inn|known, /tz zoomstep <0.05-0.5>, /tz maxzoom <2-8>, /tz home <0.4-1>, /tz welt, /tz options, /tz debug")
     end
     lastSig, currentAlpha = nil, -1
     msg(format("Abdunklung %.2f, Weichheit %.2f, Gelaende-Helligkeit Unerkundetes %.2f, Zoom ab %.2f / voll %.2f, nichts abdunkeln: %s, Gelaende immer: %s, QH-Punkte aufhellen: %s, Zoomschritt %.2f, maximaler Zoom %.1f",

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Weltkarten-Editor</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; display: flex; height: 100vh; font: 13px system-ui, sans-serif; background: #17130e; color: #e8dcc4; }
+  #side { width: 270px; flex: none; overflow-y: auto; padding: 12px; background: #231d15; border-right: 1px solid #463a28; }
+  #view { flex: 1; min-width: 0; display: block; cursor: crosshair; touch-action: none; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #a8946c; margin: 16px 0 6px; }
+  button, select { font: inherit; color: inherit; background: #34291b; border: 1px solid #5a4a30; border-radius: 4px; padding: 5px 8px; cursor: pointer; }
+  button.on { background: #7a5c24; border-color: #d8ae55; }
+  .row { display: flex; gap: 4px; flex-wrap: wrap; }
+  label { display: block; margin: 6px 0 0; }
+  input[type=range] { width: 100%; }
+  select { width: 100%; }
+  #spots button { display: block; width: 100%; text-align: left; margin-bottom: 3px; }
+  #spots button.done { opacity: .45; }
+  #status { margin-top: 8px; color: #d8ae55; min-height: 1.3em; }
+  p { margin: 4px 0; color: #b9a885; line-height: 1.4; }
+</style>
+</head>
+<body>
+<div id="side">
+  <div class="row"><a href="?k=kalimdor">Kalimdor</a> · <a href="?k=azeroth">Östl. Königreiche</a> · <a href="?k=scherbenwelt">Scherbenwelt</a> · <a href="?k=nordend">Nordend</a></div>
+  <div class="row"><button id="save">Speichern</button><button id="export">Als PNG exportieren</button></div>
+  <div id="status">Lade Zonen …</div>
+
+  <h2>Werkzeug</h2>
+  <div class="row">
+    <button data-tool="move" class="on">Schieben (V)</button>
+    <button data-tool="win">Zone malen (B)</button>
+    <button data-tool="lose">Zone wegnehmen (E)</button>
+    <button data-tool="reset">Zurücksetzen (R)</button>
+  </div>
+  <label>Zone (Alt+Klick auf die Karte wählt aus)<select id="zone"></select></label>
+  <label>Pinselgröße <span id="sizeVal"></span><input id="size" type="range" min="10" max="250" value="60"></label>
+  <div class="row"><button id="undo">Rückgängig (Cmd+Z)</button><button id="outline" class="on">Umriss</button></div>
+
+  <h2>Alle Übergänge</h2>
+  <label>Breite der Überblendung <span id="softVal"></span><input id="soft" type="range" min="5" max="300" value="60"></label>
+  <label>Saum um die Zonen <span id="reachVal"></span><input id="reach" type="range" min="20" max="500" value="200"></label>
+
+  <h2>Unsichere Stellen</h2>
+  <p>Hier unterscheiden sich zwei Zonenbilder an der Naht am stärksten. Klick springt hin.</p>
+  <div id="spots"></div>
+</div>
+<canvas id="view"></canvas>
+<script src="app.js"></script>
+</body>
+</html>

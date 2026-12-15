@@ -1,4 +1,4 @@
-TerraZoom 0.3 - Abdunklung nicht erkundeter Bereiche + Minimap-Gelaende (WoW 3.3.5a)
+TerraZoom 0.4 - Abdunklung nicht erkundeter Bereiche, Minimap-Gelaende, durchgehende Karte, Reisepunkte (WoW 3.3.5a)
 
 Normale Zonenkarte: bleibt unveraendert, nicht erkundete Bereiche werden abgedunkelt,
 mit weichem Uebergang zu den erkundeten. Funktioniert auch mit Mapsters FogClear.
@@ -16,6 +16,19 @@ Befehle (/tz):
   /tz dots           QuestHelper-Wegpunkt-Punkte auf dem Gelaende aufhellen (an/aus)
   /tz zoomstep <0.05-0.5>  Zoomfaktor je Mausradraste (Standard 0.1)
   /tz maxzoom <2-8>  groesster Zoom (Standard 4)
+  /tz home <0.4-1>   Start-Ansicht einer Zonenkarte, 1 = nur die Zone, kleiner = Nachbarzonen ringsum (Standard 0.6)
+  /tz welt           durchgehende Weltkarte (an/aus; braucht das Datenaddon TerraZoom_Weltkarte)
+  /tz arrows on|off  Pfeile an den Zonenuebergaengen
+  /tz info on|off    Level-Anzeige der Gebiete
+  /tz skills on|off|all  Berufs-Skills der Gebiete: eigene Berufe, aus, alle
+  /tz pois on|off    Reisepunkte (Flugpunkte, Dungeons, Schiffe, Portale, Gasthaeuser)
+  /tz pois fly|dun|boat|portal|inn|known  einzelne Gruppen umschalten; known = Zeichen fuer unbekannte Flugpunkte
+  /tz pois debug     Zuordnung der Flugkarte im Chat
+  /tz options        Optionsfenster oeffnen (auch: Interface -> AddOns -> TerraZoom)
   /tz debug          Statuszeile im Chat
+
+Alle Einstellungen gibt es auch im Optionsfenster, dort auch "Zoom beim Schliessen der Karte merken".
+Mausrad: zoomt von 0,4 bis 4 (bei 1,0 rastet es ein); Ziehen verschiebt die Karte.
+Dungeon-Karten: Klick auf einen Eingang; in einer Instanz oeffnet die Weltkarte sie selbst. Braucht das Addon Atlas.
 
 Die Datei TerraZoom_Data.lua enthaelt Kachel- und Zonendaten aus Carbonite 3.34 (GPL).

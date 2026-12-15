@@ -6,9 +6,13 @@ local Z = {}
 TerraZoomZoom = Z
 
 local ASSETS = "Interface\\AddOns\\TerraZoom\\assets\\"
-local MIN_ZOOM = 1.0
+local MIN_ZOOM = 1.0      -- Grundzustand: Zone füllt die Kartenfläche
+local OUT_ZOOM = 0.4     -- kleinster Zoom: Karte verkleinert, Nachbargelände ringsum sichtbar (R-16)
 local MINI_MIN_ZOOM, MINI_MAX_ZOOM, MINI_ZOOM_STEP = 1.0, 3.0, 0.1   -- Ctrl+Rad im Fenstermodus
 local PLAYER_ARROW_SIZE = 36
+Z.MARGIN = 2.0     -- R-16: so weit (Anteil der Kartengroesse) darf die Karte ueber den Zonenrand hinaus verschoben werden
+local active = false
+local outside = false     -- die Karte wurde ueber den Zonenrand geschoben (Nachbargelaende noetig)
 
 local db
 local scroll
@@ -105,13 +109,63 @@ local function setDetailFrameScale(num)
     end
 end
 
+function Z.Active()
+    return active
+end
+
+function Z.Outside()
+    return outside
+end
+
+-- Stadtkarte: keine Nachbarzonen und kein Herauszoomen; Hineinzoomen samt Gelaende bleibt (R-10).
+-- Die Scharlachrote Enklave traegt das Stadt-Kennzeichen (immer erkundet), ist aber eine Zone.
+function Z.CityMap()
+    local zone = GetCurrentMapZone()
+    if not zone or zone <= 0 then return false end
+    local mapFile = GetMapInfo()
+    local key = mapFile and strlower(mapFile)
+    local z = key and TerraZoomData.zones[key]
+    return (z and z.cit and key ~= "scarletenclave") and true or false
+end
+
+-- Scrollbereich der Karte bei der aktuellen Skalierung
+local function updateRange()
+    local s = WorldMapDetailFrame:GetScale()
+    scroll.maxX = max(0, (WorldMapDetailFrame:GetWidth() * s - scroll:GetWidth()) / s)
+    scroll.maxY = max(0, (WorldMapDetailFrame:GetHeight() * s - scroll:GetHeight()) / s)
+end
+
+-- merkt, ob ein Teil hinter dem Zonenrand sichtbar ist (bleibt bis zum Zuruecksetzen gesetzt)
+local function checkOutside()
+    local h, v = scroll:GetHorizontalScroll(), scroll:GetVerticalScroll()
+    if h < -0.5 or v < -0.5 or h > scroll.maxX + 0.5 or v > scroll.maxY + 0.5 then outside = true end
+end
+
+-- Grundansicht: auf Zonenkarten der Zoom aus db.homezoom (verkleinert, Nachbarzonen ringsum), sonst 1,0
+local function homeScale()
+    local zone = GetCurrentMapZone()
+    local h = db and db.homezoom or 1
+    if zone and zone > 0 and h < 1 and not Z.CityMap() then return max(OUT_ZOOM, h) end
+    return MIN_ZOOM
+end
+
 local function resetZoom()
     if not scroll then return end
-    setDetailFrameScale(MIN_ZOOM)
-    scroll:SetHorizontalScroll(0)
-    scroll:SetVerticalScroll(0)
+    local s = homeScale()
+    setDetailFrameScale(s)
+    updateRange()
+    -- verkleinert: Karte in der Mitte der Kartenflaeche
+    local ex = max(0, scroll:GetWidth() / s - WorldMapDetailFrame:GetWidth()) / 2
+    local ey = max(0, scroll:GetHeight() / s - WorldMapDetailFrame:GetHeight()) / 2
+    scroll:SetHorizontalScroll(-ex)
+    scroll:SetVerticalScroll(-ey)
     scroll.zoomedIn = false
+    outside = s < MIN_ZOOM
     afterScrollOrPan()
+end
+
+function Z.Home()
+    resetZoom()
 end
 
 local function setupWorldMapFrame()
@@ -155,6 +209,8 @@ local function setupWorldMapFrame()
     scroll:SetHorizontalScroll(0)
     scroll:SetVerticalScroll(0)
     scroll.zoomedIn = false
+    outside = false
+    updateRange()
 
     WorldMapButton:SetScale(1)
     WorldMapButton:SetAllPoints(WorldMapDetailFrame)
@@ -171,6 +227,42 @@ local function setupWorldMapFrame()
     updatePointRelativeTo(WorldMapQuestDetailScrollFrame, scroll)
 end
 
+-- erlaubter Scrollbereich: bis zu einer halben Kartenbreite/-hoehe ueber den Rand hinaus (R-16)
+local function panLimits()
+    -- Stadtplan: nicht ueber den Rand hinaus
+    if Z.CityMap() then return 0, scroll.maxX, 0, scroll.maxY end
+    -- durchgehende Weltkarte (R-22): bis an ihren Rand
+    local l, t, r, b = TerraZoomWelt.Bounds()
+    if l then
+        local fw, fh, s = WorldMapDetailFrame:GetWidth(), WorldMapDetailFrame:GetHeight(), WorldMapDetailFrame:GetScale()
+        return l * fw, max(l * fw, r * fw - scroll:GetWidth() / s), t * fh, max(t * fh, b * fh - scroll:GetHeight() / s)
+    end
+    local mx, my = WorldMapDetailFrame:GetWidth() * Z.MARGIN, WorldMapDetailFrame:GetHeight() * Z.MARGIN
+    -- verkleinert (Zoom < 1) ist der sichtbare Ausschnitt größer als die Karte: zusätzlicher Spielraum nach links/oben
+    local s = WorldMapDetailFrame:GetScale()
+    local ex = max(0, scroll:GetWidth() / s - WorldMapDetailFrame:GetWidth())
+    local ey = max(0, scroll:GetHeight() / s - WorldMapDetailFrame:GetHeight())
+    return -mx - ex, scroll.maxX + mx, -my - ey, scroll.maxY + my
+end
+
+-- sichtbarer Kartenausschnitt als Bruchteile der Detailkarte: links, oben, rechts, unten
+function Z.ViewBox()
+    local s = WorldMapDetailFrame:GetScale()
+    local fw, fh = WorldMapDetailFrame:GetWidth(), WorldMapDetailFrame:GetHeight()
+    local h, v = scroll:GetHorizontalScroll(), scroll:GetVerticalScroll()
+    return h / fw, v / fh, (h + scroll:GetWidth() / s) / fw, (v + scroll:GetHeight() / s) / fh
+end
+
+-- Mausposition als Bruchteil der Detailkarte (ausserhalb 0..1 = hinter dem Zonenrand); nil ohne Kartenflaeche
+function Z.CursorFraction()
+    local left, top = WorldMapButton:GetLeft(), WorldMapButton:GetTop()
+    local w, h = WorldMapButton:GetWidth(), WorldMapButton:GetHeight()
+    if not left or not top or not w or w <= 0 or h <= 0 then return nil end
+    local es = WorldMapButton:GetEffectiveScale()
+    local x, y = GetCursorPosition()
+    return (x / es - left) / w, (top - y / es) / h
+end
+
 local function onPan(self, cursorX, cursorY)
     local dX = scroll.cursorX - cursorX
     local dY = cursorY - scroll.cursorY
@@ -178,8 +270,10 @@ local function onPan(self, cursorX, cursorY)
     dY = dY / self:GetEffectiveScale()
     if abs(dX) >= 1 or abs(dY) >= 1 then
         scroll.moved = true
-        scroll:SetHorizontalScroll(min(max(0, dX + scroll.x), scroll.maxX))
-        scroll:SetVerticalScroll(min(max(0, dY + scroll.y), scroll.maxY))
+        local minX, maxX, minY, maxY = panLimits()
+        scroll:SetHorizontalScroll(min(max(minX, dX + scroll.x), maxX))
+        scroll:SetVerticalScroll(min(max(minY, dY + scroll.y), maxY))
+        checkOutside()
         afterScrollOrPan()
     end
 end
@@ -405,24 +499,37 @@ local function onMouseWheel(self, delta)
     local frameY = self:GetTop() - cursorY
 
     local oldScale = WorldMapDetailFrame:GetScale()
-    local newScale = min(db.maxzoom, max(MIN_ZOOM, oldScale * (1.0 + delta * db.zoomstep)))
+    local newScale = min(db.maxzoom, max(Z.CityMap() and MIN_ZOOM or OUT_ZOOM, oldScale * (1.0 + delta * db.zoomstep)))
+    -- bei 1,0 einrasten, damit man den Grundzustand treffen kann; erst der nächste Schritt geht darunter
+    if (oldScale > MIN_ZOOM and newScale < MIN_ZOOM) or (oldScale < MIN_ZOOM and newScale > MIN_ZOOM) then
+        newScale = MIN_ZOOM
+    end
 
     setDetailFrameScale(newScale)
 
-    self.maxX = ((WorldMapDetailFrame:GetWidth() * newScale) - self:GetWidth()) / newScale
-    self.maxY = ((WorldMapDetailFrame:GetHeight() * newScale) - self:GetHeight()) / newScale
-    self.zoomedIn = WorldMapDetailFrame:GetScale() > MIN_ZOOM
+    updateRange()
+    self.zoomedIn = WorldMapDetailFrame:GetScale() ~= MIN_ZOOM
 
     -- der Punkt unter dem Mauszeiger bleibt an seiner Stelle
     local centerX = oldScrollH + frameX / oldScale
     local centerY = oldScrollV + frameY / oldScale
-    self:SetHorizontalScroll(max(0, min(centerX - frameX / newScale, self.maxX)))
-    self:SetVerticalScroll(max(0, min(centerY - frameY / newScale, self.maxY)))
+    -- auf der durchgehenden Weltkarte bleibt auch bei 1,0 der Ausschnitt stehen, statt auf die Zone zu springen
+    if newScale == MIN_ZOOM and not TerraZoomWelt.Bounds() then
+        self:SetHorizontalScroll(0)
+        self:SetVerticalScroll(0)
+        outside = false
+    else
+        local minX, maxX, minY, maxY = panLimits()
+        self:SetHorizontalScroll(max(minX, min(centerX - frameX / newScale, maxX)))
+        self:SetVerticalScroll(max(minY, min(centerY - frameY / newScale, maxY)))
+        if newScale < MIN_ZOOM then outside = true end
+        checkOutside()
+    end
     afterScrollOrPan()
 end
 
 local function onMouseDown(_, button)
-    if button == "LeftButton" and scroll.zoomedIn then
+    if button == "LeftButton" then
         scroll.panning = true
         scroll.cursorX, scroll.cursorY = GetCursorPosition()
         scroll.x = scroll:GetHorizontalScroll()
@@ -433,10 +540,24 @@ end
 
 local function onMouseUp(_, button)
     scroll.panning = false
-    if not scroll.moved then
+    local fx, fy = Z.CursorFraction()
+    local inside = fx and fx >= 0 and fx <= 1 and fy >= 0 and fy <= 1
+    -- ein Klick hinter dem Zonenrand (Nachbargelaende) tut nichts
+    if not scroll.moved and inside then
         -- ein Klick ohne Ziehen wirkt wie gewohnt (Zone oeffnen, Herauszoomen);
         -- bei Zonenwechsel setzt WORLD_MAP_UPDATE den Zoom zurueck
-        WorldMapButton_OnClick(WorldMapButton, button)
+        -- Rechtsklick auf einer Zonenkarte soll nicht auf die Kontinentkarte zurueckschalten (der stufenlose Zoom ersetzt das):
+        -- Blizzards Herauszoomen fuer diesen Klick stilllegen, damit TomTom & Co. den Rechtsklick auswerten koennen
+        local zone = GetCurrentMapZone()
+        if button == "RightButton" and zone and zone > 0 then
+            local zoomOut = WorldMapZoomOutButton_OnClick
+            WorldMapZoomOutButton_OnClick = function() end
+            local ok, err = pcall(WorldMapButton_OnClick, WorldMapButton, button)
+            WorldMapZoomOutButton_OnClick = zoomOut
+            if not ok then error(err, 0) end
+        else
+            WorldMapButton_OnClick(WorldMapButton, button)
+        end
     end
     scroll.moved = false
 end
@@ -454,6 +575,29 @@ local function mapKey()
     return GetCurrentMapContinent() .. ":" .. GetCurrentMapZone()
 end
 
+-- Zoom beibehalten (R-19): beim Schliessen der Karte Skalierung und Position merken, beim Oeffnen derselben Zone wiederherstellen
+local kept
+
+local function keepView()
+    kept = db.keepzoom and { key = mapKey(), scale = WorldMapDetailFrame:GetScale(),
+        h = scroll:GetHorizontalScroll(), v = scroll:GetVerticalScroll() } or nil
+end
+
+local function restoreView()
+    if not (kept and db.keepzoom and kept.key == mapKey()) then return false end
+    setDetailFrameScale(kept.scale)
+    updateRange()
+    local minX, maxX, minY, maxY = panLimits()
+    scroll:SetHorizontalScroll(max(minX, min(kept.h, maxX)))
+    scroll:SetVerticalScroll(max(minY, min(kept.v, maxY)))
+    scroll.zoomedIn = kept.scale ~= MIN_ZOOM
+    outside = false
+    checkOutside()
+    if kept.scale < MIN_ZOOM then outside = true end
+    afterScrollOrPan()
+    return true
+end
+
 -- Richtet Zoom und Verschieben ein. d = TerraZoomDB (zoomstep, maxzoom).
 function Z.Init(d)
     db = d
@@ -467,6 +611,10 @@ function Z.Init(d)
     scroll:SetScript("OnMouseWheel", onMouseWheel)
     WorldMapButton:SetScript("OnMouseDown", onMouseDown)
     WorldMapButton:SetScript("OnMouseUp", onMouseUp)
+    -- hinter dem Zonenrand liegt nur der Kartenrahmen: auch dort ziehen (R-16)
+    scroll:SetScript("OnMouseDown", onMouseDown)
+    scroll:SetScript("OnMouseUp", onMouseUp)
+    active = true
     WorldMapDetailFrame:SetParent(scroll)
 
     WorldMapFrameAreaFrame:SetParent(WorldMapFrame)
@@ -522,7 +670,10 @@ function Z.Init(d)
     WorldMapFrame:SetScript("OnShow", function(self)
         if originalOnShow then originalOnShow(self) end
         setupWorldMapFrame()
+        -- setupWorldMapFrame setzt auf 1,0 zurueck: gemerkte Ansicht oder Grundansicht der Zone herstellen
+        if not restoreView() then resetZoom() end
     end)
+    WorldMapFrame:HookScript("OnHide", keepView)
 
     for i = 1, MAX_RAID_MEMBERS do
         createClassColorIcon(_G["WorldMapParty" .. i])
@@ -536,9 +687,7 @@ function Z.Init(d)
         local key = mapKey()
         if key ~= lastMapKey then
             lastMapKey = key
-            if WorldMapDetailFrame:GetScale() ~= MIN_ZOOM or scroll.zoomedIn then
-                resetZoom()
-            end
+            resetZoom()
         end
     end)
 end
